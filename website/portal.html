@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="assets/specimen/specimen.css">
   <link rel="stylesheet" href="explore-lab.css">
   <link rel="stylesheet" href="harness-showcase.css">
+  <link rel="stylesheet" href="taiyi-loop.css">
   <script src="language.js" defer></script>
   <script src="explore-lab.js" defer></script>
   <script src="harness-showcase.js" defer></script>
@@ -22,6 +23,7 @@
   <script src="portal.js" defer></script>
   <script src="molecule-playground.js" defer></script>
   <script src="hsqc-figure.js" defer></script>
+  <script src="taiyi-loop.js" defer></script>
 </head>
 <body class="oms-portal">
   <a class="skip" href="#main">Skip to content</a>
@@ -58,7 +60,79 @@
             <a class="hero-text-link" href="#tool-sucrose">Assign these HSQC peaks <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <div id="molecular-specimen"></div>
+        <div class="hero-art meta-machine" data-phase="-1" id="metaMachine">
+<div class="art-heading"><span>TAIYI / METACOGNITIVE LOOP</span><span class="live-label"><i></i> 架构概念示意 · 点击步骤</span></div>
+<div class="loop-fit-toolbar"><span>完整循环 · 保留动态信息传递</span><button aria-controls="loop-viewport" aria-expanded="false" id="loop-fit-toggle" type="button">放大查看</button></div><div class="loop-viewport" id="loop-viewport"><div aria-label="科学搜索与元认知调节的四块主面板" class="loop-board">
+<div class="loop-level loop-level-object"><span class="loop-level-dot"></span>OBJECT LEVEL <span>科学搜索</span></div>
+<div class="loop-level loop-level-meta"><span class="loop-level-dot"></span>META LEVEL <span>监测与调控</span></div>
+<article class="loop-card loop-target" data-focus="0 4">
+<div class="loop-card-heading"><h3>Target Tree <span>目标树</span></h3><span aria-hidden="true" class="loop-symbol">T<sub>t</sub></span></div>
+<p class="loop-card-intro">把研究问题拆成可推进的子目标。</p>
+<svg aria-hidden="true" class="loop-tree-art" viewbox="0 0 420 112">
+<g class="loop-lines"><path d="M210 22V43H84V62M210 43V62M210 43H336V62" pathlength="100"></path><path d="M84 62V83H42V101M84 83H126V101M210 62V101M336 62V83H294V101M336 83H378V101" pathlength="100"></path></g>
+<rect class="loop-root" height="22" rx="11" width="60" x="180" y="5"></rect>
+<g class="loop-middle"><circle cx="84" cy="62" r="6"></circle><circle cx="210" cy="62" r="6"></circle><circle cx="336" cy="62" r="6"></circle></g>
+<g class="loop-leaves"><circle cx="42" cy="101" r="5"></circle><circle cx="126" cy="101" r="5"></circle><circle cx="210" cy="101" r="5"></circle><circle cx="294" cy="101" r="5"></circle><circle cx="378" cy="101" r="5"></circle></g>
+</svg>
+<div class="loop-card-foot loop-tree-caption"><span>问题</span><i>→</i><span>子目标</span><i>→</i><span>策略与方案</span></div>
+</article>
+<div aria-label="监测更新认知，调控指导搜索" class="loop-channels">
+<div class="loop-channel loop-monitor" data-focus="3"><span class="loop-channel-name">Monitoring</span><span aria-hidden="true" class="loop-channel-track"><i></i>→<b class="loop-flow-dot"></b></span><span class="loop-channel-copy">证据更新判断</span></div>
+<div class="loop-channel loop-control" data-focus="0 1 4"><span class="loop-channel-name">Control</span><span aria-hidden="true" class="loop-channel-track">←<i></i><b class="loop-flow-dot"></b></span><span class="loop-channel-copy">认知引导搜索</span></div>
+</div>
+<article class="loop-card loop-state" data-focus="3">
+<div class="loop-card-heading"><h3>Cognitive State <span>认知状态</span></h3><span aria-hidden="true" class="loop-symbol">C<sub>t</sub></span></div>
+<p class="loop-card-intro">保留关键科学理解，评估其对后续搜索的影响。</p>
+<div class="loop-state-grid"><div><i></i><span>证据支持</span></div><div><i></i><span>未解冲突</span></div><div><i></i><span>共享前提</span></div><div><i></i><span>适用边界</span></div></div>
+<p class="loop-card-foot">每条判断关联来源，随证据修订。</p>
+</article>
+<article class="loop-card loop-ideas" data-focus="1 2">
+<div class="loop-card-heading"><h3>Idea Graph <span>想法图</span></h3><span aria-hidden="true" class="loop-symbol">G<sub>t</sub></span></div>
+<p class="loop-card-intro">让候选方案生成、分化、修正与融合。</p>
+<div class="loop-idea-visual">
+<svg aria-hidden="true" viewbox="0 0 420 92">
+<g class="loop-lines"><path d="M32 20L118 46L222 19L337 46" pathlength="100"></path><path d="M32 72L118 46L222 73L337 46" pathlength="100"></path><path d="M222 73Q300 96 388 75" pathlength="100"></path></g>
+<g class="loop-middle"><circle cx="32" cy="20" r="6"></circle><circle cx="32" cy="72" r="6"></circle><circle cx="118" cy="46" r="8"></circle><circle cx="222" cy="19" r="6"></circle><circle cx="222" cy="73" r="6"></circle><circle cx="388" cy="75" r="6"></circle></g>
+<circle class="loop-final" cx="337" cy="46" r="12"></circle>
+</svg>
+<div class="loop-operations"><span>Diverge</span><span>Merge</span><span>Repair</span><span>Fuse</span></div>
+</div>
+<div class="loop-evidence" data-focus="2"><span aria-hidden="true" class="loop-evidence-packet"></span><span aria-hidden="true" class="loop-evidence-mark">↳</span><div><strong>Evidence State <span>证据状态</span></strong><p>文献 · 实验 · 仿真 · 专家意见</p></div><span aria-hidden="true" class="loop-evidence-bars"><i></i><i></i><i></i></span></div>
+</article>
+<article class="loop-card loop-repertoire" data-focus="4">
+<div class="loop-card-heading"><h3>Cognitive Repertoire <span>认知方法库</span></h3><span aria-hidden="true" class="loop-symbol">R<sub>t</sub></span></div>
+<p class="loop-card-intro">提供可复用的方法论启发式与认知算子。</p>
+<div class="loop-method-group"><div class="loop-method-label">方法论启发式 <span>10</span></div><div class="loop-heuristics"><span>证据驱动</span><span>类比迁移</span><span>逆向设计</span></div></div>
+<div class="loop-method-group"><div class="loop-method-label">认知算子类别 <span>4</span></div><div class="loop-operators"><span>Framing</span><span>Constructing</span><span>Evaluating</span><span>Learning</span></div></div>
+<p class="loop-card-foot">按任务选择，跨任务积累。</p>
+</article>
+<svg aria-hidden="true" class="loop-connections">
+<defs>
+<marker id="loop-arrow-monitor" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M1 1L9 5L1 9" fill="none" stroke="#477c9e" stroke-width="1.5"></path></marker>
+<marker id="loop-arrow-control" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M1 1L9 5L1 9" fill="none" stroke="#b58c30" stroke-width="1.5"></path></marker>
+</defs>
+<g class="loop-link-monitor" data-focus="3">
+<path class="loop-route" id="loop-route-ideas-state" marker-end="url(#loop-arrow-monitor)"></path>
+<path class="loop-route" id="loop-route-evidence-state" marker-end="url(#loop-arrow-monitor)"></path>
+</g>
+<g class="loop-link-control" data-focus="0 4"><path class="loop-route" id="loop-route-method-target" marker-end="url(#loop-arrow-control)"></path></g>
+<g class="loop-link-control" data-focus="1"><path class="loop-route" id="loop-route-method-ideas" marker-end="url(#loop-arrow-control)"></path></g>
+<g class="loop-link-control" data-focus="4"><path class="loop-route" id="loop-route-state-target" marker-end="url(#loop-arrow-control)"></path></g>
+<g class="loop-link-monitor" data-focus="2"><path class="loop-route" id="loop-route-validation" marker-end="url(#loop-arrow-monitor)"></path></g>
+<text class="loop-route-title loop-title-monitor">Monitoring</text>
+<text class="loop-route-title loop-title-control">Control</text>
+<g class="loop-message loop-message-monitor" data-route="ideas-state"><circle r="4"></circle><rect height="26" rx="8" width="86" x="8" y="-13"></rect><text x="51" y="1">方案 Gₜ</text></g>
+<g class="loop-message loop-message-monitor" data-route="evidence-state"><circle r="4"></circle><rect height="26" rx="8" width="86" x="8" y="-13"></rect><text x="51" y="1">证据 Eₜ</text></g>
+<g class="loop-message loop-message-control" data-route="method-target"><circle r="4"></circle><rect height="26" rx="8" width="86" x="-94" y="-13"></rect><text x="-51" y="1">方法 Rₜ</text></g>
+<g class="loop-message loop-message-control" data-route="method-ideas"><circle r="4"></circle><rect height="26" rx="8" width="86" x="-94" y="-13"></rect><text x="-51" y="1">构造方案</text></g>
+<g class="loop-message loop-message-control" data-route="state-target"><circle r="4"></circle><rect height="26" rx="8" width="92" x="-100" y="-13"></rect><text x="-54" y="1">决策 Cₜ₊₁</text></g>
+<g class="loop-message loop-message-monitor" data-route="validation"><circle r="4"></circle><rect height="26" rx="8" width="86" x="-94" y="-13"></rect><text x="-51" y="1">验证结果</text></g>
+</svg>
+</div>
+</div><div aria-hidden="true" class="mm-progress"><i id="mmBar"></i></div>
+<p aria-live="polite" class="mm-caption" id="mmCaption"></p>
+<div aria-label="元认知循环步骤" class="mm-controls" role="group"><button data-mm="0">01 展开</button><button data-mm="1">02 构思</button><button data-mm="2">03 验证</button><button data-mm="3">04 监控</button><button data-mm="4">05 调控</button><button aria-label="暂停循环动画" id="mmPlay">Ⅱ</button></div>
+</div>
       </div>
       <div class="portal-wrap hero-bottom">
         <dl class="launch-metrics">__LAUNCH_METRICS__</dl>

@@ -82,7 +82,7 @@ def main():
         if path.stem in allowed and path.suffix in ['.png','.svg','.pdf']:shutil.copyfile(path,output/'assets/gallery'/path.name)
     text=(ROOT/'website/portal.html').read_text()
     for name in ['site.css','site.js','portal.css','portal.js','launch.css','molecule-playground.js','hsqc-figure.js','atlas.css','language.js',
-                 'explore-lab.js','explore-lab.css','harness-showcase.js','harness-showcase.css']:
+                 'explore-lab.js','explore-lab.css','harness-showcase.js','harness-showcase.css','taiyi-loop.js','taiyi-loop.css']:
         asset = ROOT/'website'/name
         shutil.copyfile(asset,output/name)
         version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
