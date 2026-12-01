@@ -338,9 +338,19 @@
         const elapsed = ((performance.now() - started) / 1000).toFixed(1);
         if (job.status === 'completed') {
           reply.bodyBox.replaceChildren(renderMarkdownLite(job.result?.answer || t('Done.', '已完成。')));
-          if (job.result?.result) {
+          const multiResults = Array.isArray(job.result?.results) && job.result.results.length
+            ? job.result.results
+            : (job.result?.result ? [job.result.result] : []);
+          if (multiResults.length) {
             reply.visualBox.hidden = false;
-            portal.renderResult(job.result.result, reply.visualBox);
+            reply.visualBox.replaceChildren();
+            for (const one of multiResults) {
+              if (!one) continue;
+              const panel = document.createElement('div');
+              panel.style.marginBottom = multiResults.length > 1 ? '18px' : '0';
+              portal.renderResult(one, panel);
+              reply.visualBox.append(panel);
+            }
           }
           const modelName = job.result?.model || 'MindSpec Harness';
           reply.metaBox.textContent = `${modelName} · ${elapsed} s · ${job.result?.transport || 'MCP'}`;

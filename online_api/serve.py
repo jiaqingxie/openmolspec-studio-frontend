@@ -20,6 +20,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -34,28 +35,132 @@ ORIGINS = {
 }
 
 COMMON_MOLECULES = {
-    'ethanol': 'CCO', '乙醇': 'CCO',
+    # Simple alcohols, ketones, acids, esters, ethers, solvents
     'methanol': 'CO', '甲醇': 'CO',
+    'ethanol': 'CCO', '乙醇': 'CCO', '酒精': 'CCO',
+    'propanol': 'CCCO', '正丙醇': 'CCCO', '丙醇': 'CCCO',
+    'isopropanol': 'CC(C)O', '异丙醇': 'CC(C)O',
+    'butanol': 'CCCCO', '正丁醇': 'CCCCO', '丁醇': 'CCCCO',
+    'tert-butanol': 'CC(C)(C)O', '叔丁醇': 'CC(C)(C)O',
+    'ethylene glycol': 'OCCO', '乙二醇': 'OCCO',
+    'glycerol': 'OCC(O)CO', '甘油': 'OCC(O)CO', '丙三醇': 'OCC(O)CO',
     'acetone': 'CC(=O)C', '丙酮': 'CC(=O)C',
+    'butanone': 'CCC(=O)C', '丁酮': 'CCC(=O)C',
+    'acetaldehyde': 'CC=O', '乙醛': 'CC=O',
+    'formaldehyde': 'C=O', '甲醛': 'C=O',
+    'formic acid': 'O=CO', '甲酸': 'O=CO',
+    'acetic acid': 'CC(=O)O', '乙酸': 'CC(=O)O', '醋酸': 'CC(=O)O',
+    'propionic acid': 'CCC(=O)O', '丙酸': 'CCC(=O)O',
+    'butyric acid': 'CCCC(=O)O', '丁酸': 'CCCC(=O)O',
+    'oxalic acid': 'O=C(O)C(=O)O', '草酸': 'O=C(O)C(=O)O', '乙二酸': 'O=C(O)C(=O)O',
+    'succinic acid': 'O=C(O)CCC(=O)O', '琥珀酸': 'O=C(O)CCC(=O)O', '丁二酸': 'O=C(O)CCC(=O)O',
+    'adipic acid': 'O=C(O)CCCCC(=O)O', '己二酸': 'O=C(O)CCCCC(=O)O',
+    'maleic acid': 'O=C(O)/C=C\\C(=O)O', '顺丁烯二酸': 'O=C(O)/C=C\\C(=O)O', '马来酸': 'O=C(O)/C=C\\C(=O)O',
+    'fumaric acid': 'O=C(O)/C=C/C(=O)O', '富马酸': 'O=C(O)/C=C/C(=O)O', '反丁烯二酸': 'O=C(O)/C=C/C(=O)O',
+    'citric acid': 'O=C(O)CC(O)(C(=O)O)CC(=O)O', '柠檬酸': 'O=C(O)CC(O)(C(=O)O)CC(=O)O',
+    'acrylic acid': 'C=CC(=O)O', '丙烯酸': 'C=CC(=O)O',
+    'ethyl acetate': 'CCOC(C)=O', '乙酸乙酯': 'CCOC(C)=O',
+    'methyl acetate': 'COC(C)=O', '乙酸甲酯': 'COC(C)=O',
+    'diethyl ether': 'CCOCC', '乙醚': 'CCOCC',
+    'dimethyl ether': 'COC', '二甲醚': 'COC',
+    'thf': 'C1CCOC1', 'tetrahydrofuran': 'C1CCOC1', '四氢呋喃': 'C1CCOC1',
+    'dioxane': 'C1COCCO1', '1,4-二氧六环': 'C1COCCO1', '二氧六环': 'C1COCCO1',
+    'dcm': 'ClCCl', 'dichloromethane': 'ClCCl', '二氯甲烷': 'ClCCl',
+    'chloroform': 'ClC(Cl)Cl', '氯仿': 'ClC(Cl)Cl', '三氯甲烷': 'ClC(Cl)Cl',
+    'acetonitrile': 'CC#N', '乙腈': 'CC#N',
+    'butanenitrile': 'CCCC#N', '丁腈': 'CCCC#N',
+    'dmso': 'CS(C)=O', '二甲基亚砜': 'CS(C)=O',
+    'dmf': 'CN(C)C=O', '二甲基甲酰胺': 'CN(C)C=O',
+    'triethylamine': 'CCN(CC)CC', '三乙胺': 'CCN(CC)CC',
+    'urea': 'NC(N)=O', '尿素': 'NC(N)=O',
+    'cyclohexane': 'C1CCCCC1', '环己烷': 'C1CCCCC1',
+    'cyclohexanone': 'O=C1CCCCC1', '环己酮': 'O=C1CCCCC1',
+    # Aromatics, benzoic / phthalic / terephthalic / substituted benzenes
     'benzene': 'c1ccccc1', '苯': 'c1ccccc1',
     'toluene': 'Cc1ccccc1', '甲苯': 'Cc1ccccc1',
+    'o-xylene': 'Cc1ccccc1C', '邻二甲苯': 'Cc1ccccc1C',
+    'm-xylene': 'Cc1cccc(C)c1', '间二甲苯': 'Cc1cccc(C)c1',
+    'p-xylene': 'Cc1ccc(C)cc1', '对二甲苯': 'Cc1ccc(C)cc1', '二甲苯': 'Cc1ccc(C)cc1',
+    'styrene': 'C=Cc1ccccc1', '苯乙烯': 'C=Cc1ccccc1',
     'phenol': 'Oc1ccccc1', '苯酚': 'Oc1ccccc1',
+    'anisole': 'COc1ccccc1', '苯甲醚': 'COc1ccccc1',
     'aniline': 'Nc1ccccc1', '苯胺': 'Nc1ccccc1',
-    'aspirin': 'CC(=O)Oc1ccccc1C(=O)O', '阿司匹林': 'CC(=O)Oc1ccccc1C(=O)O',
-    'caffeine': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C', '咖啡因': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
-    'ibuprofen': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1', '布洛芬': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1',
-    'paracetamol': 'CC(=O)Nc1ccc(O)cc1', 'acetaminophen': 'CC(=O)Nc1ccc(O)cc1', '对乙酰氨基酚': 'CC(=O)Nc1ccc(O)cc1',
-    'quercetin': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12', '槲皮素': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12',
-    'sucrose': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O', '蔗糖': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O',
-    'butanenitrile': 'CCCC#N', '丁腈': 'CCCC#N',
-    'vanillin': 'COc1cc(C=O)ccc1O', '香草醛': 'COc1cc(C=O)ccc1O',
-    'benzoic acid': 'O=C(O)c1ccccc1', '苯甲酸': 'O=C(O)c1ccccc1',
-    'ethyl acetate': 'CCOC(C)=O', '乙酸乙酯': 'CCOC(C)=O',
+    'nitrobenzene': 'O=[N+]([O-])c1ccccc1', '硝基苯': 'O=[N+]([O-])c1ccccc1',
+    'chlorobenzene': 'Clc1ccccc1', '氯苯': 'Clc1ccccc1',
+    'bromobenzene': 'Brc1ccccc1', '溴苯': 'Brc1ccccc1',
+    'iodobenzene': 'Ic1ccccc1', '碘苯': 'Ic1ccccc1',
     'fluorobenzene': 'Fc1ccccc1', '氟苯': 'Fc1ccccc1',
+    'benzonitrile': 'N#Cc1ccccc1', '苯甲腈': 'N#Cc1ccccc1',
+    'benzyl alcohol': 'OCc1ccccc1', '苯甲醇': 'OCc1ccccc1',
+    'benzaldehyde': 'O=Cc1ccccc1', '苯甲醛': 'O=Cc1ccccc1',
+    'acetophenone': 'CC(=O)c1ccccc1', '苯乙酮': 'CC(=O)c1ccccc1',
+    'benzophenone': 'O=C(c1ccccc1)c1ccccc1', '二苯甲酮': 'O=C(c1ccccc1)c1ccccc1',
+    'benzoic acid': 'O=C(O)c1ccccc1', '苯甲酸': 'O=C(O)c1ccccc1',
+    'methyl benzoate': 'COC(=O)c1ccccc1', '苯甲酸甲酯': 'COC(=O)c1ccccc1',
+    'ethyl benzoate': 'CCOC(=O)c1ccccc1', '苯甲酸乙酯': 'CCOC(=O)c1ccccc1',
+    'terephthalic acid': 'O=C(O)c1ccc(C(=O)O)cc1', '对苯二甲酸': 'O=C(O)c1ccc(C(=O)O)cc1',
+    'phthalic acid': 'O=C(O)c1ccccc1C(=O)O', '邻苯二甲酸': 'O=C(O)c1ccccc1C(=O)O',
+    'isophthalic acid': 'O=C(O)c1cccc(C(=O)O)c1', '间苯二甲酸': 'O=C(O)c1cccc(C(=O)O)c1',
+    'salicylic acid': 'O=C(O)c1ccccc1O', '水杨酸': 'O=C(O)c1ccccc1O', '邻羟基苯甲酸': 'O=C(O)c1ccccc1O',
+    'p-hydroxybenzoic acid': 'O=C(O)c1ccc(O)cc1', '对羟基苯甲酸': 'O=C(O)c1ccc(O)cc1',
+    'p-fluorobenzoic acid': 'O=C(O)c1ccc(F)cc1', '对氟苯甲酸': 'O=C(O)c1ccc(F)cc1',
+    'p-chlorobenzoic acid': 'O=C(O)c1ccc(Cl)cc1', '对氯苯甲酸': 'O=C(O)c1ccc(Cl)cc1',
+    'p-nitrobenzoic acid': 'O=C(O)c1ccc([N+](=O)[O-])cc1', '对硝基苯甲酸': 'O=C(O)c1ccc([N+](=O)[O-])cc1',
+    'p-aminobenzoic acid': 'Nc1ccc(C(=O)O)cc1', '对氨基苯甲酸': 'Nc1ccc(C(=O)O)cc1',
+    'p-toluenesulfonic acid': 'Cc1ccc(S(=O)(=O)O)cc1', '对甲苯磺酸': 'Cc1ccc(S(=O)(=O)O)cc1',
+    'cinnamic acid': 'O=C(O)/C=C/c1ccccc1', '肉桂酸': 'O=C(O)/C=C/c1ccccc1',
+    'biphenyl': 'c1ccc(-c2ccccc2)cc1', '联苯': 'c1ccc(-c2ccccc2)cc1',
+    'naphthalene': 'c1ccc2ccccc2c1', '萘': 'c1ccc2ccccc2c1',
+    'anthracene': 'c1ccc2cc3ccccc3cc2c1', '蒽': 'c1ccc2cc3ccccc3cc2c1',
+    'phenanthrene': 'c1ccc2c(c1)ccc1ccccc12', '菲': 'c1ccc2c(c1)ccc1ccccc12',
+    # Heterocycles & organoelement / ligands
+    'pyridine': 'c1ccncc1', '吡啶': 'c1ccncc1',
+    'pyrrole': 'c1cc[nH]c1', '吡咯': 'c1cc[nH]c1',
+    'furan': 'c1ccoc1', '呋喃': 'c1ccoc1',
+    'thiophene': 'c1ccsc1', '噻吩': 'c1ccsc1',
+    'imidazole': 'c1c[nH]cn1', '咪唑': 'c1c[nH]cn1',
+    'indole': 'c1ccc2[nH]ccc2c1', '吲哚': 'c1ccc2[nH]ccc2c1',
+    'quinoline': 'c1ccc2ncccc2c1', '喹啉': 'c1ccc2ncccc2c1',
+    'carbazole': 'c1ccc2c(c1)[nH]c1ccccc12', '咔唑': 'c1ccc2c(c1)[nH]c1ccccc12',
+    'coumarin': 'O=c1ccc2ccccc2o1', '香豆素': 'O=c1ccc2ccccc2o1',
+    'nicotinic acid': 'O=C(O)c1cccnc1', '烟酸': 'O=C(O)c1cccnc1',
+    'triphenylphosphine': 'c1ccc(P(c2ccccc2)c2ccccc2)cc1', '三苯基膦': 'c1ccc(P(c2ccccc2)c2ccccc2)cc1',
     'triethyl phosphate': 'CCOP(=O)(OCC)OCC', '磷酸三乙酯': 'CCOP(=O)(OCC)OCC',
     'phenylboronic acid': 'OB(O)c1ccccc1', '苯硼酸': 'OB(O)c1ccccc1',
-    'tetramethylsilane': 'C[Si](C)(C)C', 'tms': 'C[Si](C)(C)C',
+    'tetramethylsilane': 'C[Si](C)(C)C', 'tms': 'C[Si](C)(C)C', '四甲基硅烷': 'C[Si](C)(C)C',
+    # Pharmaceuticals & natural products
+    'aspirin': 'CC(=O)Oc1ccccc1C(=O)O', '阿司匹林': 'CC(=O)Oc1ccccc1C(=O)O', '乙酰水杨酸': 'CC(=O)Oc1ccccc1C(=O)O',
+    'caffeine': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C', '咖啡因': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
+    'ibuprofen': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1', '布洛芬': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1',
+    'paracetamol': 'CC(=O)Nc1ccc(O)cc1', 'acetaminophen': 'CC(=O)Nc1ccc(O)cc1', '对乙酰氨基酚': 'CC(=O)Nc1ccc(O)cc1', '扑热息痛': 'CC(=O)Nc1ccc(O)cc1',
+    'quercetin': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12', '槲皮素': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12',
+    'sucrose': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O', '蔗糖': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O',
+    'glucose': 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O', '葡萄糖': 'OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O',
+    'vanillin': 'COc1cc(C=O)ccc1O', '香草醛': 'COc1cc(C=O)ccc1O',
 }
+
+_PUBCHEM_NAME_CACHE = {}
+
+
+def _resolve_name_pubchem(name):
+    '''Best-effort live PubChem name -> CanonicalSMILES lookup (cached, 3.5s timeout).'''
+    key = str(name or '').strip()
+    if not key or len(key) > 96:
+        return None
+    if key in _PUBCHEM_NAME_CACHE:
+        return _PUBCHEM_NAME_CACHE[key]
+    try:
+        url = 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/' + urllib.parse.quote(key) + '/property/CanonicalSMILES/JSON'
+        req = urllib.request.Request(url, headers={'User-Agent': 'MindSpec/1.0'})
+        with urllib.request.urlopen(req, timeout=3.5) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+        props = (data.get('PropertyTable') or {}).get('Properties') or []
+        smi = props[0].get('CanonicalSMILES') or props[0].get('ConnectivitySMILES') if props else None
+        _PUBCHEM_NAME_CACHE[key] = smi
+        return smi
+    except Exception:
+        _PUBCHEM_NAME_CACHE[key] = None
+        return None
 
 
 def _normalize_text(text):
@@ -70,7 +175,75 @@ def normalize_smiles(raw):
     key = text.lower()
     if key in COMMON_MOLECULES:
         return COMMON_MOLECULES[key]
+    # If input looks like a chemical name (contains Chinese or spaces without SMILES symbols), try PubChem
+    if any('\u4e00' <= ch <= '\u9fff' for ch in text) or (' ' in text and not any(c in text for c in '=#[]()@')):
+        resolved = _resolve_name_pubchem(text)
+        if resolved:
+            return resolved
     return text.split()[0] if (' ' in text and not text.startswith('[')) else text
+
+
+_CHEM_MORPHEMES = set('对邻间甲乙丙丁戊己庚辛壬癸二三四五六七八九十氯溴氟碘硝氨羟酸醛酮酯醚醇胺腈苯环亚异叔仲正顺反氧硫磷硼硅杂联双多单聚酚萘蒽菲啶咯喃吩唑哚啉')
+
+
+def _extract_molecule_from_prompt(text, embedded):
+    '''Extract (smiles, display_name, unresolved_candidate) without false substring matches.'''
+    if embedded and embedded.get('smiles'):
+        raw_s = str(embedded['smiles']).strip()
+        return normalize_smiles(raw_s), raw_s, None
+
+    lower = text.lower()
+    # 1. Explicit SMILES token in parentheses or standalone (e.g. (CCO), O=C(O)c1ccccc1)
+    for tok in re.findall(r'[A-Za-z0-9@+\-\[\]\(\)\\/=#%]+', text):
+        tl = tok.lower()
+        if tl in ('nmr', 'hsqc', 'ppm', 'cdcl3', 'dmso', 'dmso-d6', 'cd3od', 'd2o', 'c6d6', 'raman', 'smiles', '1h', '13c', '31p', '19f', '11b', '29si', 'ms/ms', 'rsi', 'ir'):
+            continue
+        if len(tok) >= 2 and any(c in tok for c in 'CNOPSFIclbr()=#12'):
+            if any(ch in tok for ch in '()=#[]12') or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'CC=O', 'CCCC#N', 'ClCCl'):
+                # Avoid English words like 'predict' or 'carbon'
+                if re.search(r'[=#()\[\]0-9]', tok) or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'ClCCl'):
+                    return tok, tok, None
+
+    # 2. Boundary-aware Chinese / English dictionary match (longest match first)
+    for name, smi in sorted(COMMON_MOLECULES.items(), key=lambda kv: -len(kv[0])):
+        is_cn = any('\u4e00' <= ch <= '\u9fff' for ch in name)
+        if is_cn:
+            idx = text.find(name)
+            while idx != -1:
+                prev_ch = text[idx - 1] if idx > 0 else ''
+                next_ch = text[idx + len(name)] if idx + len(name) < len(text) else ''
+                # Reject if immediately bordered by another chemical morpheme (prevents matching '苯' inside '对苯二甲酸'!)
+                if prev_ch not in _CHEM_MORPHEMES and next_ch not in _CHEM_MORPHEMES:
+                    return smi, name, None
+                idx = text.find(name, idx + 1)
+        else:
+            if re.search(r'(?<![a-z0-9-])' + re.escape(name) + r'(?![a-z0-9-])', lower):
+                return smi, name, None
+
+    # 3. Extract candidate unknown Chinese chemical noun span and try PubChem before refusing honestly
+    cleaned = re.sub(
+        r'(请帮我|帮我|请问|预测|计算|分析|生成|查看|指认|验证|一下|一下下|一个|这个|分子|化合物|的|在|中|里|和|与|及|还有|以及|氢谱|碳谱|磷谱|氟谱|硼谱|硅谱|核磁共振|核磁|化学位移|质子积分|积分|裂分|谱图|光谱|交叉峰|实测|峰位|峰表|谱)',
+        ' ',
+        text,
+    )
+    cn_spans = [s.strip() for s in re.findall(r'[\u4e00-\u9fff]{2,20}', cleaned) if s.strip()]
+    for cand in sorted(cn_spans, key=len, reverse=True):
+        resolved = _resolve_name_pubchem(cand)
+        if resolved:
+            return resolved, cand, None
+    if cn_spans:
+        return None, None, cn_spans[0]
+
+    # 4. English 'of <chemical name>' pattern -> PubChem
+    m_of = re.search(r'\bof\s+([a-zA-Z0-9,\-\s]{3,48}?)(?:\s+in\s+|\s+nmr|\s+spectrum|\s+spectra|[.?!,]|$)', text, re.I)
+    if m_of:
+        cand = m_of.group(1).strip()
+        resolved = _resolve_name_pubchem(cand)
+        if resolved:
+            return resolved, cand, None
+        return None, None, cand
+
+    return None, None, None
 
 
 def parse_peaks_list(raw):
@@ -568,7 +741,7 @@ class Service:
         with urllib.request.urlopen(request, timeout=120) as response: return json.load(response)
 
     async def _direct_harness_fallback(self, session, run_id, prompt):
-        """Execute MindSpec tools directly from natural-language prompts when no LLM key is set."""
+        '''Execute one or multiple MindSpec tools directly from natural-language prompts when no LLM key is set.'''
         text = _normalize_text(prompt)
         lower = text.lower()
         is_zh = any('\u4e00' <= ch <= '\u9fff' for ch in text)
@@ -579,88 +752,151 @@ class Service:
                 embedded = json.loads(m_json.group(0))
             except Exception:
                 embedded = None
-        smiles = (embedded or {}).get('smiles')
-        if not smiles:
-            for name, smi in sorted(COMMON_MOLECULES.items(), key=lambda kv: -len(kv[0])):
-                if name in lower:
-                    smiles = smi
-                    break
-        if not smiles:
-            for tok in re.findall(r'[A-Za-z0-9@+\-\[\]\(\)\\/=#%]+', text):
-                if len(tok) >= 2 and any(c in tok for c in 'CNOPSFIclbr()=#12') and tok.lower() not in ('nmr', 'hsqc', 'ppm', 'cdcl3', 'dmso', 'd2o', 'raman', 'smiles', '1h', '13c', '31p', '19f', '11b', '29si', 'ms/ms'):
-                    if any(ch in tok for ch in '()=#[]12') or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'CC=O', 'CCCC#N'):
-                        smiles = tok
-                        break
+
+        smiles, mol_label, unresolved = _extract_molecule_from_prompt(text, embedded)
         solvent = (embedded or {}).get('solvent')
         if not solvent:
             for sv in ('CDCl3', 'DMSO-d6', 'CD3OD', 'D2O', 'acetone-d6', 'C6D6', 'pyridine-d5'):
                 if sv.lower() in lower:
                     solvent = sv
                     break
+
+        if unresolved and not smiles:
+            msg = (
+                f"暂未能将「**{unresolved}**」直接解析为标准 SMILES（为避免化学误判，系统不会将其截断为子结构）。\n"
+                f"- 请直接粘贴该分子的 **SMILES**（或英文 IUPAC 名称）；\n"
+                f"- 或点击右上角 **「⚙ API 设置」** 填入你的 DeepSeek / OpenAI 兼容 API Key，启用大模型自动解析分子名并调用多步工具。"
+                if is_zh else
+                f"Could not unambiguously resolve **{unresolved}** to a SMILES (MindSpec refuses partial substring guesses to avoid chemical misidentification). Please supply its SMILES or configure an LLM API key in API Settings."
+            )
+            self.event(run_id, 'answer', {'content': msg})
+            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+
+        if not smiles:
+            msg = (
+                '当前处于 MindSpec 直连工具模式（无需 API Key 即可毫秒级推理）。请在提问中包含分子名称或 SMILES 与谱学任务，例如：\n'
+                '- `预测苯甲酸的 C 谱和 H 谱`\n'
+                '- `预测对苯二甲酸的 13C NMR`\n'
+                '- `预测布洛芬的 1H 氢谱和积分`\n'
+                '- 或点击右上角「⚙ API 设置」接入你的 DeepSeek / OpenAI Key 开启完整大模型规划。'
+                if is_zh else
+                'Running in MindSpec Direct Harness mode. Include a molecule name or SMILES and task (e.g. "Predict 1H and 13C NMR of benzoic acid" or "Predict 13C NMR of terephthalic acid"), or configure an LLM key in API Settings.'
+            )
+            self.event(run_id, 'answer', {'content': msg})
+            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+
         peaks_ppm = (embedded or {}).get('peaks_ppm')
         if peaks_ppm is None and ('指认' in text or 'assign' in lower):
             nums = parse_peaks_list(re.sub(r'[A-Za-z][A-Za-z0-9()=#\[\]]{2,}', ' ', text))
             if isinstance(nums, list) and nums:
                 peaks_ppm = nums
-        if 'hsqc' in lower and smiles:
-            task = 'nmr.hsqc.transpeaknet'
-            inputs = {'smiles': smiles, 'solvent': solvent or 'CDCl3'}
+
+        # Multi-task intent planning: collect ALL requested spectroscopy tasks!
+        planned = []
+        base_in = {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+
+        if 'hsqc' in lower:
+            h_in = {'smiles': smiles, 'solvent': solvent or 'CDCl3'}
             if (embedded or {}).get('hsqc_peaks'):
-                inputs['hsqc_peaks'] = embedded['hsqc_peaks']
-        elif ('指认' in text or 'assign' in lower) and smiles and peaks_ppm:
-            nuc = (embedded or {}).get('nucleus') or ('1H' if ('1h' in lower or '氢' in text) else '13C')
-            task = 'nmr.assignment'
-            inputs = {'smiles': smiles, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}
-            if solvent: inputs['solvent'] = solvent
-        elif ('31p' in lower or '磷谱' in text) and smiles:
-            task, inputs = 'nmr.forward.31P', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif ('19f' in lower or '氟谱' in text) and smiles:
-            task, inputs = 'nmr.forward.19F', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif ('11b' in lower or '硼谱' in text) and smiles:
-            task, inputs = 'nmr.forward.11B', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif ('29si' in lower or '硅谱' in text) and smiles:
-            task, inputs = 'nmr.forward.29Si', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif ('13c' in lower or '碳谱' in text) and smiles:
-            task, inputs = 'nmr.forward.13C', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif ('1h' in lower or '氢谱' in text or '积分' in text or 'integral' in lower) and smiles:
-            task, inputs = 'nmr.forward.1H', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        elif smiles:
-            task, inputs = 'nmr.forward.1H', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
-        else:
-            msg = ('当前未配置大模型 API Key，已进入 MindSpec 直连工具模式。请包含分子名称/SMILES 与谱学任务（例如：`预测阿司匹林的 1H NMR 氢谱和积分`、`预测 CCO 的 13C NMR` 或 `预测 CCCC#N 的 HSQC`），或在上方「API 设置」填入你的 OpenAI/DeepSeek 兼容 API Key 开启多步智能体推理。'
-                   if is_zh else
-                   'Running in MindSpec Direct Harness mode (no LLM API key configured). Include a molecule name/SMILES and task (e.g. "Predict 1H NMR of aspirin", "Predict 13C NMR of CCO", or "HSQC for CCCC#N"), or enter your OpenAI/DeepSeek-compatible API key in API Settings for full multi-step reasoning.')
-            self.event(run_id, 'answer', {'content': msg})
-            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
-        result = await self.tool(session, run_id, {'task': task, 'inputs': public_inputs(inputs)})
-        val = result.get('result') if isinstance(result, dict) and 'result' in result else result
-        lines = []
-        if task == 'nmr.forward.1H' and isinstance(val, dict) and val.get('records'):
-            rec = val['records'][0]
-            lines.append(f"**{smiles} · ¹H NMR 预测结果**（共 {rec.get('total_protons', '?')}H）：" if is_zh else f"**{smiles} · ¹H NMR prediction** (total {rec.get('total_protons', '?')}H):")
-            for pk in rec.get('peaks', []):
-                lines.append(f"- δ **{pk['shift_ppm']:.3f} ppm** · 积分 **{pk.get('integral_label', '')}** · 裂分 `{pk.get('multiplicity', '')}` · 原子 `{pk['atom_indices']}`")
-        elif task == 'nmr.forward.13C' and isinstance(val, dict) and val.get('records'):
-            rec = val['records'][0]
-            lines.append(f"**{smiles} · ¹³C NMR 预测结果**：" if is_zh else f"**{smiles} · ¹³C NMR prediction**:")
-            for pk in rec.get('peaks', []):
-                ctype = f" · 类型 `{pk['multiplicity']}`" if pk.get('multiplicity') else ''
-                lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm**{ctype} · 原子 `{pk['atom_indices']}`")
-        elif task == 'nmr.hsqc.transpeaknet' and isinstance(val, dict):
-            preds = val.get('hsqc_predicted', [])
-            lines.append(f"**{smiles} · ¹H–¹³C HSQC 预测结果**（溶剂 {val.get('solvent')}，共 {len(preds)} 组交叉峰）：" if is_zh else f"**{smiles} · ¹H–¹³C HSQC** ({val.get('solvent')}, {len(preds)} cross-peaks):")
-            for item in preds[:16]:
-                lines.append(f"- C{item['carbon_atom_index']}: ¹³C **{item['ppm'][0]:.2f} ppm**, ¹H **{item['ppm'][1]:.3f} ppm**")
-        elif task == 'nmr.assignment' and isinstance(val, dict):
-            rows = val.get('assignments', [])
-            lines.append(f"**{smiles} · 峰位指认结果**（匹配 {len(rows)} 峰）：" if is_zh else f"**{smiles} · Peak Assignment** ({len(rows)} matched):")
-            for r in rows[:20]:
-                lines.append(f"- 实测 **{r['observed_ppm']:.2f} ppm** → 预测 {r['predicted_ppm']:.2f} ppm (原子 `{r['atom_indices']}`)")
-        else:
-            lines.append(f"已完成 `{task}` 推理，详见下方可视化结果与工具调用记录。" if is_zh else f"Completed `{task}` — see interactive chart and tool trace below.")
-        answer_text = '\n'.join(lines)
+                h_in['hsqc_peaks'] = embedded['hsqc_peaks']
+            planned.append(('nmr.hsqc.transpeaknet', h_in))
+
+        if ('指认' in text or 'assign' in lower) and peaks_ppm:
+            nuc = (embedded or {}).get('nucleus') or ('1H' if (re.search(r'(?:1h|h谱|氢谱|质子)', lower)) else '13C')
+            planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
+
+        wants_1h = bool(re.search(r'(?:1h|¹h|氢谱|质子谱|(?<![a-z0-9])h\s*谱|积分|integral)', lower))
+        wants_13c = bool(re.search(r'(?:13c|¹³c|碳谱|(?<![a-z0-9])c\s*谱)', lower))
+        wants_31p = bool(re.search(r'(?:31p|³¹p|磷谱|(?<![a-z0-9])p\s*谱)', lower))
+        wants_19f = bool(re.search(r'(?:19f|¹⁹f|氟谱|(?<![a-z0-9])f\s*谱)', lower))
+        wants_11b = bool(re.search(r'(?:11b|¹¹b|硼谱)', lower))
+        wants_29si = bool(re.search(r'(?:29si|²⁹si|硅谱)', lower))
+
+        if not planned or wants_1h or wants_13c or wants_31p or wants_19f or wants_11b or wants_29si:
+            if wants_1h:
+                planned.append(('nmr.forward.1H', dict(base_in)))
+            if wants_13c:
+                planned.append(('nmr.forward.13C', dict(base_in)))
+            if wants_31p:
+                planned.append(('nmr.forward.31P', dict(base_in)))
+            if wants_19f:
+                planned.append(('nmr.forward.19F', dict(base_in)))
+            if wants_11b:
+                planned.append(('nmr.forward.11B', dict(base_in)))
+            if wants_29si:
+                planned.append(('nmr.forward.29Si', dict(base_in)))
+            if not planned:
+                # Default when user asks generic '核磁'/'NMR' or only gives a molecule: run both 1H + 13C!
+                planned.append(('nmr.forward.1H', dict(base_in)))
+                planned.append(('nmr.forward.13C', dict(base_in)))
+
+        # Deduplicate while preserving order
+        seen = set()
+        unique_plan = []
+        for item in planned:
+            if item[0] not in seen:
+                seen.add(item[0])
+                unique_plan.append(item)
+
+        header_mol = f"{mol_label} (`{smiles}`)" if (mol_label and mol_label != smiles) else f"`{smiles}`"
+        all_lines = []
+        all_results = []
+        for task, t_inputs in unique_plan:
+            result = await self.tool(session, run_id, {'task': task, 'inputs': public_inputs(t_inputs)})
+            val = result.get('result') if isinstance(result, dict) and 'result' in result else result
+            all_results.append(val)
+            if task == 'nmr.forward.1H' and isinstance(val, dict) and val.get('records'):
+                rec = val['records'][0]
+                all_lines.append(
+                    f"**{header_mol} · ¹H NMR 氢谱**（共 {rec.get('total_protons', '?')}H）："
+                    if is_zh else
+                    f"**{header_mol} · ¹H NMR** (total {rec.get('total_protons', '?')}H):"
+                )
+                for pk in rec.get('peaks', []):
+                    all_lines.append(
+                        f"- δ **{pk['shift_ppm']:.3f} ppm** · 积分 **{pk.get('integral_label', '')}** · 裂分 `{pk.get('multiplicity', '')}` · 原子 `{pk['atom_indices']}`"
+                    )
+            elif task == 'nmr.forward.13C' and isinstance(val, dict) and val.get('records'):
+                rec = val['records'][0]
+                all_lines.append(f"**{header_mol} · ¹³C NMR 碳谱**：" if is_zh else f"**{header_mol} · ¹³C NMR**:")
+                for pk in rec.get('peaks', []):
+                    ctype = f" · 类型 `{pk['multiplicity']}`" if pk.get('multiplicity') else ''
+                    all_lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm**{ctype} · 原子 `{pk['atom_indices']}`")
+            elif task.startswith('nmr.forward.') and isinstance(val, dict) and val.get('records'):
+                nuc = task.rsplit('.', 1)[1]
+                rec = val['records'][0]
+                all_lines.append(f"**{header_mol} · {nuc} NMR**：")
+                for pk in rec.get('peaks', rec.get('sites', [])):
+                    all_lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm** · 原子 `{pk.get('atom_indices', pk.get('atom_index'))}`")
+            elif task == 'nmr.hsqc.transpeaknet' and isinstance(val, dict):
+                preds = val.get('hsqc_predicted', [])
+                all_lines.append(
+                    f"**{header_mol} · ¹H–¹³C HSQC**（溶剂 {val.get('solvent')}，共 {len(preds)} 组交叉峰）："
+                    if is_zh else
+                    f"**{header_mol} · ¹H–¹³C HSQC** ({val.get('solvent')}, {len(preds)} cross-peaks):"
+                )
+                for item in preds[:16]:
+                    all_lines.append(f"- C{item['carbon_atom_index']}: ¹³C **{item['ppm'][0]:.2f} ppm**, ¹H **{item['ppm'][1]:.3f} ppm**")
+            elif task == 'nmr.assignment' and isinstance(val, dict):
+                rows = val.get('assignments', [])
+                all_lines.append(f"**{header_mol} · 峰位指认**（匹配 {len(rows)} 峰）：" if is_zh else f"**{header_mol} · Peak Assignment** ({len(rows)} matched):")
+                for r in rows[:20]:
+                    all_lines.append(f"- 实测 **{r['observed_ppm']:.2f} ppm** → 预测 {r['predicted_ppm']:.2f} ppm (原子 `{r['atom_indices']}`)")
+            else:
+                all_lines.append(f"已完成 `{task}` 推理，详见下方谱图与工具调用轨迹。")
+            all_lines.append("")
+
+        answer_text = '\n'.join(all_lines).strip()
         self.event(run_id, 'answer', {'content': answer_text})
-        return {'answer': answer_text, 'result': val, 'task': task, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+        return {
+            'answer': answer_text,
+            'result': all_results[0] if all_results else None,
+            'results': all_results,
+            'tasks': [t for t, _ in unique_plan],
+            'task': unique_plan[0][0] if unique_plan else None,
+            'model': 'MindSpec Direct Harness',
+            'transport': 'MCP stdio + Warm Worker',
+        }
 
     async def agent(self, session, run_id, payload):
         provider = self._ephemeral_providers.pop(run_id, None)
