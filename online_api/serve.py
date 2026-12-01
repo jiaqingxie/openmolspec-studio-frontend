@@ -370,13 +370,14 @@ class WarmWorkerPool:
         )
 
     def call(self, python_exe, module, inputs):
-        lock = self._get_lock(python_exe)
+        pool_key = (python_exe, 'geo') if module == 'online_api.geometry' else python_exe
+        lock = self._get_lock(pool_key)
         with lock:
             for attempt in range(2):
-                proc = self._procs.get(python_exe)
+                proc = self._procs.get(pool_key)
                 if proc is None or proc.poll() is not None:
                     proc = self._spawn(python_exe)
-                    self._procs[python_exe] = proc
+                    self._procs[pool_key] = proc
                 try:
                     proc.stdin.write(json.dumps({'module': module, 'inputs': inputs}, allow_nan=False) + '\n')
                     proc.stdin.flush()
@@ -397,7 +398,7 @@ class WarmWorkerPool:
                         proc.kill()
                     except Exception:
                         pass
-                    self._procs.pop(python_exe, None)
+                    self._procs.pop(pool_key, None)
                     if attempt == 1:
                         raise
 MCP_TASKS = {'nmr.forward.1H', 'nmr.forward.13C', 'nmr.assignment',
@@ -517,6 +518,8 @@ def nmr_query(query):
             if not isinstance(record, dict):
                 raise ValueError('Each NMR record must be an object')
             safe = {k: v for k, v in record.items() if k in ('chemical_shift', 'type', 'frequency', 'solvent')}
+            if isinstance(safe.get('chemical_shift'), list):
+                safe['chemical_shift'] = ', '.join(str(x) for x in safe['chemical_shift'])
             if not safe.get('chemical_shift') or any(not isinstance(v, str) or len(v) > 3000 for v in safe.values()):
                 raise ValueError('Enter finite NMR peak text in chemical_shift')
             result[nucleus].append(safe)
@@ -689,7 +692,7 @@ class Service:
         ephemeral_provider = None
         if payload.get('kind') == 'agent':
             prompt = payload.get('prompt')
-            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 6000:
+            if not isinstance(prompt, str) or not _normalize_text(prompt) or len(prompt) > 6000:
                 raise ValueError('Enter a question of 1–6,000 characters')
             raw_hist = payload.get('history') or []
             history = []
@@ -954,6 +957,7 @@ class Service:
                 peaks_ppm = nums
 
         # Emit Stage 1: Input & Molecule / Spectrum Recognition
+        planned = []
         # Structure elucidation ('解谱') via NMR retrieval when candidates + peaks are supplied
         wants_elucidate = any(k in lower for k in ('解谱', '反推', '检索结构', '鉴定结构', '候选排序', 'elucidat', 'retriev', 'identify structure'))
         if wants_elucidate and isinstance(embedded, dict) and embedded.get('candidates'):
@@ -961,9 +965,9 @@ class Service:
             q_obj = embedded.get('query') or {}
             if not q_obj:
                 if embedded.get('1H') or embedded.get('nmr_h'):
-                    q_obj['h_nmr'] = [{'chemical_shift': parse_peaks_list(embedded.get('1H') or embedded.get('nmr_h'))}]
+                    q_obj['h_nmr'] = [{'chemical_shift': ', '.join(str(x) for x in parse_peaks_list(embedded.get('1H') or embedded.get('nmr_h')))}]
                 if embedded.get('13C') or embedded.get('nmr_c'):
-                    q_obj['c_nmr'] = [{'chemical_shift': parse_peaks_list(embedded.get('13C') or embedded.get('nmr_c'))}]
+                    q_obj['c_nmr'] = [{'chemical_shift': ', '.join(str(x) for x in parse_peaks_list(embedded.get('13C') or embedded.get('nmr_c')))}]
             if q_obj.get('h_nmr') and q_obj.get('c_nmr'):
                 planned.append(('nmr.retrieval.hc.s2m', {'query': q_obj, 'candidates': cands}))
             elif q_obj.get('h_nmr'):
@@ -1493,7 +1497,7 @@ def handler(service):
 
         def do_POST(self):
             from online_api.spectrum_library import LibraryUnavailable, resolve
-            if self.path not in ('/api/runs', '/api/spectra/resolve'): return self.reply({'error': 'Route not found'}, 404)
+            if self.path not in ('/api/runs', '/api/spectra/resolve', '/api/rsi/discover'): return self.reply({'error': 'Route not found'}, 404)
             if self.headers.get('Origin') not in ORIGINS: return self.reply({'error': 'Open this tool from the MindSpec website'}, 403)
             try: length = int(self.headers.get('Content-Length', '0'))
             except ValueError: return self.reply({'error': 'Invalid request length'}, 400)
@@ -1504,6 +1508,32 @@ def handler(service):
                 if self.path == '/api/spectra/resolve':
                     result, status = resolve(service, payload, client)
                     return self.reply(result, status)
+                if self.path == '/api/rsi/discover':
+                    if not isinstance(payload, dict):
+                        raise ValueError('JSON object required')
+                    mode = str(payload.get('mode') or 'blind_rdkit').strip().lower()
+                    if mode == 'llm_deepseek':
+                        base_url = str(payload.get('api_base') or 'https://api.deepseek.com/v1').strip()
+                        parsed_u = urllib.parse.urlparse(base_url)
+                        host = (parsed_u.hostname or '').lower()
+                        blocked = ('127.', '10.', '192.168.', '169.254.', '0.', '172.16.', '172.17.', '172.18.', '172.19.', '172.2', '172.30.', '172.31.')
+                        if parsed_u.scheme not in ('https', 'http') or not host or host in ('localhost', '::1', '0.0.0.0') or host.startswith(blocked) or host.endswith(('.local', '.internal', '.svc')):
+                            raise ValueError('Provider api_base cannot target local or private network addresses')
+                        if not str(payload.get('api_key') or '').strip():
+                            raise ValueError('Please provide your DeepSeek / OpenAI API key')
+                    py_bin = service.args.solution_python or sys.executable
+                    nb_path = str(ROOT / 'website/assets/error-notebooks.json')
+                    env = dict(os.environ)
+                    env['PYTHONPATH'] = str(ROOT / 'src') + (':' + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+                    proc = subprocess.run(
+                        [py_bin, '-m', 'openmolspec.spec_rsi_discovery', '--stdin', '--notebooks', nb_path],
+                        input=json.dumps(payload, ensure_ascii=False),
+                        text=True, capture_output=True, timeout=90, env=env,
+                    )
+                    if proc.returncode != 0:
+                        err_msg = (proc.stderr or proc.stdout or 'Discovery worker failed').strip().splitlines()[-1]
+                        return self.reply({'error': err_msg[:300]}, 400)
+                    return self.reply(json.loads(proc.stdout), 200)
                 result = service.submit(payload, client)
                 self.reply(result, 202)
             except LibraryUnavailable as error: self.reply({'error': str(error)}, 503)

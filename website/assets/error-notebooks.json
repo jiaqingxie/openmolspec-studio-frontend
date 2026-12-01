@@ -1,0 +1,706 @@
+{
+  "19F": {
+    "adapt": [
+      {
+        "name": "Fluorobenzene",
+        "smiles": "Fc1ccccc1",
+        "exp_ppm": -113.1,
+        "pred_ppm": -113.59,
+        "gnn_raw_ppm": -113.59,
+        "abs_err_ppm": 0.49,
+        "rsi_reward": 0.9645,
+        "passed": true
+      },
+      {
+        "name": "4-Fluorotoluene",
+        "smiles": "Cc1ccc(F)cc1",
+        "exp_ppm": -118.6,
+        "pred_ppm": -113.7,
+        "gnn_raw_ppm": -113.7,
+        "abs_err_ppm": 4.9,
+        "rsi_reward": 0.7094,
+        "passed": false
+      },
+      {
+        "name": "4-Fluoroanisole",
+        "smiles": "COc1ccc(F)cc1",
+        "exp_ppm": -124.4,
+        "pred_ppm": -113.73,
+        "gnn_raw_ppm": -113.73,
+        "abs_err_ppm": 10.67,
+        "rsi_reward": 0.5081,
+        "passed": false
+      },
+      {
+        "name": "4-Fluoroaniline",
+        "smiles": "Nc1ccc(F)cc1",
+        "exp_ppm": -127.8,
+        "pred_ppm": -113.7,
+        "gnn_raw_ppm": -113.7,
+        "abs_err_ppm": 14.1,
+        "rsi_reward": 0.4331,
+        "passed": false
+      },
+      {
+        "name": "4-Fluorophenol",
+        "smiles": "Oc1ccc(F)cc1",
+        "exp_ppm": -124.2,
+        "pred_ppm": -113.7,
+        "gnn_raw_ppm": -113.7,
+        "abs_err_ppm": 10.5,
+        "rsi_reward": 0.5124,
+        "passed": false
+      },
+      {
+        "name": "4-Fluorobenzoic acid",
+        "smiles": "O=C(O)c1ccc(F)cc1",
+        "exp_ppm": -105.0,
+        "pred_ppm": -113.77,
+        "gnn_raw_ppm": -113.77,
+        "abs_err_ppm": 8.77,
+        "rsi_reward": 0.5621,
+        "passed": false
+      },
+      {
+        "name": "4-Fluorobenzaldehyde",
+        "smiles": "O=Cc1ccc(F)cc1",
+        "exp_ppm": -102.5,
+        "pred_ppm": -113.73,
+        "gnn_raw_ppm": -113.73,
+        "abs_err_ppm": 11.23,
+        "rsi_reward": 0.4939,
+        "passed": false
+      },
+      {
+        "name": "4-Fluoronitrobenzene",
+        "smiles": "O=[N+]([O-])c1ccc(F)cc1",
+        "exp_ppm": -102.1,
+        "pred_ppm": -113.77,
+        "gnn_raw_ppm": -113.77,
+        "abs_err_ppm": 11.67,
+        "rsi_reward": 0.4836,
+        "passed": false
+      },
+      {
+        "name": "Trifluorotoluene",
+        "smiles": "FC(F)(F)c1ccccc1",
+        "exp_ppm": -62.8,
+        "pred_ppm": -62.7,
+        "gnn_raw_ppm": -62.7,
+        "abs_err_ppm": 0.1,
+        "rsi_reward": 0.9927,
+        "passed": true
+      },
+      {
+        "name": "Trifluoroacetic acid",
+        "smiles": "O=C(O)C(F)(F)F",
+        "exp_ppm": -76.5,
+        "pred_ppm": -76.57,
+        "gnn_raw_ppm": -76.57,
+        "abs_err_ppm": 0.07,
+        "rsi_reward": 0.9951,
+        "passed": true
+      },
+      {
+        "name": "4-Fluoroacetophenone",
+        "smiles": "CC(=O)c1ccc(F)cc1",
+        "exp_ppm": -105.5,
+        "pred_ppm": -113.77,
+        "gnn_raw_ppm": -113.77,
+        "abs_err_ppm": 8.27,
+        "rsi_reward": 0.5781,
+        "passed": false
+      },
+      {
+        "name": "2-Fluoropyridine",
+        "smiles": "Fc1ccccn1",
+        "exp_ppm": -68.2,
+        "pred_ppm": -69.49,
+        "gnn_raw_ppm": -69.49,
+        "abs_err_ppm": 1.29,
+        "rsi_reward": 0.9091,
+        "passed": true
+      }
+    ],
+    "heldout": [
+      {
+        "name": "4-Fluorobenzonitrile",
+        "smiles": "N#Cc1ccc(F)cc1",
+        "exp_ppm": -102.3,
+        "pred_ppm": -113.73,
+        "gnn_raw_ppm": -113.73,
+        "abs_err_ppm": 11.43,
+        "rsi_reward": 0.489,
+        "passed": false
+      },
+      {
+        "name": "4-Chlorofluorobenzene",
+        "smiles": "Fc1ccc(Cl)cc1",
+        "exp_ppm": -115.8,
+        "pred_ppm": -113.7,
+        "gnn_raw_ppm": -113.7,
+        "abs_err_ppm": 2.1,
+        "rsi_reward": 0.8578,
+        "passed": true
+      },
+      {
+        "name": "4-Bromofluorobenzene",
+        "smiles": "Fc1ccc(Br)cc1",
+        "exp_ppm": -115.2,
+        "pred_ppm": -113.7,
+        "gnn_raw_ppm": -113.7,
+        "abs_err_ppm": 1.5,
+        "rsi_reward": 0.8954,
+        "passed": true
+      },
+      {
+        "name": "Ethyl 4-fluorobenzoate",
+        "smiles": "CCOC(=O)c1ccc(F)cc1",
+        "exp_ppm": -106.0,
+        "pred_ppm": -113.82,
+        "gnn_raw_ppm": -113.82,
+        "abs_err_ppm": 7.82,
+        "rsi_reward": 0.5932,
+        "passed": false
+      },
+      {
+        "name": "3-Fluorotoluene",
+        "smiles": "Cc1cccc(F)c1",
+        "exp_ppm": -113.9,
+        "pred_ppm": -113.56,
+        "gnn_raw_ppm": -113.56,
+        "abs_err_ppm": 0.34,
+        "rsi_reward": 0.9749,
+        "passed": true
+      },
+      {
+        "name": "4-Trifluoromethyltoluene",
+        "smiles": "Cc1ccc(C(F)(F)F)cc1",
+        "exp_ppm": -62.4,
+        "pred_ppm": -62.7,
+        "gnn_raw_ppm": -62.7,
+        "abs_err_ppm": 0.3,
+        "rsi_reward": 0.9778,
+        "passed": true
+      }
+    ]
+  },
+  "31P": {
+    "adapt": [
+      {
+        "name": "Triphenylphosphine",
+        "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+        "exp_ppm": -6.0,
+        "pred_ppm": -6.02,
+        "gnn_raw_ppm": -6.02,
+        "abs_err_ppm": 0.02,
+        "rsi_reward": 0.9987,
+        "passed": true
+      },
+      {
+        "name": "Triethylphosphine",
+        "smiles": "CCP(CC)CC",
+        "exp_ppm": -20.0,
+        "pred_ppm": -19.31,
+        "gnn_raw_ppm": -19.31,
+        "abs_err_ppm": 0.69,
+        "rsi_reward": 0.9581,
+        "passed": true
+      },
+      {
+        "name": "Tributylphosphine",
+        "smiles": "CCCCP(CCCC)CCCC",
+        "exp_ppm": -32.0,
+        "pred_ppm": -31.1,
+        "gnn_raw_ppm": -31.1,
+        "abs_err_ppm": 0.9,
+        "rsi_reward": 0.9458,
+        "passed": true
+      },
+      {
+        "name": "Tricyclohexylphosphine",
+        "smiles": "C1CCC(CC1)P(C1CCCCC1)C1CCCCC1",
+        "exp_ppm": 10.8,
+        "pred_ppm": -0.21,
+        "gnn_raw_ppm": -0.21,
+        "abs_err_ppm": 11.01,
+        "rsi_reward": 0.5496,
+        "passed": false
+      },
+      {
+        "name": "Triphenylphosphine oxide",
+        "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+        "exp_ppm": 29.1,
+        "pred_ppm": 28.7,
+        "gnn_raw_ppm": 28.7,
+        "abs_err_ppm": 0.4,
+        "rsi_reward": 0.9753,
+        "passed": true
+      },
+      {
+        "name": "Trimethylphosphine oxide",
+        "smiles": "CP(C)(C)=O",
+        "exp_ppm": 36.2,
+        "pred_ppm": 30.5,
+        "gnn_raw_ppm": 30.5,
+        "abs_err_ppm": 5.7,
+        "rsi_reward": 0.7163,
+        "passed": false
+      },
+      {
+        "name": "Tributylphosphine oxide",
+        "smiles": "CCCCP(=O)(CCCC)CCCC",
+        "exp_ppm": 43.2,
+        "pred_ppm": 48.82,
+        "gnn_raw_ppm": 48.82,
+        "abs_err_ppm": 5.62,
+        "rsi_reward": 0.7195,
+        "passed": false
+      },
+      {
+        "name": "Trimethyl phosphite",
+        "smiles": "COP(OC)OC",
+        "exp_ppm": 140.0,
+        "pred_ppm": 142.07,
+        "gnn_raw_ppm": 142.07,
+        "abs_err_ppm": 2.07,
+        "rsi_reward": 0.8812,
+        "passed": true
+      },
+      {
+        "name": "Triethyl phosphite",
+        "smiles": "CCOP(OCC)OCC",
+        "exp_ppm": 138.0,
+        "pred_ppm": 136.77,
+        "gnn_raw_ppm": 136.77,
+        "abs_err_ppm": 1.23,
+        "rsi_reward": 0.9271,
+        "passed": true
+      },
+      {
+        "name": "Triphenyl phosphite",
+        "smiles": "c1ccc(OP(Oc2ccccc2)Oc2ccccc2)cc1",
+        "exp_ppm": 128.0,
+        "pred_ppm": 127.69,
+        "gnn_raw_ppm": 127.69,
+        "abs_err_ppm": 0.31,
+        "rsi_reward": 0.9809,
+        "passed": true
+      },
+      {
+        "name": "Trimethyl phosphate",
+        "smiles": "COP(=O)(OC)OC",
+        "exp_ppm": 2.1,
+        "pred_ppm": 2.86,
+        "gnn_raw_ppm": 2.86,
+        "abs_err_ppm": 0.76,
+        "rsi_reward": 0.9542,
+        "passed": true
+      },
+      {
+        "name": "Diethyl methylphosphonate",
+        "smiles": "CCOP(=O)(C)OCC",
+        "exp_ppm": 30.0,
+        "pred_ppm": 29.59,
+        "gnn_raw_ppm": 29.59,
+        "abs_err_ppm": 0.41,
+        "rsi_reward": 0.9747,
+        "passed": true
+      }
+    ],
+    "heldout": [
+      {
+        "name": "Tri-p-tolylphosphine",
+        "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
+        "exp_ppm": -8.0,
+        "pred_ppm": -6.57,
+        "gnn_raw_ppm": -6.57,
+        "abs_err_ppm": 1.43,
+        "rsi_reward": 0.9155,
+        "passed": true
+      },
+      {
+        "name": "Tripropylphosphine",
+        "smiles": "CCCP(CCC)CCC",
+        "exp_ppm": -33.0,
+        "pred_ppm": -31.71,
+        "gnn_raw_ppm": -31.71,
+        "abs_err_ppm": 1.29,
+        "rsi_reward": 0.9238,
+        "passed": true
+      },
+      {
+        "name": "Triethylphosphine oxide",
+        "smiles": "CCP(=O)(CC)CC",
+        "exp_ppm": 48.3,
+        "pred_ppm": 53.56,
+        "gnn_raw_ppm": 53.56,
+        "abs_err_ppm": 5.26,
+        "rsi_reward": 0.7338,
+        "passed": false
+      },
+      {
+        "name": "Triisopropyl phosphite",
+        "smiles": "CC(C)OP(OC(C)C)OC(C)C",
+        "exp_ppm": 138.5,
+        "pred_ppm": 139.66,
+        "gnn_raw_ppm": 139.66,
+        "abs_err_ppm": 1.16,
+        "rsi_reward": 0.9311,
+        "passed": true
+      },
+      {
+        "name": "Triethyl phosphate",
+        "smiles": "CCOP(=O)(OCC)OCC",
+        "exp_ppm": -1.0,
+        "pred_ppm": -1.0,
+        "gnn_raw_ppm": -1.0,
+        "abs_err_ppm": 0.0,
+        "rsi_reward": 0.9999,
+        "passed": true
+      },
+      {
+        "name": "Dimethyl methylphosphonate",
+        "smiles": "COP(=O)(C)OC",
+        "exp_ppm": 32.4,
+        "pred_ppm": 33.4,
+        "gnn_raw_ppm": 33.4,
+        "abs_err_ppm": 1.0,
+        "rsi_reward": 0.9398,
+        "passed": true
+      }
+    ]
+  },
+  "11B": {
+    "adapt": [
+      {
+        "name": "Phenylboronic acid",
+        "smiles": "OB(O)c1ccccc1",
+        "exp_ppm": 28.5,
+        "pred_ppm": 29.23,
+        "gnn_raw_ppm": 29.23,
+        "abs_err_ppm": 0.73,
+        "rsi_reward": 0.935,
+        "passed": true
+      },
+      {
+        "name": "4-Tolylboronic acid",
+        "smiles": "Cc1ccc(B(O)O)cc1",
+        "exp_ppm": 28.8,
+        "pred_ppm": 29.16,
+        "gnn_raw_ppm": 29.16,
+        "abs_err_ppm": 0.36,
+        "rsi_reward": 0.9666,
+        "passed": true
+      },
+      {
+        "name": "4-Methoxyphenylboronic acid",
+        "smiles": "COc1ccc(B(O)O)cc1",
+        "exp_ppm": 28.7,
+        "pred_ppm": 29.14,
+        "gnn_raw_ppm": 29.14,
+        "abs_err_ppm": 0.44,
+        "rsi_reward": 0.9597,
+        "passed": true
+      },
+      {
+        "name": "4-Fluorophenylboronic acid",
+        "smiles": "Fc1ccc(B(O)O)cc1",
+        "exp_ppm": 28.2,
+        "pred_ppm": 29.16,
+        "gnn_raw_ppm": 29.16,
+        "abs_err_ppm": 0.96,
+        "rsi_reward": 0.9148,
+        "passed": true
+      },
+      {
+        "name": "Phenylboronic pinacol ester",
+        "smiles": "CC1(C)OB(c2ccccc2)OC1(C)C",
+        "exp_ppm": 30.8,
+        "pred_ppm": 30.81,
+        "gnn_raw_ppm": 30.81,
+        "abs_err_ppm": 0.01,
+        "rsi_reward": 0.999,
+        "passed": true
+      },
+      {
+        "name": "Trimethyl borate",
+        "smiles": "COB(OC)OC",
+        "exp_ppm": 18.1,
+        "pred_ppm": 16.4,
+        "gnn_raw_ppm": 16.4,
+        "abs_err_ppm": 1.7,
+        "rsi_reward": 0.8568,
+        "passed": true
+      },
+      {
+        "name": "Triethyl borate",
+        "smiles": "CCOB(OCC)OCC",
+        "exp_ppm": 17.8,
+        "pred_ppm": 18.44,
+        "gnn_raw_ppm": 18.44,
+        "abs_err_ppm": 0.64,
+        "rsi_reward": 0.942,
+        "passed": true
+      },
+      {
+        "name": "Triisopropyl borate",
+        "smiles": "CC(C)OB(OC(C)C)OC(C)C",
+        "exp_ppm": 17.4,
+        "pred_ppm": 17.61,
+        "gnn_raw_ppm": 17.61,
+        "abs_err_ppm": 0.21,
+        "rsi_reward": 0.9805,
+        "passed": true
+      },
+      {
+        "name": "Triethylborane",
+        "smiles": "CCB(CC)CC",
+        "exp_ppm": 86.5,
+        "pred_ppm": 83.79,
+        "gnn_raw_ppm": 83.79,
+        "abs_err_ppm": 2.71,
+        "rsi_reward": 0.7844,
+        "passed": true
+      },
+      {
+        "name": "Tributylborane",
+        "smiles": "CCCCB(CCCC)CCCC",
+        "exp_ppm": 86.8,
+        "pred_ppm": 84.5,
+        "gnn_raw_ppm": 84.5,
+        "abs_err_ppm": 2.3,
+        "rsi_reward": 0.8126,
+        "passed": true
+      }
+    ],
+    "heldout": [
+      {
+        "name": "4-Chlorophenylboronic acid",
+        "smiles": "Clc1ccc(B(O)O)cc1",
+        "exp_ppm": 28.1,
+        "pred_ppm": 29.16,
+        "gnn_raw_ppm": 29.16,
+        "abs_err_ppm": 1.06,
+        "rsi_reward": 0.9065,
+        "passed": true
+      },
+      {
+        "name": "4-Tolylboronic pinacol ester",
+        "smiles": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+        "exp_ppm": 30.9,
+        "pred_ppm": 30.77,
+        "gnn_raw_ppm": 30.77,
+        "abs_err_ppm": 0.13,
+        "rsi_reward": 0.988,
+        "passed": true
+      },
+      {
+        "name": "4-Methoxyphenyl Bpin",
+        "smiles": "COc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+        "exp_ppm": 30.7,
+        "pred_ppm": 30.77,
+        "gnn_raw_ppm": 30.77,
+        "abs_err_ppm": 0.07,
+        "rsi_reward": 0.9937,
+        "passed": true
+      },
+      {
+        "name": "Tributyl borate",
+        "smiles": "CCCCOB(OCCCC)OCCCC",
+        "exp_ppm": 18.0,
+        "pred_ppm": 18.29,
+        "gnn_raw_ppm": 18.29,
+        "abs_err_ppm": 0.29,
+        "rsi_reward": 0.9729,
+        "passed": true
+      },
+      {
+        "name": "Tripropylborane",
+        "smiles": "CCCB(CCC)CCC",
+        "exp_ppm": 86.6,
+        "pred_ppm": 84.48,
+        "gnn_raw_ppm": 84.48,
+        "abs_err_ppm": 2.12,
+        "rsi_reward": 0.8251,
+        "passed": true
+      }
+    ]
+  },
+  "29Si": {
+    "adapt": [
+      {
+        "name": "Tetramethylsilane (TMS)",
+        "smiles": "C[Si](C)(C)C",
+        "exp_ppm": 0.0,
+        "pred_ppm": 0.7,
+        "gnn_raw_ppm": 0.7,
+        "abs_err_ppm": 0.7,
+        "rsi_reward": 0.9372,
+        "passed": true
+      },
+      {
+        "name": "Tetraethylsilane",
+        "smiles": "CC[Si](CC)(CC)CC",
+        "exp_ppm": 7.1,
+        "pred_ppm": 8.37,
+        "gnn_raw_ppm": 8.37,
+        "abs_err_ppm": 1.27,
+        "rsi_reward": 0.8903,
+        "passed": true
+      },
+      {
+        "name": "Trimethylphenylsilane",
+        "smiles": "C[Si](C)(C)c1ccccc1",
+        "exp_ppm": -4.1,
+        "pred_ppm": -2.62,
+        "gnn_raw_ppm": -2.62,
+        "abs_err_ppm": 1.48,
+        "rsi_reward": 0.8736,
+        "passed": true
+      },
+      {
+        "name": "Triphenylsilane",
+        "smiles": "[SiH](c1ccccc1)(c1ccccc1)c1ccccc1",
+        "exp_ppm": -17.8,
+        "pred_ppm": -17.74,
+        "gnn_raw_ppm": -17.74,
+        "abs_err_ppm": 0.06,
+        "rsi_reward": 0.9941,
+        "passed": true
+      },
+      {
+        "name": "Tetraphenylsilane",
+        "smiles": "c1ccc([Si](c2ccccc2)(c2ccccc2)c2ccccc2)cc1",
+        "exp_ppm": -14.1,
+        "pred_ppm": -13.85,
+        "gnn_raw_ppm": -13.85,
+        "abs_err_ppm": 0.25,
+        "rsi_reward": 0.9771,
+        "passed": true
+      },
+      {
+        "name": "Trimethylchlorosilane",
+        "smiles": "C[Si](C)(C)Cl",
+        "exp_ppm": 30.5,
+        "pred_ppm": 24.8,
+        "gnn_raw_ppm": 24.8,
+        "abs_err_ppm": 5.7,
+        "rsi_reward": 0.6179,
+        "passed": false
+      },
+      {
+        "name": "Methyltrichlorosilane",
+        "smiles": "C[Si](Cl)(Cl)Cl",
+        "exp_ppm": 12.2,
+        "pred_ppm": 10.46,
+        "gnn_raw_ppm": 10.46,
+        "abs_err_ppm": 1.74,
+        "rsi_reward": 0.8535,
+        "passed": true
+      },
+      {
+        "name": "Trimethylmethoxysilane",
+        "smiles": "CO[Si](C)(C)C",
+        "exp_ppm": 17.2,
+        "pred_ppm": 22.74,
+        "gnn_raw_ppm": 22.74,
+        "abs_err_ppm": 5.54,
+        "rsi_reward": 0.6253,
+        "passed": false
+      },
+      {
+        "name": "Hexamethyldisiloxane",
+        "smiles": "C[Si](C)(C)O[Si](C)(C)C",
+        "exp_ppm": 6.7,
+        "pred_ppm": 19.34,
+        "gnn_raw_ppm": 19.34,
+        "abs_err_ppm": 12.64,
+        "rsi_reward": 0.4046,
+        "passed": false
+      },
+      {
+        "name": "Tetraethoxysilane (TEOS)",
+        "smiles": "CCO[Si](OCC)(OCC)OCC",
+        "exp_ppm": -82.0,
+        "pred_ppm": -78.59,
+        "gnn_raw_ppm": -78.59,
+        "abs_err_ppm": 3.41,
+        "rsi_reward": 0.7397,
+        "passed": false
+      },
+      {
+        "name": "Tetramethoxysilane (TMOS)",
+        "smiles": "CO[Si](OC)(OC)OC",
+        "exp_ppm": -78.5,
+        "pred_ppm": -74.25,
+        "gnn_raw_ppm": -74.25,
+        "abs_err_ppm": 4.25,
+        "rsi_reward": 0.6909,
+        "passed": false
+      },
+      {
+        "name": "Methyltrimethoxysilane",
+        "smiles": "CO[Si](C)(OC)OC",
+        "exp_ppm": -41.2,
+        "pred_ppm": -40.83,
+        "gnn_raw_ppm": -40.83,
+        "abs_err_ppm": 0.37,
+        "rsi_reward": 0.966,
+        "passed": true
+      }
+    ],
+    "heldout": [
+      {
+        "name": "Triethylsilane",
+        "smiles": "CC[SiH](CC)CC",
+        "exp_ppm": 0.2,
+        "pred_ppm": -0.24,
+        "gnn_raw_ppm": -0.24,
+        "abs_err_ppm": 0.44,
+        "rsi_reward": 0.9598,
+        "passed": true
+      },
+      {
+        "name": "Trimethylethoxysilane",
+        "smiles": "CCO[Si](C)(C)C",
+        "exp_ppm": 13.5,
+        "pred_ppm": 20.8,
+        "gnn_raw_ppm": 20.8,
+        "abs_err_ppm": 7.3,
+        "rsi_reward": 0.5513,
+        "passed": false
+      },
+      {
+        "name": "Dimethyldiphenylsilane",
+        "smiles": "C[Si](C)(c1ccccc1)c1ccccc1",
+        "exp_ppm": -8.3,
+        "pred_ppm": -7.97,
+        "gnn_raw_ppm": -7.97,
+        "abs_err_ppm": 0.33,
+        "rsi_reward": 0.9699,
+        "passed": true
+      },
+      {
+        "name": "Dimethyldichlorosilane",
+        "smiles": "C[Si](C)(Cl)Cl",
+        "exp_ppm": 32.1,
+        "pred_ppm": 24.63,
+        "gnn_raw_ppm": 24.63,
+        "abs_err_ppm": 7.47,
+        "rsi_reward": 0.5449,
+        "passed": false
+      },
+      {
+        "name": "Dimethyldimethoxysilane",
+        "smiles": "CO[Si](C)(C)OC",
+        "exp_ppm": -2.5,
+        "pred_ppm": -4.07,
+        "gnn_raw_ppm": -4.07,
+        "abs_err_ppm": 1.57,
+        "rsi_reward": 0.8665,
+        "passed": true
+      }
+    ]
+  }
+}

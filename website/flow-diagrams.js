@@ -477,6 +477,34 @@
             </div>
 
             <div id="ms-exp-dynamic-body"></div>
+
+            <div class="ms-disc-lab" id="ms-disc-lab">
+              <div class="ms-disc-head">
+                <div>
+                  <span class="ms-flow-eyebrow">LIVE AUTONOMOUS DISCOVERY · 真·无人工特调自主物理发现</span>
+                  <h5>${zh ? '在线验证：210+ 通用 RDKit 盲筛 · DeepSeek 看错题本自主写代码发现规律' : 'Live Lab: 210+ Blind RDKit Screening & DeepSeek Autonomous Code Synthesis'}</h5>
+                </div>
+                <div class="ms-disc-controls">
+                  <select id="ms-disc-nuc" class="ms-disc-select" aria-label="Nucleus">
+                    <option value="19F">¹⁹F 氟谱错题本</option>
+                    <option value="11B">¹¹B 硼谱错题本</option>
+                    <option value="31P">³¹P 磷谱错题本</option>
+                    <option value="29Si">²⁹Si 硅谱错题本</option>
+                  </select>
+                  <button type="button" id="ms-disc-blind-btn" class="ms-chat-hdr-btn">${zh ? '运行 210+ 通用 RDKit 盲筛（免 Key）' : 'Run 210+ Blind RDKit (No Key)'}</button>
+                  <button type="button" id="ms-disc-llm-btn" class="ms-chat-send" style="padding:7px 14px;font-size:12.5px;">${zh ? '用 DeepSeek Key 自主写代码发现' : 'Run DeepSeek Code Discovery'}</button>
+                </div>
+              </div>
+              <div id="ms-disc-key-row" class="ms-disc-key-row" hidden>
+                <input id="ms-disc-key" type="password" placeholder="${zh ? '粘贴 DeepSeek API Key (sk-...，仅本次请求透传，不落盘)' : 'Paste DeepSeek API Key (sk-..., ephemeral only)'}">
+                <input id="ms-disc-base" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1">
+                <input id="ms-disc-model" type="text" value="deepseek-chat" placeholder="deepseek-chat / deepseek-reasoner">
+                <button type="button" id="ms-disc-llm-go" class="ms-chat-send" style="padding:7px 14px;font-size:12.5px;">${zh ? '开始 3 轮自主反思' : 'Start 3-Round Loop'}</button>
+              </div>
+              <div id="ms-disc-out" class="ms-disc-out">
+                <span style="color:#64748b;font-size:12.5px;">${zh ? '点击上方按钮：零人工 SMARTS 盲筛 210+ 标准 RDKit 描述符（嵌套 LOOCV），或接入你自己的 DeepSeek Key 实时看 AI 读错题本 → 提出物理假设 → 生成 Python 特征代码 → AST 安全沙盒执行验证。' : 'Click above to blind-screen 210+ built-in RDKit descriptors (Nested LOOCV) or run your own DeepSeek key to synthesize & sandbox-verify Python physics features live.'}</span>
+              </div>
+            </div>
           </div>
         `;
 
@@ -488,7 +516,97 @@
         });
 
         renderExperimentBody(data);
+        wireDiscoveryLab(zh);
       } catch (_) {}
+    }
+  }
+
+  async function wireDiscoveryLab(zh) {
+    const blindBtn = document.getElementById('ms-disc-blind-btn');
+    const llmBtn = document.getElementById('ms-disc-llm-btn');
+    const llmGo = document.getElementById('ms-disc-llm-go');
+    const keyRow = document.getElementById('ms-disc-key-row');
+    const keyEl = document.getElementById('ms-disc-key');
+    const baseEl = document.getElementById('ms-disc-base');
+    const modelEl = document.getElementById('ms-disc-model');
+    const nucEl = document.getElementById('ms-disc-nuc');
+    const outEl = document.getElementById('ms-disc-out');
+    if (!blindBtn || !outEl) return;
+
+    // Pre-fill BYOK settings if already saved in Chat drawer
+    try {
+      const saved = JSON.parse(localStorage.getItem('oms_agent_byok') || '{}');
+      if (saved.api_key && keyEl) keyEl.value = saved.api_key;
+      if (saved.base_url && baseEl) baseEl.value = saved.base_url;
+      if (saved.model && modelEl) modelEl.value = saved.model;
+    } catch (_) {}
+
+    let apiBase = '';
+    try {
+      const r = await fetch('assets/service-config.json?v=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) {
+        const c = await r.json();
+        apiBase = (c.api_base || c.service_url || '').replace(/\/+$/, '');
+      }
+    } catch (_) {}
+
+    async function callDiscover(payload) {
+      if (!apiBase) {
+        outEl.innerHTML = `<span style="color:#b91c1c;">${zh ? '未检测到在线推理服务地址' : 'Online API unavailable'}</span>`;
+        return;
+      }
+      outEl.innerHTML = `<span style="color:#0f766e;font-weight:600;">${payload.mode === 'llm_deepseek' ? (zh ? '● DeepSeek 正在阅读错题本、提出物理假设并在 AST 沙盒验证代码…（约 5–20 秒）' : '● DeepSeek analyzing Error Notebook & verifying code in AST sandbox…') : (zh ? '● 正在盲筛 210+ 通用 RDKit 描述符并执行嵌套 LOOCV…' : '● Blind-screening 210+ RDKit descriptors with Nested LOOCV…')}</span>`;
+      try {
+        const resp = await fetch(apiBase + '/api/rsi/discover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const res = await resp.json();
+        if (!resp.ok) throw new Error(res.error || 'Discovery failed');
+        if (res.mode === 'blind_rdkit') {
+          const topList = (res.top_correlated_descriptors || []).slice(0, 4).map(d => `<code>${d.descriptor} (r=${d.pearson_r})</code>`).join(' · ');
+          const picked = (res.selected_descriptors || []).length ? res.selected_descriptors.join(', ') : (zh ? '无（嵌套 LOOCV 判定不加残差防过拟合）' : 'None (Nested LOOCV protected)');
+          outEl.innerHTML = `
+            <div class="ms-disc-res">
+              <div><strong>${zh ? '210+ 通用 RDKit 盲筛完成' : 'Blind 210+ RDKit Screening Done'}</strong>（${res.nucleus} · ${zh ? '筛查' : 'screened'} ${res.screened_descriptor_count} ${zh ? '维' : 'dims'} · ${res.wall_ms} ms）</div>
+              <div>${zh ? '自动选中描述符' : 'Auto-selected'}: <code>${picked}</code> · ${zh ? '严格留出 MAE' : 'Held-out MAE'}: <strong>${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm</strong> (${res.gate_promoted ? `<span class="ms-delta-pos">-${res.heldout_reduction_pct}%</span>` : (zh ? '门禁保底未上线' : 'Gate held')})</div>
+              <div style="margin-top:4px;font-size:12px;color:#475569;">${zh ? '盲筛 Top 相关物理量' : 'Top correlated'}: ${topList}</div>
+            </div>
+          `;
+        } else {
+          const roundsHtml = (res.rounds || []).map(rd => `
+            <div class="ms-disc-round">
+              <div><strong>Round ${rd.round}</strong> · <code>${rd.status}</code> ${rd.pearson_r != null ? `· |r|=${Math.abs(rd.pearson_r)} · LOOCV ${rd.loocv_mae_ppm} ppm` : ''}</div>
+              <p>${zh ? (rd.hypothesis_zh || rd.hypothesis_en || rd.error || '') : (rd.hypothesis_en || rd.hypothesis_zh || rd.error || '')}</p>
+              ${rd.code ? `<pre><code>${String(rd.code).replace(/</g, '&lt;')}</code></pre>` : ''}
+            </div>
+          `).join('');
+          outEl.innerHTML = `
+            <div class="ms-disc-res">
+              <div><strong>${zh ? 'DeepSeek 自主物理发现完成' : 'DeepSeek Autonomous Discovery Done'}</strong>（${res.model} · ${res.nucleus} · ${res.rounds_executed} ${zh ? '轮' : 'rounds'} · ${(res.wall_ms/1000).toFixed(1)}s）</div>
+              <div>${zh ? '严格留出 MAE' : 'Held-out MAE'}: <strong>${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm</strong> (${res.gate_promoted ? `<span class="ms-delta-pos">-${res.heldout_reduction_pct}% · 门禁通过</span>` : (zh ? '门禁保底未替换' : 'Gate protected')})</div>
+              ${roundsHtml}
+            </div>
+          `;
+        }
+      } catch (err) {
+        outEl.innerHTML = `<span style="color:#b91c1c;">${String(err.message || err)}</span>`;
+      }
+    }
+
+    blindBtn.addEventListener('click', () => callDiscover({ mode: 'blind_rdkit', nucleus: nucEl.value }));
+    llmBtn.addEventListener('click', () => {
+      if (keyRow) keyRow.hidden = !keyRow.hidden;
+    });
+    if (llmGo) {
+      llmGo.addEventListener('click', () => callDiscover({
+        mode: 'llm_deepseek',
+        nucleus: nucEl.value,
+        api_key: keyEl ? keyEl.value.trim() : '',
+        api_base: baseEl ? baseEl.value.trim() : 'https://api.deepseek.com/v1',
+        model: modelEl ? modelEl.value.trim() : 'deepseek-chat',
+      }));
     }
   }
 
