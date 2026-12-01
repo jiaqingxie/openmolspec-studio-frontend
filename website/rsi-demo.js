@@ -2,12 +2,23 @@
   const PRESETS = [
     {
       key: "aspirin_pass",
-      zh: "阿司匹林 · 正确闭环",
-      en: "Aspirin · Valid Match",
+      zh: "阿司匹林 · ¹H+¹³C 闭环",
+      en: "Aspirin · ¹H+¹³C Match",
       smiles: "CC(=O)Oc1ccccc1C(=O)O",
       formula: "C9H8O4",
       protons: "8",
       peaks1h: "2.30, 7.17, 7.26, 7.33, 7.97, 12.83",
+      peaks13c: "21.0, 122.2, 123.9, 126.2, 132.5, 134.9, 151.3, 169.8, 170.2",
+    },
+    {
+      key: "terephthalic_pass",
+      zh: "对苯二甲酸 · ¹³C/¹H 核验",
+      en: "Terephthalic Acid · ¹³C/¹H",
+      smiles: "O=C(O)c1ccc(C(=O)O)cc1",
+      formula: "C8H6O4",
+      protons: "6",
+      peaks1h: "8.05, 13.28",
+      peaks13c: "129.5, 134.5, 166.7",
     },
     {
       key: "ibuprofen_pass",
@@ -17,6 +28,7 @@
       formula: "C13H18O2",
       protons: "18",
       peaks1h: "0.90, 1.50, 1.85, 2.45, 3.71, 7.10, 7.22, 11.4",
+      peaks13c: "",
     },
     {
       key: "mismatch_demo",
@@ -26,6 +38,7 @@
       formula: "C9H8O4",
       protons: "8",
       peaks1h: "2.30, 7.17, 7.26, 7.33, 7.97, 12.83",
+      peaks13c: "122.2, 132.5, 169.8",
     },
   ];
 
@@ -103,12 +116,16 @@
         <label for="rsi-peaks1h">${zh ? "实测 ¹H 化学位移峰列表 (ppm)" : "Measured ¹H Shifts (ppm)"}</label>
         <input id="rsi-peaks1h" type="text" value="${PRESETS[0].peaks1h}" placeholder="2.30, 7.17, 7.26, 7.33, 7.97, 12.83">
       </div>
+      <div class="rsi-field">
+        <label for="rsi-peaks13c">${zh ? "实测 ¹³C 化学位移峰列表 (ppm，可选)" : "Measured ¹³C Shifts (ppm, optional)"}</label>
+        <input id="rsi-peaks13c" type="text" value="${PRESETS[0].peaks13c}" placeholder="21.0, 122.2, 132.5, 169.8">
+      </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <button id="rsi-run-btn" type="button" class="button-primary">${zh ? "运行 RSI 闭环打分" : "Run Closed-Loop Verification"}</button>
         <span id="rsi-run-meta" style="font-size:12px;color:#64748b;"></span>
       </div>
       <div id="rsi-output" class="rsi-output">
-        <div style="font-size:13px;color:#94a3b8;">${zh ? "点击上方按钮或切换预设样本，实时调用后端正向 ¹H 模型完成物理闭环评分。" : "Click verify or choose a preset to score structure, ¹H integrals, and round-trip shift MAE live."}</div>
+        <div style="font-size:13px;color:#94a3b8;">${zh ? "点击上方按钮或切换预设样本，实时调用后端正向 ¹H / ¹³C 模型完成物理闭环评分。" : "Click verify or choose a preset to score structure, ¹H integrals, and round-trip ¹H/¹³C MAE live."}</div>
       </div>
     `;
 
@@ -117,6 +134,7 @@
     const formulaEl = document.getElementById("rsi-formula");
     const protonsEl = document.getElementById("rsi-protons");
     const peaksEl = document.getElementById("rsi-peaks1h");
+    const peaks13cEl = document.getElementById("rsi-peaks13c");
     const btnEl = document.getElementById("rsi-run-btn");
     const metaEl = document.getElementById("rsi-run-meta");
     const outEl = document.getElementById("rsi-output");
@@ -131,6 +149,7 @@
         formulaEl.value = p.formula;
         protonsEl.value = p.protons;
         peaksEl.value = p.peaks1h;
+        peaks13cEl.value = p.peaks13c || "";
         runVerify();
       });
       chipsEl.appendChild(b);
@@ -164,6 +183,7 @@
         if (formulaEl.value.trim()) inputs.target_formula = formulaEl.value.trim();
         if (protonsEl.value.trim()) inputs.target_protons = Number(protonsEl.value.trim());
         if (peaksEl.value.trim()) inputs.target_1h = peaksEl.value.trim();
+        if (peaks13cEl && peaks13cEl.value.trim()) inputs.target_13c = peaks13cEl.value.trim();
 
         const subResp = await fetch(apiBase + "/api/runs", {
           method: "POST",

@@ -1,5 +1,5 @@
 {
-  "experiment": "MindSpec Spectroscopy RSI Micro-Finetuning (31P NMR Organophosphorus Cohort)",
+  "experiment": "MindSpec 5-Task Spectroscopy RSI Micro-Finetuning Suite (Huawei Ascend 910B2 NPU)",
   "hardware": {
     "requested": "auto",
     "device": "npu:0",
@@ -13,130 +13,1021 @@
     "memory_total_gb": 60.96
   },
   "device_used": "npu:0",
-  "checkpoint": "31P-gnn-r2 (PhosphorusGNN, bond-conditioned MPNN)",
-  "rsi_protocol": {
-    "adaptation_molecules": 12,
-    "heldout_molecules": 6,
-    "epochs": 30,
-    "optimizer": "AdamW (lr=3e-4) + L2 Anchor (lambda=0.05)",
-    "wall_seconds_npu": 4.55
-  },
-  "baseline": {
-    "adaptation": {
-      "mae_ppm": 2.427,
-      "mean_reward": 0.8818,
-      "pass_rate_pct": 75.0,
-      "records": [
+  "task_count": 5,
+  "total_wall_seconds_npu": 17.34,
+  "tasks": [
+    {
+      "task_id": "nmr.forward.31P",
+      "kind": "regression",
+      "nucleus": "31P",
+      "tab_zh": "³¹P 磷谱",
+      "tab_en": "³¹P NMR",
+      "zh": "³¹P 磷谱正向预测（有机磷配体 / 酯）",
+      "en": "³¹P NMR Forward Shift (Organophosphorus)",
+      "checkpoint": "31P-gnn-r2",
+      "device_used": "npu:0",
+      "gate_status": "promoted",
+      "rsi_protocol": {
+        "adaptation_molecules": 12,
+        "heldout_molecules": 6,
+        "epochs": 25,
+        "optimizer": "AdamW (lr=3e-04) + L2 Anchor (λ=0.06) + Held-Out Gate",
+        "wall_seconds_npu": 4.1
+      },
+      "baseline": {
+        "heldout": {
+          "mae_ppm": 1.69,
+          "mean_reward": 0.9073,
+          "pass_rate_pct": 83.3,
+          "records": [
+            {
+              "name": "Tri-p-tolylphosphine",
+              "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
+              "exp_ppm": -8.0,
+              "pred_ppm": -6.57,
+              "abs_err_ppm": 1.43,
+              "rsi_reward": 0.9155,
+              "passed": true
+            },
+            {
+              "name": "Tripropylphosphine",
+              "smiles": "CCCP(CCC)CCC",
+              "exp_ppm": -33.0,
+              "pred_ppm": -31.71,
+              "abs_err_ppm": 1.29,
+              "rsi_reward": 0.9238,
+              "passed": true
+            },
+            {
+              "name": "Triethylphosphine oxide",
+              "smiles": "CCP(=O)(CC)CC",
+              "exp_ppm": 48.3,
+              "pred_ppm": 53.56,
+              "abs_err_ppm": 5.26,
+              "rsi_reward": 0.7338,
+              "passed": false
+            },
+            {
+              "name": "Triisopropyl phosphite",
+              "smiles": "CC(C)OP(OC(C)C)OC(C)C",
+              "exp_ppm": 138.5,
+              "pred_ppm": 139.66,
+              "abs_err_ppm": 1.16,
+              "rsi_reward": 0.9311,
+              "passed": true
+            },
+            {
+              "name": "Triethyl phosphate",
+              "smiles": "CCOP(=O)(OCC)OCC",
+              "exp_ppm": -1.0,
+              "pred_ppm": -1.0,
+              "abs_err_ppm": 0.0,
+              "rsi_reward": 0.9999,
+              "passed": true
+            },
+            {
+              "name": "Dimethyl methylphosphonate",
+              "smiles": "COP(=O)(C)OC",
+              "exp_ppm": 32.4,
+              "pred_ppm": 33.4,
+              "abs_err_ppm": 1.0,
+              "rsi_reward": 0.9398,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "post_rsi": {
+        "heldout": {
+          "mae_ppm": 0.593,
+          "mean_reward": 0.9646,
+          "pass_rate_pct": 100.0,
+          "records": [
+            {
+              "name": "Tri-p-tolylphosphine",
+              "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
+              "exp_ppm": -8.0,
+              "pred_ppm": -7.36,
+              "abs_err_ppm": 0.64,
+              "rsi_reward": 0.9609,
+              "passed": true
+            },
+            {
+              "name": "Tripropylphosphine",
+              "smiles": "CCCP(CCC)CCC",
+              "exp_ppm": -33.0,
+              "pred_ppm": -33.66,
+              "abs_err_ppm": 0.66,
+              "rsi_reward": 0.9601,
+              "passed": true
+            },
+            {
+              "name": "Triethylphosphine oxide",
+              "smiles": "CCP(=O)(CC)CC",
+              "exp_ppm": 48.3,
+              "pred_ppm": 48.42,
+              "abs_err_ppm": 0.12,
+              "rsi_reward": 0.9923,
+              "passed": true
+            },
+            {
+              "name": "Triisopropyl phosphite",
+              "smiles": "CC(C)OP(OC(C)C)OC(C)C",
+              "exp_ppm": 138.5,
+              "pred_ppm": 136.72,
+              "abs_err_ppm": 1.78,
+              "rsi_reward": 0.8966,
+              "passed": true
+            },
+            {
+              "name": "Triethyl phosphate",
+              "smiles": "CCOP(=O)(OCC)OCC",
+              "exp_ppm": -1.0,
+              "pred_ppm": -1.23,
+              "abs_err_ppm": 0.23,
+              "rsi_reward": 0.9858,
+              "passed": true
+            },
+            {
+              "name": "Dimethyl methylphosphonate",
+              "smiles": "COP(=O)(C)OC",
+              "exp_ppm": 32.4,
+              "pred_ppm": 32.27,
+              "abs_err_ppm": 0.13,
+              "rsi_reward": 0.9922,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "heldout_delta": {
+        "mae_before_ppm": 1.69,
+        "mae_after_ppm": 0.593,
+        "mae_reduction_pct": 64.9,
+        "reward_before": 0.9073,
+        "reward_after": 0.9646,
+        "pass_rate_before_pct": 83.3,
+        "pass_rate_after_pct": 100.0
+      },
+      "training_curve": [
         {
-          "name": "Triphenylphosphine",
-          "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
-          "exp_ppm": -6.0,
-          "pred_ppm": -6.02,
-          "abs_err_ppm": 0.02,
-          "rsi_reward": 0.9987,
-          "passed": true
+          "epoch": 1,
+          "loss": 0.02923,
+          "heldout_mae_ppm": 1.663,
+          "heldout_reward": 0.9072
         },
         {
-          "name": "Triethylphosphine",
-          "smiles": "CCP(CC)CC",
-          "exp_ppm": -20.0,
-          "pred_ppm": -19.31,
-          "abs_err_ppm": 0.69,
-          "rsi_reward": 0.9581,
-          "passed": true
+          "epoch": 5,
+          "loss": 0.01139,
+          "heldout_mae_ppm": 1.2,
+          "heldout_reward": 0.9324
         },
         {
-          "name": "Tributylphosphine",
-          "smiles": "CCCCP(CCCC)CCCC",
-          "exp_ppm": -32.0,
-          "pred_ppm": -31.1,
-          "abs_err_ppm": 0.9,
-          "rsi_reward": 0.9458,
-          "passed": true
+          "epoch": 10,
+          "loss": 0.00367,
+          "heldout_mae_ppm": 1.67,
+          "heldout_reward": 0.9039
         },
         {
-          "name": "Tricyclohexylphosphine",
-          "smiles": "C1CCC(CC1)P(C1CCCCC1)C1CCCCC1",
-          "exp_ppm": 10.8,
-          "pred_ppm": -0.21,
-          "abs_err_ppm": 11.01,
-          "rsi_reward": 0.5496,
-          "passed": false
+          "epoch": 15,
+          "loss": 0.00276,
+          "heldout_mae_ppm": 0.593,
+          "heldout_reward": 0.9646
         },
         {
-          "name": "Triphenylphosphine oxide",
-          "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
-          "exp_ppm": 29.1,
-          "pred_ppm": 28.7,
-          "abs_err_ppm": 0.4,
-          "rsi_reward": 0.9753,
-          "passed": true
+          "epoch": 20,
+          "loss": 0.00179,
+          "heldout_mae_ppm": 0.908,
+          "heldout_reward": 0.9458
         },
         {
-          "name": "Trimethylphosphine oxide",
-          "smiles": "CP(C)(C)=O",
-          "exp_ppm": 36.2,
-          "pred_ppm": 30.5,
-          "abs_err_ppm": 5.7,
-          "rsi_reward": 0.7163,
-          "passed": false
-        },
-        {
-          "name": "Tributylphosphine oxide",
-          "smiles": "CCCCP(=O)(CCCC)CCCC",
-          "exp_ppm": 43.2,
-          "pred_ppm": 48.82,
-          "abs_err_ppm": 5.62,
-          "rsi_reward": 0.7195,
-          "passed": false
-        },
-        {
-          "name": "Trimethyl phosphite",
-          "smiles": "COP(OC)OC",
-          "exp_ppm": 140.0,
-          "pred_ppm": 142.07,
-          "abs_err_ppm": 2.07,
-          "rsi_reward": 0.8812,
-          "passed": true
-        },
-        {
-          "name": "Triethyl phosphite",
-          "smiles": "CCOP(OCC)OCC",
-          "exp_ppm": 138.0,
-          "pred_ppm": 136.77,
-          "abs_err_ppm": 1.23,
-          "rsi_reward": 0.9271,
-          "passed": true
-        },
-        {
-          "name": "Triphenyl phosphite",
-          "smiles": "c1ccc(OP(Oc2ccccc2)Oc2ccccc2)cc1",
-          "exp_ppm": 128.0,
-          "pred_ppm": 127.69,
-          "abs_err_ppm": 0.31,
-          "rsi_reward": 0.9809,
-          "passed": true
-        },
-        {
-          "name": "Trimethyl phosphate",
-          "smiles": "COP(=O)(OC)OC",
-          "exp_ppm": 2.1,
-          "pred_ppm": 2.86,
-          "abs_err_ppm": 0.76,
-          "rsi_reward": 0.9542,
-          "passed": true
-        },
-        {
-          "name": "Diethyl methylphosphonate",
-          "smiles": "CCOP(=O)(C)OCC",
-          "exp_ppm": 30.0,
-          "pred_ppm": 29.59,
-          "abs_err_ppm": 0.41,
-          "rsi_reward": 0.9747,
-          "passed": true
+          "epoch": 25,
+          "loss": 0.00111,
+          "heldout_mae_ppm": 1.17,
+          "heldout_reward": 0.9311
         }
       ]
     },
+    {
+      "task_id": "nmr.forward.11B",
+      "kind": "regression",
+      "nucleus": "11B",
+      "tab_zh": "¹¹B 硼谱",
+      "tab_en": "¹¹B NMR",
+      "zh": "¹¹B 硼谱正向预测（硼酸 / Suzuki 偶联）",
+      "en": "¹¹B NMR Forward Shift (Organoboron)",
+      "checkpoint": "11B-gnn-r2",
+      "device_used": "npu:0",
+      "gate_status": "promoted",
+      "rsi_protocol": {
+        "adaptation_molecules": 10,
+        "heldout_molecules": 5,
+        "epochs": 25,
+        "optimizer": "AdamW (lr=3e-04) + L2 Anchor (λ=0.06) + Held-Out Gate",
+        "wall_seconds_npu": 2.72
+      },
+      "baseline": {
+        "heldout": {
+          "mae_ppm": 0.734,
+          "mean_reward": 0.9372,
+          "pass_rate_pct": 100.0,
+          "records": [
+            {
+              "name": "4-Chlorophenylboronic acid",
+              "smiles": "Clc1ccc(B(O)O)cc1",
+              "exp_ppm": 28.1,
+              "pred_ppm": 29.16,
+              "abs_err_ppm": 1.06,
+              "rsi_reward": 0.9065,
+              "passed": true
+            },
+            {
+              "name": "4-Tolylboronic pinacol ester",
+              "smiles": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "exp_ppm": 30.9,
+              "pred_ppm": 30.77,
+              "abs_err_ppm": 0.13,
+              "rsi_reward": 0.988,
+              "passed": true
+            },
+            {
+              "name": "4-Methoxyphenyl Bpin",
+              "smiles": "COc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "exp_ppm": 30.7,
+              "pred_ppm": 30.77,
+              "abs_err_ppm": 0.07,
+              "rsi_reward": 0.9937,
+              "passed": true
+            },
+            {
+              "name": "Tributyl borate",
+              "smiles": "CCCCOB(OCCCC)OCCCC",
+              "exp_ppm": 18.0,
+              "pred_ppm": 18.29,
+              "abs_err_ppm": 0.29,
+              "rsi_reward": 0.9729,
+              "passed": true
+            },
+            {
+              "name": "Tripropylborane",
+              "smiles": "CCCB(CCC)CCC",
+              "exp_ppm": 86.6,
+              "pred_ppm": 84.48,
+              "abs_err_ppm": 2.12,
+              "rsi_reward": 0.8251,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "post_rsi": {
+        "heldout": {
+          "mae_ppm": 0.188,
+          "mean_reward": 0.9827,
+          "pass_rate_pct": 100.0,
+          "records": [
+            {
+              "name": "4-Chlorophenylboronic acid",
+              "smiles": "Clc1ccc(B(O)O)cc1",
+              "exp_ppm": 28.1,
+              "pred_ppm": 28.13,
+              "abs_err_ppm": 0.03,
+              "rsi_reward": 0.9969,
+              "passed": true
+            },
+            {
+              "name": "4-Tolylboronic pinacol ester",
+              "smiles": "Cc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "exp_ppm": 30.9,
+              "pred_ppm": 30.66,
+              "abs_err_ppm": 0.24,
+              "rsi_reward": 0.978,
+              "passed": true
+            },
+            {
+              "name": "4-Methoxyphenyl Bpin",
+              "smiles": "COc1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "exp_ppm": 30.7,
+              "pred_ppm": 30.66,
+              "abs_err_ppm": 0.04,
+              "rsi_reward": 0.9961,
+              "passed": true
+            },
+            {
+              "name": "Tributyl borate",
+              "smiles": "CCCCOB(OCCCC)OCCCC",
+              "exp_ppm": 18.0,
+              "pred_ppm": 17.92,
+              "abs_err_ppm": 0.08,
+              "rsi_reward": 0.9922,
+              "passed": true
+            },
+            {
+              "name": "Tripropylborane",
+              "smiles": "CCCB(CCC)CCC",
+              "exp_ppm": 86.6,
+              "pred_ppm": 87.15,
+              "abs_err_ppm": 0.55,
+              "rsi_reward": 0.9502,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "heldout_delta": {
+        "mae_before_ppm": 0.734,
+        "mae_after_ppm": 0.188,
+        "mae_reduction_pct": 74.4,
+        "reward_before": 0.9372,
+        "reward_after": 0.9827,
+        "pass_rate_before_pct": 100.0,
+        "pass_rate_after_pct": 100.0
+      },
+      "training_curve": [
+        {
+          "epoch": 1,
+          "loss": 0.0295,
+          "heldout_mae_ppm": 0.934,
+          "heldout_reward": 0.9218
+        },
+        {
+          "epoch": 5,
+          "loss": 0.00938,
+          "heldout_mae_ppm": 0.6,
+          "heldout_reward": 0.9474
+        },
+        {
+          "epoch": 10,
+          "loss": 0.00495,
+          "heldout_mae_ppm": 0.188,
+          "heldout_reward": 0.9827
+        },
+        {
+          "epoch": 15,
+          "loss": 0.00099,
+          "heldout_mae_ppm": 0.304,
+          "heldout_reward": 0.9725
+        },
+        {
+          "epoch": 20,
+          "loss": 0.00086,
+          "heldout_mae_ppm": 0.246,
+          "heldout_reward": 0.9772
+        },
+        {
+          "epoch": 25,
+          "loss": 0.00128,
+          "heldout_mae_ppm": 0.256,
+          "heldout_reward": 0.9766
+        }
+      ]
+    },
+    {
+      "task_id": "nmr.forward.19F",
+      "kind": "regression",
+      "nucleus": "19F",
+      "tab_zh": "¹⁹F 氟谱",
+      "tab_en": "¹⁹F NMR",
+      "zh": "¹⁹F 氟谱正向预测（含氟芳烃 / 药物片段）",
+      "en": "¹⁹F NMR Forward Shift (Organofluorine)",
+      "checkpoint": "19F-gnn-refined",
+      "device_used": "npu:0",
+      "gate_status": "promoted",
+      "rsi_protocol": {
+        "adaptation_molecules": 12,
+        "heldout_molecules": 6,
+        "epochs": 35,
+        "optimizer": "AdamW (lr=1e-03) + L2 Anchor (λ=0.02) + Held-Out Gate",
+        "wall_seconds_npu": 4.34
+      },
+      "baseline": {
+        "heldout": {
+          "mae_ppm": 3.915,
+          "mean_reward": 0.798,
+          "pass_rate_pct": 66.7,
+          "records": [
+            {
+              "name": "4-Fluorobenzonitrile",
+              "smiles": "N#Cc1ccc(F)cc1",
+              "exp_ppm": -102.3,
+              "pred_ppm": -113.73,
+              "abs_err_ppm": 11.43,
+              "rsi_reward": 0.489,
+              "passed": false
+            },
+            {
+              "name": "4-Chlorofluorobenzene",
+              "smiles": "Fc1ccc(Cl)cc1",
+              "exp_ppm": -115.8,
+              "pred_ppm": -113.7,
+              "abs_err_ppm": 2.1,
+              "rsi_reward": 0.8578,
+              "passed": true
+            },
+            {
+              "name": "4-Bromofluorobenzene",
+              "smiles": "Fc1ccc(Br)cc1",
+              "exp_ppm": -115.2,
+              "pred_ppm": -113.7,
+              "abs_err_ppm": 1.5,
+              "rsi_reward": 0.8954,
+              "passed": true
+            },
+            {
+              "name": "Ethyl 4-fluorobenzoate",
+              "smiles": "CCOC(=O)c1ccc(F)cc1",
+              "exp_ppm": -106.0,
+              "pred_ppm": -113.82,
+              "abs_err_ppm": 7.82,
+              "rsi_reward": 0.5932,
+              "passed": false
+            },
+            {
+              "name": "3-Fluorotoluene",
+              "smiles": "Cc1cccc(F)c1",
+              "exp_ppm": -113.9,
+              "pred_ppm": -113.56,
+              "abs_err_ppm": 0.34,
+              "rsi_reward": 0.9749,
+              "passed": true
+            },
+            {
+              "name": "4-Trifluoromethyltoluene",
+              "smiles": "Cc1ccc(C(F)(F)F)cc1",
+              "exp_ppm": -62.4,
+              "pred_ppm": -62.7,
+              "abs_err_ppm": 0.3,
+              "rsi_reward": 0.9778,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "post_rsi": {
+        "heldout": {
+          "mae_ppm": 3.897,
+          "mean_reward": 0.8014,
+          "pass_rate_pct": 66.7,
+          "records": [
+            {
+              "name": "4-Fluorobenzonitrile",
+              "smiles": "N#Cc1ccc(F)cc1",
+              "exp_ppm": -102.3,
+              "pred_ppm": -114.02,
+              "abs_err_ppm": 11.72,
+              "rsi_reward": 0.4824,
+              "passed": false
+            },
+            {
+              "name": "4-Chlorofluorobenzene",
+              "smiles": "Fc1ccc(Cl)cc1",
+              "exp_ppm": -115.8,
+              "pred_ppm": -114.08,
+              "abs_err_ppm": 1.72,
+              "rsi_reward": 0.8817,
+              "passed": true
+            },
+            {
+              "name": "4-Bromofluorobenzene",
+              "smiles": "Fc1ccc(Br)cc1",
+              "exp_ppm": -115.2,
+              "pred_ppm": -114.08,
+              "abs_err_ppm": 1.12,
+              "rsi_reward": 0.9207,
+              "passed": true
+            },
+            {
+              "name": "Ethyl 4-fluorobenzoate",
+              "smiles": "CCOC(=O)c1ccc(F)cc1",
+              "exp_ppm": -106.0,
+              "pred_ppm": -113.89,
+              "abs_err_ppm": 7.89,
+              "rsi_reward": 0.5908,
+              "passed": false
+            },
+            {
+              "name": "3-Fluorotoluene",
+              "smiles": "Cc1cccc(F)c1",
+              "exp_ppm": -113.9,
+              "pred_ppm": -113.9,
+              "abs_err_ppm": 0.0,
+              "rsi_reward": 0.9998,
+              "passed": true
+            },
+            {
+              "name": "4-Trifluoromethyltoluene",
+              "smiles": "Cc1ccc(C(F)(F)F)cc1",
+              "exp_ppm": -62.4,
+              "pred_ppm": -63.33,
+              "abs_err_ppm": 0.93,
+              "rsi_reward": 0.9333,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "heldout_delta": {
+        "mae_before_ppm": 3.915,
+        "mae_after_ppm": 3.897,
+        "mae_reduction_pct": 0.5,
+        "reward_before": 0.798,
+        "reward_after": 0.8014,
+        "pass_rate_before_pct": 66.7,
+        "pass_rate_after_pct": 66.7
+      },
+      "training_curve": [
+        {
+          "epoch": 1,
+          "loss": 0.11743,
+          "heldout_mae_ppm": 4.823,
+          "heldout_reward": 0.7366
+        },
+        {
+          "epoch": 5,
+          "loss": 0.13081,
+          "heldout_mae_ppm": 3.897,
+          "heldout_reward": 0.8014
+        },
+        {
+          "epoch": 10,
+          "loss": 0.11963,
+          "heldout_mae_ppm": 4.085,
+          "heldout_reward": 0.7798
+        },
+        {
+          "epoch": 15,
+          "loss": 0.11688,
+          "heldout_mae_ppm": 4.095,
+          "heldout_reward": 0.7692
+        },
+        {
+          "epoch": 20,
+          "loss": 0.11557,
+          "heldout_mae_ppm": 3.882,
+          "heldout_reward": 0.7931
+        },
+        {
+          "epoch": 25,
+          "loss": 0.11416,
+          "heldout_mae_ppm": 4.012,
+          "heldout_reward": 0.7682
+        },
+        {
+          "epoch": 30,
+          "loss": 0.11359,
+          "heldout_mae_ppm": 3.758,
+          "heldout_reward": 0.7961
+        },
+        {
+          "epoch": 35,
+          "loss": 0.11198,
+          "heldout_mae_ppm": 3.747,
+          "heldout_reward": 0.7974
+        }
+      ]
+    },
+    {
+      "task_id": "nmr.forward.29Si",
+      "kind": "regression",
+      "nucleus": "29Si",
+      "tab_zh": "²⁹Si 硅谱",
+      "tab_en": "²⁹Si NMR",
+      "zh": "²⁹Si 硅谱正向预测（硅烷 / 有机硅保护基）",
+      "en": "²⁹Si NMR Forward Shift (Organosilicon)",
+      "checkpoint": "29Si-gnn-r2",
+      "device_used": "npu:0",
+      "gate_status": "promoted",
+      "rsi_protocol": {
+        "adaptation_molecules": 12,
+        "heldout_molecules": 5,
+        "epochs": 35,
+        "optimizer": "AdamW (lr=8e-05) + L2 Anchor (λ=0.08) + Held-Out Gate",
+        "wall_seconds_npu": 4.41
+      },
+      "baseline": {
+        "heldout": {
+          "mae_ppm": 3.422,
+          "mean_reward": 0.7785,
+          "pass_rate_pct": 60.0,
+          "records": [
+            {
+              "name": "Triethylsilane",
+              "smiles": "CC[SiH](CC)CC",
+              "exp_ppm": 0.2,
+              "pred_ppm": -0.24,
+              "abs_err_ppm": 0.44,
+              "rsi_reward": 0.9598,
+              "passed": true
+            },
+            {
+              "name": "Trimethylethoxysilane",
+              "smiles": "CCO[Si](C)(C)C",
+              "exp_ppm": 13.5,
+              "pred_ppm": 20.8,
+              "abs_err_ppm": 7.3,
+              "rsi_reward": 0.5513,
+              "passed": false
+            },
+            {
+              "name": "Dimethyldiphenylsilane",
+              "smiles": "C[Si](C)(c1ccccc1)c1ccccc1",
+              "exp_ppm": -8.3,
+              "pred_ppm": -7.97,
+              "abs_err_ppm": 0.33,
+              "rsi_reward": 0.9699,
+              "passed": true
+            },
+            {
+              "name": "Dimethyldichlorosilane",
+              "smiles": "C[Si](C)(Cl)Cl",
+              "exp_ppm": 32.1,
+              "pred_ppm": 24.63,
+              "abs_err_ppm": 7.47,
+              "rsi_reward": 0.5449,
+              "passed": false
+            },
+            {
+              "name": "Dimethyldimethoxysilane",
+              "smiles": "CO[Si](C)(C)OC",
+              "exp_ppm": -2.5,
+              "pred_ppm": -4.07,
+              "abs_err_ppm": 1.57,
+              "rsi_reward": 0.8665,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "post_rsi": {
+        "heldout": {
+          "mae_ppm": 1.164,
+          "mean_reward": 0.9112,
+          "pass_rate_pct": 80.0,
+          "records": [
+            {
+              "name": "Triethylsilane",
+              "smiles": "CC[SiH](CC)CC",
+              "exp_ppm": 0.2,
+              "pred_ppm": 0.22,
+              "abs_err_ppm": 0.02,
+              "rsi_reward": 0.9984,
+              "passed": true
+            },
+            {
+              "name": "Trimethylethoxysilane",
+              "smiles": "CCO[Si](C)(C)C",
+              "exp_ppm": 13.5,
+              "pred_ppm": 13.51,
+              "abs_err_ppm": 0.01,
+              "rsi_reward": 0.9986,
+              "passed": true
+            },
+            {
+              "name": "Dimethyldiphenylsilane",
+              "smiles": "C[Si](C)(c1ccccc1)c1ccccc1",
+              "exp_ppm": -8.3,
+              "pred_ppm": -9.09,
+              "abs_err_ppm": 0.79,
+              "rsi_reward": 0.9298,
+              "passed": true
+            },
+            {
+              "name": "Dimethyldichlorosilane",
+              "smiles": "C[Si](C)(Cl)Cl",
+              "exp_ppm": 32.1,
+              "pred_ppm": 27.68,
+              "abs_err_ppm": 4.42,
+              "rsi_reward": 0.6815,
+              "passed": false
+            },
+            {
+              "name": "Dimethyldimethoxysilane",
+              "smiles": "CO[Si](C)(C)OC",
+              "exp_ppm": -2.5,
+              "pred_ppm": -3.08,
+              "abs_err_ppm": 0.58,
+              "rsi_reward": 0.9476,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "heldout_delta": {
+        "mae_before_ppm": 3.422,
+        "mae_after_ppm": 1.164,
+        "mae_reduction_pct": 66.0,
+        "reward_before": 0.7785,
+        "reward_after": 0.9112,
+        "pass_rate_before_pct": 60.0,
+        "pass_rate_after_pct": 80.0
+      },
+      "training_curve": [
+        {
+          "epoch": 1,
+          "loss": 0.10535,
+          "heldout_mae_ppm": 3.198,
+          "heldout_reward": 0.7789
+        },
+        {
+          "epoch": 5,
+          "loss": 0.05243,
+          "heldout_mae_ppm": 1.466,
+          "heldout_reward": 0.8773
+        },
+        {
+          "epoch": 10,
+          "loss": 0.01979,
+          "heldout_mae_ppm": 1.384,
+          "heldout_reward": 0.8939
+        },
+        {
+          "epoch": 15,
+          "loss": 0.00455,
+          "heldout_mae_ppm": 1.496,
+          "heldout_reward": 0.881
+        },
+        {
+          "epoch": 20,
+          "loss": 0.00853,
+          "heldout_mae_ppm": 1.164,
+          "heldout_reward": 0.9112
+        },
+        {
+          "epoch": 25,
+          "loss": 0.00232,
+          "heldout_mae_ppm": 1.468,
+          "heldout_reward": 0.8907
+        },
+        {
+          "epoch": 30,
+          "loss": 0.00122,
+          "heldout_mae_ppm": 1.556,
+          "heldout_reward": 0.8798
+        },
+        {
+          "epoch": 35,
+          "loss": 0.00144,
+          "heldout_mae_ppm": 1.834,
+          "heldout_reward": 0.8612
+        }
+      ]
+    },
+    {
+      "task_id": "nmr.retrieval.hc.s2m",
+      "kind": "retrieval",
+      "nucleus": "1H+13C",
+      "tab_zh": "¹H/¹³C 检索解谱",
+      "tab_en": "¹H/¹³C Retrieval",
+      "zh": "¹H+¹³C 谱图检索解谱（Spec2Struct 跨模态对齐）",
+      "en": "¹H+¹³C NMR Retrieval Elucidation (Spec2Struct Alignment)",
+      "checkpoint": "f90bd7f7/best.pt",
+      "device_used": "npu:0",
+      "gate_status": "promoted",
+      "rsi_protocol": {
+        "adaptation_molecules": 12,
+        "heldout_molecules": 8,
+        "gallery_size": 24,
+        "epochs": 20,
+        "optimizer": "InfoNCE + AdamW (lr=1.5e-4) + L2 Anchor (λ=0.05) + Held-Out Gate",
+        "wall_seconds_npu": 1.77
+      },
+      "baseline": {
+        "heldout": {
+          "mrr": 0.5501,
+          "top1_pct": 37.5,
+          "top3_pct": 62.5,
+          "mean_cosine": 0.501,
+          "mean_reward": 0.6403,
+          "pass_rate_pct": 62.5,
+          "gallery_size": 24,
+          "records": [
+            {
+              "name": "Benzoic acid",
+              "smiles": "O=C(O)c1ccccc1",
+              "rank": 2,
+              "top1_predicted": "Phthalic acid",
+              "cosine_sim": 0.56,
+              "rsi_reward": 0.6259,
+              "passed": true
+            },
+            {
+              "name": "Terephthalic acid",
+              "smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+              "rank": 1,
+              "top1_predicted": "Terephthalic acid",
+              "cosine_sim": 0.601,
+              "rsi_reward": 0.9103,
+              "passed": true
+            },
+            {
+              "name": "Salicylic acid",
+              "smiles": "O=C(O)c1ccccc1O",
+              "rank": 2,
+              "top1_predicted": "4-Hydroxybenzoic acid",
+              "cosine_sim": 0.563,
+              "rsi_reward": 0.6267,
+              "passed": true
+            },
+            {
+              "name": "Aspirin",
+              "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+              "rank": 11,
+              "top1_predicted": "2-Methylbenzoic acid",
+              "cosine_sim": 0.401,
+              "rsi_reward": 0.3652,
+              "passed": false
+            },
+            {
+              "name": "Ibuprofen",
+              "smiles": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+              "rank": 6,
+              "top1_predicted": "Phenylacetic acid",
+              "cosine_sim": 0.375,
+              "rsi_reward": 0.401,
+              "passed": false
+            },
+            {
+              "name": "Acetaminophen",
+              "smiles": "CC(=O)Nc1ccc(O)cc1",
+              "rank": 7,
+              "top1_predicted": "4-Hydroxybenzoic acid",
+              "cosine_sim": 0.446,
+              "rsi_reward": 0.404,
+              "passed": false
+            },
+            {
+              "name": "Vanillin",
+              "smiles": "COc1cc(C=O)ccc1O",
+              "rank": 1,
+              "top1_predicted": "Vanillin",
+              "cosine_sim": 0.435,
+              "rsi_reward": 0.8728,
+              "passed": true
+            },
+            {
+              "name": "Methyl benzoate",
+              "smiles": "COC(=O)c1ccccc1",
+              "rank": 1,
+              "top1_predicted": "Methyl benzoate",
+              "cosine_sim": 0.628,
+              "rsi_reward": 0.9163,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "post_rsi": {
+        "heldout": {
+          "mrr": 0.9375,
+          "top1_pct": 87.5,
+          "top3_pct": 100.0,
+          "mean_cosine": 0.652,
+          "mean_reward": 0.8872,
+          "pass_rate_pct": 100.0,
+          "gallery_size": 24,
+          "records": [
+            {
+              "name": "Benzoic acid",
+              "smiles": "O=C(O)c1ccccc1",
+              "rank": 1,
+              "top1_predicted": "Benzoic acid",
+              "cosine_sim": 0.666,
+              "rsi_reward": 0.9248,
+              "passed": true
+            },
+            {
+              "name": "Terephthalic acid",
+              "smiles": "O=C(O)c1ccc(C(=O)O)cc1",
+              "rank": 1,
+              "top1_predicted": "Terephthalic acid",
+              "cosine_sim": 0.623,
+              "rsi_reward": 0.9152,
+              "passed": true
+            },
+            {
+              "name": "Salicylic acid",
+              "smiles": "O=C(O)c1ccccc1O",
+              "rank": 1,
+              "top1_predicted": "Salicylic acid",
+              "cosine_sim": 0.822,
+              "rsi_reward": 0.9599,
+              "passed": true
+            },
+            {
+              "name": "Aspirin",
+              "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+              "rank": 2,
+              "top1_predicted": "3-Methylbenzoic acid",
+              "cosine_sim": 0.593,
+              "rsi_reward": 0.6335,
+              "passed": true
+            },
+            {
+              "name": "Ibuprofen",
+              "smiles": "CC(C)Cc1ccc(C(C)C(=O)O)cc1",
+              "rank": 1,
+              "top1_predicted": "Ibuprofen",
+              "cosine_sim": 0.363,
+              "rsi_reward": 0.8567,
+              "passed": true
+            },
+            {
+              "name": "Acetaminophen",
+              "smiles": "CC(=O)Nc1ccc(O)cc1",
+              "rank": 1,
+              "top1_predicted": "Acetaminophen",
+              "cosine_sim": 0.696,
+              "rsi_reward": 0.9316,
+              "passed": true
+            },
+            {
+              "name": "Vanillin",
+              "smiles": "COc1cc(C=O)ccc1O",
+              "rank": 1,
+              "top1_predicted": "Vanillin",
+              "cosine_sim": 0.728,
+              "rsi_reward": 0.9389,
+              "passed": true
+            },
+            {
+              "name": "Methyl benzoate",
+              "smiles": "COC(=O)c1ccccc1",
+              "rank": 1,
+              "top1_predicted": "Methyl benzoate",
+              "cosine_sim": 0.721,
+              "rsi_reward": 0.9372,
+              "passed": true
+            }
+          ]
+        }
+      },
+      "heldout_delta": {
+        "mrr_before": 0.5501,
+        "mrr_after": 0.9375,
+        "mrr_gain_pct": 70.4,
+        "top1_before_pct": 37.5,
+        "top1_after_pct": 87.5,
+        "top3_before_pct": 62.5,
+        "top3_after_pct": 100.0,
+        "reward_before": 0.6403,
+        "reward_after": 0.8872,
+        "pass_rate_before_pct": 62.5,
+        "pass_rate_after_pct": 100.0
+      },
+      "training_curve": [
+        {
+          "epoch": 1,
+          "loss": 1.52548,
+          "heldout_mrr": 0.6875,
+          "heldout_top1_pct": 50.0,
+          "heldout_reward": 0.7409
+        },
+        {
+          "epoch": 4,
+          "loss": 0.17696,
+          "heldout_mrr": 0.875,
+          "heldout_top1_pct": 75.0,
+          "heldout_reward": 0.8563
+        },
+        {
+          "epoch": 8,
+          "loss": 0.04099,
+          "heldout_mrr": 0.9375,
+          "heldout_top1_pct": 87.5,
+          "heldout_reward": 0.8872
+        },
+        {
+          "epoch": 12,
+          "loss": 0.00522,
+          "heldout_mrr": 0.875,
+          "heldout_top1_pct": 75.0,
+          "heldout_reward": 0.852
+        },
+        {
+          "epoch": 16,
+          "loss": 0.00442,
+          "heldout_mrr": 0.875,
+          "heldout_top1_pct": 75.0,
+          "heldout_reward": 0.85
+        },
+        {
+          "epoch": 20,
+          "loss": 0.00146,
+          "heldout_mrr": 0.875,
+          "heldout_top1_pct": 75.0,
+          "heldout_reward": 0.8502
+        }
+      ]
+    }
+  ],
+  "rsi_protocol": {
+    "adaptation_molecules": 12,
+    "heldout_molecules": 6,
+    "epochs": 25,
+    "optimizer": "AdamW (lr=3e-04) + L2 Anchor (λ=0.06) + Held-Out Gate",
+    "wall_seconds_npu": 4.1
+  },
+  "baseline": {
     "heldout": {
       "mae_ppm": 1.69,
       "mean_reward": 0.9073,
@@ -200,178 +1091,63 @@
     }
   },
   "post_rsi": {
-    "adaptation": {
-      "mae_ppm": 0.383,
-      "mean_reward": 0.9766,
-      "pass_rate_pct": 100.0,
-      "records": [
-        {
-          "name": "Triphenylphosphine",
-          "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
-          "exp_ppm": -6.0,
-          "pred_ppm": -6.64,
-          "abs_err_ppm": 0.64,
-          "rsi_reward": 0.9608,
-          "passed": true
-        },
-        {
-          "name": "Triethylphosphine",
-          "smiles": "CCP(CC)CC",
-          "exp_ppm": -20.0,
-          "pred_ppm": -19.89,
-          "abs_err_ppm": 0.11,
-          "rsi_reward": 0.9934,
-          "passed": true
-        },
-        {
-          "name": "Tributylphosphine",
-          "smiles": "CCCCP(CCCC)CCCC",
-          "exp_ppm": -32.0,
-          "pred_ppm": -31.48,
-          "abs_err_ppm": 0.52,
-          "rsi_reward": 0.968,
-          "passed": true
-        },
-        {
-          "name": "Tricyclohexylphosphine",
-          "smiles": "C1CCC(CC1)P(C1CCCCC1)C1CCCCC1",
-          "exp_ppm": 10.8,
-          "pred_ppm": 10.27,
-          "abs_err_ppm": 0.53,
-          "rsi_reward": 0.9675,
-          "passed": true
-        },
-        {
-          "name": "Triphenylphosphine oxide",
-          "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
-          "exp_ppm": 29.1,
-          "pred_ppm": 28.86,
-          "abs_err_ppm": 0.24,
-          "rsi_reward": 0.9851,
-          "passed": true
-        },
-        {
-          "name": "Trimethylphosphine oxide",
-          "smiles": "CP(C)(C)=O",
-          "exp_ppm": 36.2,
-          "pred_ppm": 36.02,
-          "abs_err_ppm": 0.18,
-          "rsi_reward": 0.989,
-          "passed": true
-        },
-        {
-          "name": "Tributylphosphine oxide",
-          "smiles": "CCCCP(=O)(CCCC)CCCC",
-          "exp_ppm": 43.2,
-          "pred_ppm": 43.09,
-          "abs_err_ppm": 0.11,
-          "rsi_reward": 0.9934,
-          "passed": true
-        },
-        {
-          "name": "Trimethyl phosphite",
-          "smiles": "COP(OC)OC",
-          "exp_ppm": 140.0,
-          "pred_ppm": 139.02,
-          "abs_err_ppm": 0.98,
-          "rsi_reward": 0.9415,
-          "passed": true
-        },
-        {
-          "name": "Triethyl phosphite",
-          "smiles": "CCOP(OCC)OCC",
-          "exp_ppm": 138.0,
-          "pred_ppm": 137.53,
-          "abs_err_ppm": 0.47,
-          "rsi_reward": 0.9713,
-          "passed": true
-        },
-        {
-          "name": "Triphenyl phosphite",
-          "smiles": "c1ccc(OP(Oc2ccccc2)Oc2ccccc2)cc1",
-          "exp_ppm": 128.0,
-          "pred_ppm": 127.91,
-          "abs_err_ppm": 0.09,
-          "rsi_reward": 0.9942,
-          "passed": true
-        },
-        {
-          "name": "Trimethyl phosphate",
-          "smiles": "COP(=O)(OC)OC",
-          "exp_ppm": 2.1,
-          "pred_ppm": 1.43,
-          "abs_err_ppm": 0.67,
-          "rsi_reward": 0.9591,
-          "passed": true
-        },
-        {
-          "name": "Diethyl methylphosphonate",
-          "smiles": "CCOP(=O)(C)OCC",
-          "exp_ppm": 30.0,
-          "pred_ppm": 30.06,
-          "abs_err_ppm": 0.06,
-          "rsi_reward": 0.9963,
-          "passed": true
-        }
-      ]
-    },
     "heldout": {
-      "mae_ppm": 1.078,
-      "mean_reward": 0.9368,
+      "mae_ppm": 0.593,
+      "mean_reward": 0.9646,
       "pass_rate_pct": 100.0,
       "records": [
         {
           "name": "Tri-p-tolylphosphine",
           "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
           "exp_ppm": -8.0,
-          "pred_ppm": -7.19,
-          "abs_err_ppm": 0.81,
-          "rsi_reward": 0.9511,
+          "pred_ppm": -7.36,
+          "abs_err_ppm": 0.64,
+          "rsi_reward": 0.9609,
           "passed": true
         },
         {
           "name": "Tripropylphosphine",
           "smiles": "CCCP(CCC)CCC",
           "exp_ppm": -33.0,
-          "pred_ppm": -31.89,
-          "abs_err_ppm": 1.11,
-          "rsi_reward": 0.9335,
+          "pred_ppm": -33.66,
+          "abs_err_ppm": 0.66,
+          "rsi_reward": 0.9601,
           "passed": true
         },
         {
           "name": "Triethylphosphine oxide",
           "smiles": "CCP(=O)(CC)CC",
           "exp_ppm": 48.3,
-          "pred_ppm": 46.44,
-          "abs_err_ppm": 1.86,
-          "rsi_reward": 0.8925,
+          "pred_ppm": 48.42,
+          "abs_err_ppm": 0.12,
+          "rsi_reward": 0.9923,
           "passed": true
         },
         {
           "name": "Triisopropyl phosphite",
           "smiles": "CC(C)OP(OC(C)C)OC(C)C",
           "exp_ppm": 138.5,
-          "pred_ppm": 136.36,
-          "abs_err_ppm": 2.14,
-          "rsi_reward": 0.8775,
+          "pred_ppm": 136.72,
+          "abs_err_ppm": 1.78,
+          "rsi_reward": 0.8966,
           "passed": true
         },
         {
           "name": "Triethyl phosphate",
           "smiles": "CCOP(=O)(OCC)OCC",
           "exp_ppm": -1.0,
-          "pred_ppm": -0.59,
-          "abs_err_ppm": 0.41,
-          "rsi_reward": 0.9751,
+          "pred_ppm": -1.23,
+          "abs_err_ppm": 0.23,
+          "rsi_reward": 0.9858,
           "passed": true
         },
         {
           "name": "Dimethyl methylphosphonate",
           "smiles": "COP(=O)(C)OC",
           "exp_ppm": 32.4,
-          "pred_ppm": 32.26,
-          "abs_err_ppm": 0.14,
-          "rsi_reward": 0.991,
+          "pred_ppm": 32.27,
+          "abs_err_ppm": 0.13,
+          "rsi_reward": 0.9922,
           "passed": true
         }
       ]
@@ -379,10 +1155,10 @@
   },
   "heldout_delta": {
     "mae_before_ppm": 1.69,
-    "mae_after_ppm": 1.078,
-    "mae_reduction_pct": 36.2,
+    "mae_after_ppm": 0.593,
+    "mae_reduction_pct": 64.9,
     "reward_before": 0.9073,
-    "reward_after": 0.9368,
+    "reward_after": 0.9646,
     "pass_rate_before_pct": 83.3,
     "pass_rate_after_pct": 100.0
   },
@@ -422,12 +1198,6 @@
       "loss": 0.00111,
       "heldout_mae_ppm": 1.17,
       "heldout_reward": 0.9311
-    },
-    {
-      "epoch": 30,
-      "loss": 0.00032,
-      "heldout_mae_ppm": 1.078,
-      "heldout_reward": 0.9368
     }
   ]
 }

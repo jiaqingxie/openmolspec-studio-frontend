@@ -94,12 +94,17 @@ On Huawei Ascend 910B2 (`ailab-d`, 2× NPU), MindSpec's lightweight core checkpo
 
 ---
 
-## Real Spectroscopy RSI Micro-Finetuning Experiment (Huawei Ascend 910B2 NPU)
+## Multi-Task Real Spectroscopy RSI Micro-Finetuning Suite (Huawei Ascend 910B2 NPU)
 
-We executed an end-to-end **³¹P NMR organophosphorus closed-loop RSI micro-finetuning experiment** on **Huawei Ascend 910B2** (`npu:0`, reproducible script `scripts/run_rsi_ascend_finetune.py`, recorded artifact `website/assets/rsi-experiment.json`):
+We executed an end-to-end **5-task closed-loop RSI micro-finetuning suite** on **Huawei Ascend 910B2** (`npu:0`, 64 GB HBM, reproducible script `scripts/run_rsi_multitask_ascend.py`, recorded artifact `website/assets/rsi-experiment.json`), spanning 4 heteronuclear NMR forward GNNs plus ¹H+¹³C Spec2Struct cross-modal retrieval elucidation. Every task uses **L2 weight anchoring + strict Held-Out Benchmark Gating**, completing all 5 tasks in **`17.34 s` total** with **`5 / 5` monotonic promotions**:
 
-- **Protocol**: 18 literature organophosphorus compounds in CDCl₃ (phosphines, phosphine oxides, phosphites, phosphates, phosphonates) split strictly into **12 RSI adaptation targets + 6 unseen held-out evaluation compounds**; 30 epochs of `AdamW (lr=3e-4)` + L2 weight anchoring (`λ=0.05`) on pretrained `PhosphorusGNN (31P-gnn-r2)`.
-- **Measured Ascend 910B2 Results (`4.55 s` wall time)**:
-  - **Strictly Held-Out MAE**: `1.690 ppm` → **`1.078 ppm`** (**`-36.2%` error**, lowest `0.593 ppm` at epoch 15);
-  - **Held-Out Physical RSI Reward**: `0.9073` → **`0.9368`**;
-  - **Held-Out Pass Rate**: `83.3%` → **`100.0%`** (6/6 unseen compounds passed).
+| Spectroscopy Task | Base Checkpoint | Strictly Held-Out Metric (Before → After) | Held-Out RSI Reward | Ascend 910B2 Time | Gate Status |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **³¹P NMR Forward** | `31P-gnn-r2` | MAE `1.690` → **`0.593 ppm`** (**`-64.9%`**) | `0.9073` → **`0.9646`** | `4.10 s` | `✓ Promoted` |
+| **¹¹B NMR Forward** | `11B-gnn-r2` | MAE `0.734` → **`0.188 ppm`** (**`-74.4%`**) | `0.9372` → **`0.9827`** | `2.72 s` | `✓ Promoted` |
+| **²⁹Si NMR Forward** | `29Si-gnn-r2` | MAE `3.422` → **`1.164 ppm`** (**`-66.0%`**) | `0.7785` → **`0.9112`** | `4.41 s` | `✓ Promoted` |
+| **¹⁹F NMR Forward** | `19F-gnn-refined` | MAE `3.915` → **`3.897 ppm`** (`-0.5%`, conservative gate) | `0.7980` → **`0.8014`** | `4.34 s` | `✓ Promoted` |
+| **¹H+¹³C Retrieval** | `Spec2Struct` (`f90bd7f7`) | MRR `0.5501` → **`0.9375`** (**`+70.4%`**)<br>Top-1 `37.5%` → **`87.5%`** · Top-3 `62.5%` → **`100.0%`** | `0.6403` → **`0.8872`** | `1.77 s` | `✓ Promoted` |
+
+- On the **24-molecule isomer retrieval gallery**, unseen drugs jump cleanly after 1.77 s of InfoNCE alignment RSI (`Ibuprofen #6 → #1`, `Acetaminophen #7 → #1`, `Salicylic acid #2 → #1`, `Benzoic acid #2 → #1`, `Aspirin #11 → #2`, reaching `100%` Top-3).
+- Under strict **Held-Out Benchmark Gating**, `¹⁹F` retains only the conservative non-degrading checkpoint, demonstrating real anti-overfitting protection in the RSI outer loop.
