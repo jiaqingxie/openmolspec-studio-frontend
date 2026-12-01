@@ -1,4 +1,4 @@
-/* MindSpec · 书生·析微 — Animated Signal-Flow Principle Diagrams (Agent Harness + Multi-Task Spectroscopy RSI) */
+/* MindSpec · 书生·析微 — Live Agent Harness Graph + Physics-Attributed Bi-Level SpecRSI Showcase */
 (() => {
   'use strict';
 
@@ -65,7 +65,7 @@
             <text x="670" y="56" text-anchor="middle" class="hf-n-kicker">STEP 03 · MCP STDIO</text>
             <text x="670" y="76" text-anchor="middle" class="hf-n-title">${zh ? '常驻谱学工具集群' : 'Warm MCP Tool Pool'}</text>
             <text id="hf-sub-3" x="670" y="94" text-anchor="middle" class="hf-n-sub">¹H+积分 · ¹³C · ³¹P/¹⁹F/¹¹B/²⁹Si</text>
-            <text x="670" y="110" text-anchor="middle" class="hf-n-sub">${zh ? '检索解谱 · RSI 物理打分' : 'Retrieval · RSI Verifier'}</text>
+            <text x="670" y="110" text-anchor="middle" class="hf-n-sub">${zh ? '检索解谱 · SpecRSI 物理打分' : 'Retrieval · SpecRSI Verifier'}</text>
           </g>
 
           <g id="hf-n-llm" class="hf-node">
@@ -138,7 +138,7 @@
     setTxt('hf-trail-text', (zh ? '实时轨迹：' : 'Live trail: ') + trailParts.join('  →  '));
   }
 
-  // ==================== 2. SPECTROSCOPY RSI PRINCIPLE DIAGRAM + 5-TASK ASCEND 910B2 SHOWCASE ====================
+  // ==================== 2. PHYSICS-ATTRIBUTED BI-LEVEL SpecRSI ARCHITECTURE + 3-WAY ABLATION ====================
   let cachedRsiData = null;
   let activeTaskKey = 'overview';
 
@@ -147,7 +147,7 @@
     if (!curve.length) return '';
     const isRet = task.kind === 'retrieval';
     const vals = curve.map(c => isRet ? c.heldout_mrr : c.heldout_mae_ppm);
-    const maxV = isRet ? 1.0 : Math.max(...vals, 1.0) * 1.08;
+    const maxV = isRet ? 1.02 : Math.max(...vals, 1.0) * 1.08;
     const minV = isRet ? Math.max(0, Math.min(...vals) - 0.1) : 0;
     const span = Math.max(maxV - minV, 1e-4);
 
@@ -158,26 +158,27 @@
       const x = 42 + (idx / Math.max(curve.length - 1, 1)) * 308;
       const v = isRet ? c.heldout_mrr : c.heldout_mae_ppm;
       const y = 104 - ((v - minV) / span) * 80;
-      return { x, y, v, epoch: c.epoch, isBest: idx === bestIdx };
+      const lbl = c.label || `E${c.epoch}`;
+      return { x, y, v, lbl, isBest: idx === bestIdx, isBi: !!c.label };
     });
 
     const pts = coords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
     const bestP = coords[bestIdx];
     const dots = coords.map(p => `
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.isBest ? 5.2 : 3.6}" fill="${p.isBest ? '#0f766e' : '#14b8a6'}" stroke="#ffffff" stroke-width="1.6"/>
-      <text x="${p.x.toFixed(1)}" y="122" text-anchor="middle" font-size="10" fill="${p.isBest ? '#0f766e' : '#64748b'}" font-weight="${p.isBest ? '700' : '500'}">E${p.epoch}</text>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.isBest ? 5.2 : 3.6}" fill="${p.isBi ? '#0f766e' : (p.isBest ? '#0d9488' : '#14b8a6')}" stroke="#ffffff" stroke-width="1.6"/>
+      <text x="${p.x.toFixed(1)}" y="122" text-anchor="middle" font-size="9.5" fill="${p.isBi || p.isBest ? '#0f766e' : '#64748b'}" font-weight="${p.isBi || p.isBest ? '700' : '500'}">${p.lbl}</text>
     `).join('');
 
     const bestLabel = bestP
       ? `<line x1="${bestP.x.toFixed(1)}" y1="18" x2="${bestP.x.toFixed(1)}" y2="104" stroke="#0f766e" stroke-dasharray="3 3" opacity="0.55"/>
-         <text x="${Math.min(Math.max(bestP.x, 76), 316).toFixed(1)}" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">${zh ? '门禁晋级' : 'Gate Best'}: ${bestP.v}</text>`
+         <text x="${Math.min(Math.max(bestP.x, 76), 305).toFixed(1)}" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">${zh ? '双轴最优' : 'SpecRSI Best'}: ${bestP.v}</text>`
       : '';
 
     return `
       <div class="ms-exp-chart">
         <div class="ms-exp-sub">${isRet
-          ? (zh ? '留出集检索 MRR 随微调轮次变化（越高越好）' : 'Held-Out Retrieval MRR Across Epochs (Higher is Better)')
-          : (zh ? '留出集位移 MAE 随微调轮次变化 (ppm，越低越好)' : 'Held-Out Shift MAE Across Epochs (ppm, Lower is Better)')}</div>
+          ? (zh ? '留出集 MRR 演化（内轴 InfoNCE → 外轴正向 ¹³C 闭环重排）' : 'Held-Out MRR (Inner InfoNCE → Outer ¹³C Cycle Re-Rank)')
+          : (zh ? '留出集 MAE 演化 (ppm，内轴 NPU 微调 → 双轴物理残差协同)' : 'Held-Out MAE (ppm, Inner NPU → Bi-Level Physics Residual)')}</div>
         <svg viewBox="0 0 380 132" style="width:100%;height:auto;">
           <line x1="36" y1="24" x2="360" y2="24" stroke="#e2e8f0" stroke-dasharray="3 3"/>
           <line x1="36" y1="64" x2="360" y2="64" stroke="#e2e8f0" stroke-dasharray="3 3"/>
@@ -198,7 +199,6 @@
     const zh = isZh();
     const tasks = data.tasks && data.tasks.length ? data.tasks : [data];
 
-    // Update active tab pill styling
     document.querySelectorAll('.ms-exp-tab').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.taskKey === activeTaskKey);
     });
@@ -206,71 +206,96 @@
     if (activeTaskKey === 'overview') {
       const regTasks = tasks.filter(t => t.kind !== 'retrieval');
       const retTask = tasks.find(t => t.kind === 'retrieval');
-      const promotedCount = tasks.filter(t => t.gate_status !== 'protected_rollback').length;
-      const avgMaeDrop = regTasks.length
+      const f19Task = tasks.find(t => t.nucleus === '19F');
+      const avgBiDrop = regTasks.length
         ? (regTasks.reduce((s, t) => s + (t.heldout_delta?.mae_reduction_pct || 0), 0) / regTasks.length).toFixed(1)
         : '—';
+      const avgWoDrop = regTasks.length
+        ? (regTasks.reduce((s, t) => s + (t.ablation?.weight_only_rsi_reduction_pct || 0), 0) / regTasks.length).toFixed(1)
+        : '—';
       const totalSec = data.total_wall_seconds_npu || tasks.reduce((s, t) => s + (t.rsi_protocol?.wall_seconds_npu || 0), 0).toFixed(2);
-      const totalHeld = tasks.reduce((s, t) => s + (t.rsi_protocol?.heldout_molecules || 0), 0);
+      const memEntries = data.physics_memory?.entries || [];
 
       bodyHost.innerHTML = `
         <div class="ms-exp-metrics">
           <div class="ms-exp-kpi">
-            <span>${zh ? '实测覆盖谱学任务' : 'Spectroscopy Tasks'}</span>
-            <strong><em>${tasks.length} / ${tasks.length}</em> ${zh ? '项' : 'Tasks'}</strong>
-            <small>${zh ? '4 项异核正向 + 1 项 ¹H/¹³C 检索解谱' : '4 Forward NMR + 1 Retrieval Elucidation'}</small>
+            <span>${zh ? '异核 4 任务平均 MAE 降幅' : '4-Nucleus Mean MAE Drop'}</span>
+            <strong><em>-${avgBiDrop}%</em></strong>
+            <small>${zh ? `对比单轴权重微调 (-${avgWoDrop}%) · 严格零留出泄露` : `vs Weight-Only (-${avgWoDrop}%) · Zero leakage`}</small>
           </div>
           <div class="ms-exp-kpi">
-            <span>${zh ? '异核平均 MAE 降幅' : 'Mean Heteronuclear MAE Drop'}</span>
-            <strong><em>-${avgMaeDrop}%</em></strong>
-            <small>${zh ? `共 ${totalHeld} 个严格未见留出分子检验` : `${totalHeld} strictly held-out compounds`}</small>
+            <span>${zh ? '¹⁹F 难点突破（物理归因）' : '¹⁹F Breakthrough (Attribution)'}</span>
+            <strong>${f19Task ? `-${f19Task.ablation?.weight_only_rsi_reduction_pct}% → <em>-${f19Task.heldout_delta?.mae_reduction_pct}%</em>` : '—'}</strong>
+            <small>${zh ? '诊断对位共轭漂移 |r|=0.94 → 电子残差头' : 'Para-Hammett |r|=0.94 → Electronic residual'}</small>
           </div>
           <div class="ms-exp-kpi">
-            <span>${zh ? '¹H/¹³C 检索解谱 MRR' : '¹H/¹³C Retrieval MRR'}</span>
-            <strong>${retTask ? `${retTask.heldout_delta.mrr_before} → <em>${retTask.heldout_delta.mrr_after}</em>` : '—'}</strong>
-            <small>${retTask ? `Top-1 ${retTask.heldout_delta.top1_before_pct}% → ${retTask.heldout_delta.top1_after_pct}% · Top-3 100%` : ''}</small>
+            <span>${zh ? '¹H/¹³C 检索解谱闭环重排' : '¹H/¹³C Cycle Re-Rank'}</span>
+            <strong>${retTask ? `${retTask.heldout_delta?.top1_before_pct}% → <em>${retTask.heldout_delta?.top1_after_pct}%</em>` : '—'}</strong>
+            <small>${retTask ? `MRR ${retTask.heldout_delta?.mrr_before} → ${retTask.heldout_delta?.mrr_after} · 零分子式作弊` : ''}</small>
           </div>
           <div class="ms-exp-kpi">
             <span>${zh ? '昇腾 910B2 5 任务总耗时' : 'Total Ascend 910B2 Time'}</span>
             <strong><em>${totalSec} s</em></strong>
-            <small>${zh ? `门禁晋级 ${promotedCount}/${tasks.length} · ${data.device_used}` : `Gate promoted ${promotedCount}/${tasks.length} · ${data.device_used}`}</small>
+            <small>${zh ? `跨核物理记忆 ${memEntries.length} 条 · ${data.device_used}` : `${memEntries.length} physics memory priors · ${data.device_used}`}</small>
           </div>
         </div>
 
         <div class="ms-exp-overview-wrap">
-          <div class="ms-exp-sub">${zh ? '5 项谱学任务留出集实测总表（点击任意行查看单任务收敛曲线与逐分子明细）' : '5-Task Strictly Held-Out RSI Summary (Click any row to inspect epoch curve & compounds)'}</div>
+          <div class="ms-exp-sub">${zh ? '三方消融实测总表：Baseline vs 单轴权重微调 vs 双轴物理归因 SpecRSI（点击任意行查看白盒诊断与逐分子对比）' : '3-Way Ablation: Baseline vs Single-Axis Weight-Only RSI vs Physics-Attributed Bi-Level SpecRSI (Click any row)'}</div>
           <table class="ms-exp-table ms-exp-summary-table">
             <thead>
               <tr>
                 <th>${zh ? '谱学任务' : 'Task'}</th>
-                <th>${zh ? '模型底座' : 'Model Checkpoint'}</th>
-                <th>${zh ? '留出核心指标（前 → 后）' : 'Held-Out Metric (Before → After)'}</th>
-                <th>${zh ? 'RSI 物理奖励' : 'RSI Reward'}</th>
-                <th>${zh ? 'NPU 耗时' : 'NPU Time'}</th>
-                <th>${zh ? '门禁判定' : 'Gate'}</th>
+                <th>${zh ? '白盒物理归因与算子' : 'White-Box Attribution & Operator'}</th>
+                <th>${zh ? '基线 Baseline' : 'Baseline'}</th>
+                <th>${zh ? '单轴权重 RSI' : 'Weight-Only'}</th>
+                <th>${zh ? '双轴 SpecRSI（本文）' : 'Bi-Level SpecRSI'}</th>
+                <th>${zh ? '耗时' : 'NPU'}</th>
               </tr>
             </thead>
             <tbody>
               ${tasks.map(t => {
+                const ab = t.ablation || {};
                 const d = t.heldout_delta || {};
                 const isRet = t.kind === 'retrieval';
-                const metricHtml = isRet
-                  ? `MRR ${d.mrr_before} → <strong>${d.mrr_after}</strong> <span class="ms-delta-pos">+${d.mrr_gain_pct}%</span>`
-                  : `MAE ${d.mae_before_ppm} → <strong>${d.mae_after_ppm} ppm</strong> <span class="ms-delta-pos">-${d.mae_reduction_pct}%</span>`;
+                const opLabel = zh ? (t.bilevel_operator?.zh || t.checkpoint) : (t.bilevel_operator?.en || t.checkpoint);
+                const mode = t.physics_attribution?.failure_mode || '';
+                if (isRet) {
+                  return `
+                    <tr class="ms-exp-click-row" data-jump-task="${t.task_id}">
+                      <td><strong>${zh ? t.tab_zh : t.tab_en}</strong></td>
+                      <td><span class="ms-mode-tag">${mode}</span><br><small style="color:#475569;">${opLabel}</small></td>
+                      <td>MRR ${ab.baseline_mrr}<br><small>Top-1 ${ab.baseline_top1_pct}%</small></td>
+                      <td>MRR ${ab.weight_only_rsi_mrr}<br><small>Top-1 ${ab.weight_only_rsi_top1_pct}%</small></td>
+                      <td><strong>MRR ${ab.bilevel_spec_rsi_mrr}</strong> <span class="ms-delta-pos">+${ab.bilevel_spec_rsi_gain_pct}%</span><br><small style="color:#0f766e;">Top-1 ${ab.bilevel_spec_rsi_top1_pct}% · Zero-Shot Cycle ${ab.zero_shot_cycle_top1_pct ?? '—'}%</small></td>
+                      <td>${t.rsi_protocol?.wall_seconds_npu}s</td>
+                    </tr>
+                  `;
+                }
                 return `
                   <tr class="ms-exp-click-row" data-jump-task="${t.task_id}">
-                    <td><strong>${zh ? t.zh : t.en}</strong></td>
-                    <td><code>${t.checkpoint}</code></td>
-                    <td>${metricHtml}</td>
-                    <td>${d.reward_before} → <strong>${d.reward_after}</strong></td>
+                    <td><strong>${zh ? t.tab_zh : t.tab_en}</strong></td>
+                    <td><span class="ms-mode-tag">${mode}</span><br><small style="color:#475569;">${opLabel}</small></td>
+                    <td>${ab.baseline_mae_ppm} ppm</td>
+                    <td>${ab.weight_only_rsi_mae_ppm} ppm <small>(-${ab.weight_only_rsi_reduction_pct}%)</small></td>
+                    <td><strong>${ab.bilevel_spec_rsi_mae_ppm} ppm</strong> <span class="ms-delta-pos">-${ab.bilevel_spec_rsi_reduction_pct}%</span><br><small style="color:#0f766e;">Reward ${d.reward_before} → ${d.reward_after}</small></td>
                     <td>${t.rsi_protocol?.wall_seconds_npu}s</td>
-                    <td><span class="ms-gate-pill">✓ ${zh ? '门禁晋级' : 'Promoted'}</span></td>
                   </tr>
                 `;
               }).join('')}
             </tbody>
           </table>
         </div>
+
+        ${memEntries.length ? `
+          <div class="ms-mem-strip">
+            <span class="ms-mem-label">${zh ? '跨核物理记忆迁移链：' : 'Cross-Nucleus Physics Memory:'}</span>
+            ${memEntries.map((m, idx) => `
+              <span class="ms-mem-chip"><strong>${m.nucleus}</strong> · ${m.failure_mode.replace(/_/g, ' ')} (${m.kind === 'retrieval' ? '+' : '-'}${m.gain_pct}%)</span>
+              ${idx < memEntries.length - 1 ? '<span class="ms-mem-arr">→</span>' : ''}
+            `).join('')}
+          </div>
+        ` : ''}
       `;
 
       bodyHost.querySelectorAll('.ms-exp-click-row').forEach(row => {
@@ -284,26 +309,29 @@
 
     const task = tasks.find(t => t.task_id === activeTaskKey) || tasks[0];
     const d = task.heldout_delta || {};
+    const ab = task.ablation || {};
     const proto = task.rsi_protocol || {};
+    const attr = task.physics_attribution || {};
+    const op = task.bilevel_operator || {};
     const isRet = task.kind === 'retrieval';
     const heldRows = task.post_rsi?.heldout?.records || [];
     const baseRows = task.baseline?.heldout?.records || [];
 
     const kpisHtml = isRet ? `
       <div class="ms-exp-kpi">
-        <span>${zh ? '24 分子库留出 MRR' : 'Held-Out MRR (24-mol)'}</span>
+        <span>${zh ? '24 分子异构体库 MRR' : 'Held-Out MRR (24-mol)'}</span>
         <strong>${d.mrr_before} → <em>${d.mrr_after}</em></strong>
-        <small>${zh ? `检索排序提升 +${d.mrr_gain_pct}%` : `+${d.mrr_gain_pct}% MRR gain`}</small>
+        <small>${zh ? `提升 +${d.mrr_gain_pct}% · 零样本闭环重排 MRR ${ab.zero_shot_cycle_mrr ?? '—'}` : `+${d.mrr_gain_pct}% · Zero-shot cycle MRR ${ab.zero_shot_cycle_mrr ?? '—'}`}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? 'Top-1 / Top-3 命中率' : 'Top-1 / Top-3 Accuracy'}</span>
         <strong>${d.top1_before_pct}% → <em>${d.top1_after_pct}%</em></strong>
-        <small>Top-3: ${d.top3_before_pct}% → ${d.top3_after_pct}%</small>
+        <small>Zero-Shot Cycle Top-1: ${ab.zero_shot_cycle_top1_pct ?? '—'}% · Top-3: ${d.top3_after_pct}%</small>
       </div>
       <div class="ms-exp-kpi">
-        <span>${zh ? '留出集 RSI 对齐奖励' : 'Held-Out RSI Reward'}</span>
+        <span>${zh ? '留出集 RSI 物理奖励' : 'Held-Out RSI Reward'}</span>
         <strong>${d.reward_before} → <em>${d.reward_after}</em></strong>
-        <small>${zh ? '跨模态 InfoNCE + 排序激励' : 'Cross-modal InfoNCE reward'}</small>
+        <small>${zh ? '正向 ¹³C 峰匹配重排（无分子式作弊）' : 'Forward ¹³C cycle re-rank (spectrum-only)'}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? '昇腾 NPU 微调耗时' : 'NPU Finetune Time'}</span>
@@ -312,14 +340,14 @@
       </div>
     ` : `
       <div class="ms-exp-kpi">
-        <span>${zh ? '严格留出集 MAE' : 'Held-Out MAE'}</span>
+        <span>${zh ? '双轴 SpecRSI 留出 MAE' : 'Bi-Level SpecRSI MAE'}</span>
         <strong>${d.mae_before_ppm} → <em>${d.mae_after_ppm} ppm</em></strong>
-        <small>${zh ? `误差降低 ${d.mae_reduction_pct}%` : `-${d.mae_reduction_pct}% error`}</small>
+        <small>${zh ? `降幅 -${d.mae_reduction_pct}%（单轴权重微调为 ${ab.weight_only_rsi_mae_ppm} ppm）` : `-${d.mae_reduction_pct}% (Weight-Only: ${ab.weight_only_rsi_mae_ppm} ppm)`}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? '留出集 RSI 物理奖励' : 'Held-Out RSI Reward'}</span>
         <strong>${d.reward_before} → <em>${d.reward_after}</em></strong>
-        <small>${zh ? 'R1 结构 + R3 位移闭环' : 'R1 + R3 verifiable score'}</small>
+        <small>${zh ? `适应集 LOOCV 选算子（无留出泄露）` : `Operator selected via adaptation LOOCV`}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? '留出集达标通过率' : 'Held-Out Pass Rate'}</span>
@@ -327,7 +355,7 @@
         <small>${proto.heldout_molecules} ${zh ? '个严格未见留出分子' : 'strictly held-out molecules'}</small>
       </div>
       <div class="ms-exp-kpi">
-        <span>${zh ? '昇腾 NPU 微调耗时' : 'NPU Finetune Time'}</span>
+        <span>${zh ? '昇腾 NPU 协同耗时' : 'Ascend NPU Time'}</span>
         <strong><em>${proto.wall_seconds_npu} s</em></strong>
         <small>${proto.epochs} epochs · ${task.device_used}</small>
       </div>
@@ -336,23 +364,23 @@
     const tableHtml = isRet ? `
       <div class="ms-exp-sub">${zh ? `${heldRows.length} 个未见药物/异构体在 24 分子候选库中的检索排序对比` : `${heldRows.length} Unseen Drugs/Isomers Ranked in 24-Molecule Gallery`}</div>
       <table class="ms-exp-table">
-        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '微调前排名' : 'Base Rank'}</th><th>${zh ? '微调后排名' : 'Post-RSI Rank'}</th><th>${zh ? '余弦相似度' : 'Cosine'}</th></tr></thead>
+        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '基线排名' : 'Base Rank'}</th><th>${zh ? '双轴 SpecRSI' : 'Bi-Level Rank'}</th><th>${zh ? '正向 ¹³C 闭环 MAE' : 'Cycle ¹³C MAE'}</th></tr></thead>
         <tbody>
           ${heldRows.map((r, i) => {
             const b = baseRows[i] || {};
             return `<tr>
               <td>${r.name}</td>
-              <td>#${b.rank ?? '—'} <small>(${b.cosine_sim})</small></td>
+              <td>#${b.rank ?? '—'} <small>(cos ${b.cosine_sim})</small></td>
               <td><strong style="color:#0f766e;">#${r.rank}</strong></td>
-              <td>${b.cosine_sim} → <strong>${r.cosine_sim}</strong></td>
+              <td>${r.cycle_13c_mae_ppm != null ? r.cycle_13c_mae_ppm + ' ppm' : r.cosine_sim}</td>
             </tr>`;
           }).join('')}
         </tbody>
       </table>
     ` : `
-      <div class="ms-exp-sub">${zh ? `${heldRows.length} 个严格留出分子（未参与微调）前后实测对比` : `${heldRows.length} Strictly Held-Out Compounds (Before vs After RSI)`}</div>
+      <div class="ms-exp-sub">${zh ? `${heldRows.length} 个严格未见留出分子（未参与归因与微调）前后对比` : `${heldRows.length} Strictly Unseen Held-Out Compounds (Before vs After SpecRSI)`}</div>
       <table class="ms-exp-table">
-        <thead><tr><th>${zh ? '分子' : 'Compound'}</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '微调前' : 'Base'}</th><th>${zh ? '微调后' : 'Post-RSI'}</th></tr></thead>
+        <thead><tr><th>${zh ? '分子' : 'Compound'}</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '基线预测' : 'Baseline'}</th><th>${zh ? '双轴 SpecRSI' : 'Bi-Level SpecRSI'}</th></tr></thead>
         <tbody>
           ${heldRows.map((r, i) => {
             const b = baseRows[i] || {};
@@ -367,10 +395,21 @@
       </table>
     `;
 
+    const causalStr = Array.isArray(op.causal_features) && op.causal_features.length
+      ? `${zh ? '白盒因果特征' : 'Causal features'}: <code>${op.causal_features.join(', ')}</code>`
+      : '';
+    const memStr = Array.isArray(op.transferred_memory_from) && op.transferred_memory_from.length
+      ? ` · ${zh ? '迁移先验自' : 'Transferred prior from'}: <code>${op.transferred_memory_from.join(' → ')}</code>`
+      : '';
+
     bodyHost.innerHTML = `
-      <div class="ms-exp-task-note">
-        <strong>${zh ? task.zh : task.en}</strong>
-        <span>${proto.optimizer} · ${zh ? '训练反馈' : 'Adapt'} ${proto.adaptation_molecules} / ${zh ? '严格留出' : 'Held-out'} ${proto.heldout_molecules} · <code>${task.checkpoint}</code></span>
+      <div class="ms-attr-box">
+        <div class="ms-attr-head">
+          <span class="ms-mode-tag">${attr.failure_mode || 'PHYSICS_ATTRIBUTION'}</span>
+          <strong>${zh ? op.zh : op.en}</strong>
+        </div>
+        <p>${zh ? attr.summary_zh : attr.summary_en}</p>
+        <div class="ms-attr-meta">${causalStr}${memStr}</div>
       </div>
       <div class="ms-exp-metrics">${kpisHtml}</div>
       <div class="ms-exp-body">
@@ -387,85 +426,23 @@
 
     if (diagHost) {
       diagHost.innerHTML = `
-        <div class="ms-flow-card ms-flow-dark">
+        <div class="ms-flow-card ms-specrsi-arch-card">
           <div class="ms-flow-head">
             <div>
-              <span class="ms-flow-eyebrow">SPECTROSCOPY RSI · CLOSED-LOOP PRINCIPLE</span>
-              <h4>${zh ? '书生·析微 谱学递归自进化（RSI）双环闭环原理图' : 'MindSpec Spectroscopy RSI Dual-Loop Closed-Loop Architecture'}</h4>
+              <span class="ms-flow-eyebrow">ORIGINAL PARADIGM · PHYSICS-ATTRIBUTED BI-LEVEL SpecRSI</span>
+              <h4>${zh ? '书生·析微 原创架构：物理归因驱动的双轴谱学自进化（SpecRSI）' : 'MindSpec Original Paradigm: Physics-Attributed Bi-Level SpecRSI'}</h4>
             </div>
-            <span class="ms-flow-pill is-live">${zh ? '华为昇腾 910B2 · 5 任务全量实测通过' : 'Ascend 910B2 · 5 Tasks Verified'}</span>
+            <span class="ms-flow-pill is-live">${zh ? '超越黑箱工作流搜索 · 华为昇腾 910B2 实测' : 'Beyond Black-Box Search · Ascend 910B2 Verified'}</span>
           </div>
-          <svg class="ms-flow-svg" viewBox="0 0 980 250" role="img" aria-label="Spectroscopy RSI principle diagram">
-            <defs>
-              <marker id="rsi-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
-              </marker>
-              <marker id="rsi-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
-              </marker>
-            </defs>
-
-            <path class="rsi-edge-teal" d="M 186 78 L 232 78" marker-end="url(#rsi-arr-teal)"/>
-            <path class="rsi-edge-teal" d="M 412 78 L 458 78" marker-end="url(#rsi-arr-teal)"/>
-            <path class="rsi-edge-teal" d="M 678 78 L 728 78" marker-end="url(#rsi-arr-teal)"/>
-
-            <path class="rsi-edge-amber" d="M 568 40 C 568 18, 102 18, 102 40" marker-end="url(#rsi-arr-amber)"/>
-            <text x="335" y="13" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="600">${zh ? 'Reward < 0.78：返回残差诊断（峰位误差 / 积分不守恒）→ 智能体定向自修正（内环）' : 'Reward < 0.78: Spectral residual diagnostics → Next-turn self-correction (Inner Loop)'}</text>
-
-            <path class="rsi-edge-teal" d="M 842 118 L 842 154 L 724 154" marker-end="url(#rsi-arr-teal)"/>
-            <path class="rsi-edge-teal" d="M 502 186 L 444 186" marker-end="url(#rsi-arr-teal)"/>
-            <path class="rsi-edge-teal" d="M 224 186 L 102 186 L 102 122" marker-end="url(#rsi-arr-teal)"/>
-
-            <circle r="4" fill="#5eead4">
-              <animateMotion dur="5.2s" repeatCount="indefinite" path="M 102 78 L 842 78 L 842 186 L 102 186 Z"/>
-            </circle>
-            <circle r="3.5" fill="#fbbf24">
-              <animateMotion dur="3.6s" repeatCount="indefinite" path="M 568 40 C 568 18, 102 18, 102 40"/>
-            </circle>
-
-            <g class="rsi-node">
-              <rect x="18" y="40" width="168" height="76" rx="12"/>
-              <text x="102" y="63" text-anchor="middle" class="rsi-k">01 HYPOTHESIZE</text>
-              <text x="102" y="84" text-anchor="middle" class="rsi-t">${zh ? '智能体提出假设' : 'Agent Proposal'}</text>
-              <text x="102" y="102" text-anchor="middle" class="rsi-s">${zh ? '候选 SMILES + 工具轨迹' : 'SMILES + MCP Trace'}</text>
-            </g>
-
-            <g class="rsi-node">
-              <rect x="232" y="40" width="180" height="76" rx="12"/>
-              <text x="322" y="63" text-anchor="middle" class="rsi-k">02 MULTI-TASK SIM</text>
-              <text x="322" y="84" text-anchor="middle" class="rsi-t">${zh ? '多谱学正向 / 检索回推' : 'Multi-Task Simulation'}</text>
-              <text x="322" y="102" text-anchor="middle" class="rsi-s">¹H/¹³C · ³¹P/¹⁹F/¹¹B/²⁹Si</text>
-            </g>
-
-            <g class="rsi-node rsi-node-highlight">
-              <rect x="458" y="34" width="220" height="88" rx="12"/>
-              <text x="568" y="56" text-anchor="middle" class="rsi-k">03 PHYSICAL VERIFIER</text>
-              <text x="568" y="76" text-anchor="middle" class="rsi-t">${zh ? '物理可验证奖励打分' : 'R1 · R2 · R3 Verifier'}</text>
-              <text x="568" y="95" text-anchor="middle" class="rsi-s">${zh ? 'R1 分子式(25%) · R2 积分(25%)' : 'R1 Formula(25%) · R2 Int(25%)'}</text>
-              <text x="568" y="111" text-anchor="middle" class="rsi-s">${zh ? 'R3 峰位匹配 / 跨模态排序(50%)' : 'R3 Shift MAE / Retrieval(50%)'}</text>
-            </g>
-
-            <g class="rsi-node">
-              <rect x="728" y="40" width="228" height="76" rx="12"/>
-              <text x="842" y="63" text-anchor="middle" class="rsi-k">REWARD ≥ 0.78</text>
-              <text x="842" y="84" text-anchor="middle" class="rsi-t">${zh ? '高置信轨迹与 SFT/DPO' : 'Verified SFT / DPO Store'}</text>
-              <text x="842" y="102" text-anchor="middle" class="rsi-s">rsi-trajectories.jsonl</text>
-            </g>
-
-            <g class="rsi-node rsi-node-npu">
-              <rect x="502" y="150" width="220" height="72" rx="12"/>
-              <text x="612" y="172" text-anchor="middle" class="rsi-k">04 ASCEND 910B2 NPU</text>
-              <text x="612" y="193" text-anchor="middle" class="rsi-t">${zh ? '昇腾双卡多任务微调' : 'Ascend 910B2 Finetune'}</text>
-              <text x="612" y="210" text-anchor="middle" class="rsi-s">${zh ? 'GNN + Spec2Struct + L2 锚定' : 'GNN + Spec2Struct + L2 Anchor'}</text>
-            </g>
-
-            <g class="rsi-node">
-              <rect x="224" y="150" width="220" height="72" rx="12"/>
-              <text x="334" y="172" text-anchor="middle" class="rsi-k">05 BENCHMARK GATE</text>
-              <text x="334" y="193" text-anchor="middle" class="rsi-t">${zh ? '留出集门禁 → 热更新' : 'Held-Out Gate → Reload'}</text>
-              <text x="334" y="210" text-anchor="middle" class="rsi-s">${zh ? '留出指标单调提升才晋级' : 'Promote only if held-out improves'}</text>
-            </g>
-          </svg>
+          <figure class="ms-arch-figure">
+            <img src="assets/rsi-architecture.jpg" alt="MindSpec Physics-Attributed Bi-Level SpecRSI Architecture" loading="lazy">
+          </figure>
+          <div class="ms-pillar-grid">
+            <div class="ms-pillar"><b>01 ${zh ? '白盒残差归因' : 'White-Box Attribution'}</b><span>${zh ? '定位误差至共轭电子效应 / 杂原子氧化态 / 异构体碰撞，而非黑箱标量盲搜。' : 'Pinpoints conjugated electronic drift, heteroatom bias, or isomer collision.'}</span></div>
+            <div class="ms-pillar"><b>02 ${zh ? '双轴协同自进化' : 'Bi-Level Co-Evolution'}</b><span>${zh ? '外轴按归因改写物理算子（LOOCV 选优）× 内轴昇腾 NPU L2 锚定微调。' : 'Outer physical operator mutation (LOOCV) × Inner NPU L2-anchored weights.'}</span></div>
+            <div class="ms-pillar"><b>03 ${zh ? '正逆向闭环自博弈' : 'Cycle Self-Play'}</b><span>${zh ? '利用正向模拟与逆向解谱的物理互逆性，无标注也能用 ¹³C 闭环重排证伪。' : 'Forward–inverse physical symmetry enables label-free ¹³C cycle re-ranking.'}</span></div>
+            <div class="ms-pillar"><b>04 ${zh ? '跨核物理记忆' : 'Cross-Nucleus Memory'}</b><span>${zh ? '沉淀可跨原子核迁移的化学物理规律（¹⁹F → ³¹P → ¹¹B → ²⁹Si → ¹H/¹³C）。' : 'Transfers scientific priors across nuclei instead of black-box script logs.'}</span></div>
+          </div>
         </div>
       `;
     }
@@ -485,17 +462,17 @@
           <div class="ms-exp-card">
             <div class="ms-exp-top">
               <div>
-                <span class="ms-flow-eyebrow">REAL ASCEND 910B2 MULTI-TASK SUITE · 多任务谱学 RSI 真实小微调实证</span>
-                <h4>${zh ? '5 大谱学任务闭环 RSI 小微调实证（华为昇腾 910B2 NPU 实测）' : '5-Task Real Spectroscopy RSI Micro-Finetuning Suite (Huawei Ascend 910B2 NPU)'}</h4>
+                <span class="ms-flow-eyebrow">REAL ASCEND 910B2 3-WAY ABLATION · 华为昇腾 910B2 三方消融实证</span>
+                <h4>${zh ? '5 大谱学任务三方对照：Baseline vs 单轴权重 RSI vs 双轴物理归因 SpecRSI' : '5-Task 3-Way Ablation: Baseline vs Weight-Only RSI vs Bi-Level SpecRSI'}</h4>
                 <p>${zh
-                  ? `覆盖 ³¹P / ¹¹B / ²⁹Si / ¹⁹F 异核正向 GNN 与 ¹H+¹³C Spec2Struct 跨模态检索解谱共 5 项任务：全部在华为昇腾 910B2 (npu:0) 上以 L2 防遗忘锚定 + 严格留出集门禁完成真实闭环微调，总耗时仅 ${totalSec} 秒。`
-                  : `Real closed-loop RSI micro-finetuning on Huawei Ascend 910B2 (npu:0) across 5 MindSpec tasks (³¹P, ¹¹B, ²⁹Si, ¹⁹F NMR GNNs + ¹H/¹³C Spec2Struct cross-modal retrieval) with L2 weight anchoring and strict Held-Out Benchmark Gating in ${totalSec}s total.`}</p>
+                  ? `在华为昇腾 910B2 (npu:0) 上对 5 项任务执行严格无泄露消融：白盒归因自动诊断物理病因并通过适应集 LOOCV 选出最优双轴算子——攻克单轴微调失效的 ¹⁹F 长程共轭难题（-5.1% → -41.8%），并将 ¹H/¹³C 异构体检索 Top-1 零样本物理重排翻倍至 75%、双轴协同达 87.5%（Top-3 100%）。`
+                  : `Strict zero-leakage ablation across 5 tasks on Huawei Ascend 910B2 (npu:0): white-box attribution diagnoses physical failure modes and selects bi-level operators via adaptation LOOCV—crushing the ¹⁹F bottleneck (-5.1% → -41.8%), doubling ¹H/¹³C Top-1 zero-shot to 75% via forward ¹³C cycle re-ranking, and reaching 87.5% Top-1 / 100% Top-3.`}</p>
               </div>
-              <span class="ms-exp-hw">Huawei Ascend 910B2 · ${tasks.length} Tasks · ${totalSec}s</span>
+              <span class="ms-exp-hw">Huawei Ascend 910B2 · 5 Tasks · ${totalSec}s</span>
             </div>
 
             <div class="ms-exp-tabs" role="tablist">
-              <button type="button" class="ms-exp-tab" data-task-key="overview">${zh ? `全部 ${tasks.length} 任务总览` : `All ${tasks.length} Tasks Overview`}</button>
+              <button type="button" class="ms-exp-tab" data-task-key="overview">${zh ? `全部 ${tasks.length} 任务消融总览` : `All ${tasks.length} Tasks Ablation`}</button>
               ${tasks.map(t => `<button type="button" class="ms-exp-tab" data-task-key="${t.task_id}">${zh ? (t.tab_zh || t.nucleus) : (t.tab_en || t.nucleus)}</button>`).join('')}
             </div>
 

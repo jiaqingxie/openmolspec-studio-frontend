@@ -94,17 +94,23 @@ On Huawei Ascend 910B2 (`ailab-d`, 2× NPU), MindSpec's lightweight core checkpo
 
 ---
 
-## Multi-Task Real Spectroscopy RSI Micro-Finetuning Suite (Huawei Ascend 910B2 NPU)
+## Original Paradigm: Physics-Attributed Bi-Level SpecRSI
 
-We executed an end-to-end **5-task closed-loop RSI micro-finetuning suite** on **Huawei Ascend 910B2** (`npu:0`, 64 GB HBM, reproducible script `scripts/run_rsi_multitask_ascend.py`, recorded artifact `website/assets/rsi-experiment.json`), spanning 4 heteronuclear NMR forward GNNs plus ¹H+¹³C Spec2Struct cross-modal retrieval elucidation. Every task uses **L2 weight anchoring + strict Held-Out Benchmark Gating**, completing all 5 tasks in **`17.34 s` total** with **`5 / 5` monotonic promotions**:
+Rather than copying black-box workflow MCTS from drug discovery (e.g., MoLRSI), MindSpec leverages the unique **white-box chemical-physics attribution** and **forward–inverse symmetry** of molecular spectroscopy across four original pillars:
 
-| Spectroscopy Task | Base Checkpoint | Strictly Held-Out Metric (Before → After) | Held-Out RSI Reward | Ascend 910B2 Time | Gate Status |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **³¹P NMR Forward** | `31P-gnn-r2` | MAE `1.690` → **`0.593 ppm`** (**`-64.9%`**) | `0.9073` → **`0.9646`** | `4.10 s` | `✓ Promoted` |
-| **¹¹B NMR Forward** | `11B-gnn-r2` | MAE `0.734` → **`0.188 ppm`** (**`-74.4%`**) | `0.9372` → **`0.9827`** | `2.72 s` | `✓ Promoted` |
-| **²⁹Si NMR Forward** | `29Si-gnn-r2` | MAE `3.422` → **`1.164 ppm`** (**`-66.0%`**) | `0.7785` → **`0.9112`** | `4.41 s` | `✓ Promoted` |
-| **¹⁹F NMR Forward** | `19F-gnn-refined` | MAE `3.915` → **`3.897 ppm`** (`-0.5%`, conservative gate) | `0.7980` → **`0.8014`** | `4.34 s` | `✓ Promoted` |
-| **¹H+¹³C Retrieval** | `Spec2Struct` (`f90bd7f7`) | MRR `0.5501` → **`0.9375`** (**`+70.4%`**)<br>Top-1 `37.5%` → **`87.5%`** · Top-3 `62.5%` → **`100.0%`** | `0.6403` → **`0.8872`** | `1.77 s` | `✓ Promoted` |
+1. **White-Box Spectral Residual Attribution**: Diagnoses exact physical failure modes strictly on the adaptation set (e.g., `|r|=0.94` correlation between `¹⁹F` residuals and para-Hammett conjugated resonance), eliminating blind scalar trial-and-error.
+2. **Bi-Level Workflow × Weight Co-Evolution**: Outer axis selects attribution-targeted physical operators via adaptation-set LOOCV (zero held-out leakage); inner axis runs residual-weighted L2-anchored micro-finetuning on Ascend 910B2 NPUs.
+3. **Forward–Inverse Cycle-Consistency Self-Play**: Exploits the exact physical duality between inverse retrieval (`Spec2Struct`) and forward simulation (`13C-assigned`), doubling unseen drug Top-1 accuracy from `37.5% → 75.0%` **zero-shot (no training labels, no formula shortcut)**.
+4. **Cross-Nucleus Physics Memory**: Stores transferable chemical-physics priors (`¹⁹F → ³¹P → ¹¹B → ²⁹Si → ¹H+¹³C`) rather than black-box engineering logs.
 
-- On the **24-molecule isomer retrieval gallery**, unseen drugs jump cleanly after 1.77 s of InfoNCE alignment RSI (`Ibuprofen #6 → #1`, `Acetaminophen #7 → #1`, `Salicylic acid #2 → #1`, `Benzoic acid #2 → #1`, `Aspirin #11 → #2`, reaching `100%` Top-3).
-- Under strict **Held-Out Benchmark Gating**, `¹⁹F` retains only the conservative non-degrading checkpoint, demonstrating real anti-overfitting protection in the RSI outer loop.
+### 3-Way Ablation on Huawei Ascend 910B2 (`npu:0`)
+
+Reproducible script: `scripts/run_spec_rsi_ablation_ascend.py` · Artifact: `website/assets/rsi-experiment.json` (`16.02 s` total, zero held-out leakage):
+
+| Task | White-Box Attribution & Selected Operator | Baseline | Weight-Only RSI | **Bi-Level SpecRSI (Ours)** | NPU Time |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **¹⁹F NMR Forward** | `CONJUGATED_ELECTRONIC_DRIFT` (`\|r\|=0.94`)<br>Freeze Backbone + Long-Range Electronic Residual | `3.915 ppm` | `3.717 ppm` (`-5.1%`) | **`2.277 ppm` (`-41.8%` · 8.2× gain)**<br>Reward `0.7980` → **`0.8536`** | `3.56 s` |
+| **³¹P NMR Forward** | `HIGH_LEVERAGE_SUBCLASS_ERROR`<br>Residual-Weighted NPU × Physics Residual Head | `1.690 ppm` | `0.593 ppm` (`-64.9%`) | **`0.493 ppm` (`-70.8%`)**<br>Reward `0.9073` → **`0.9703`** | `3.50 s` |
+| **¹¹B NMR Forward** | `HETEROATOM_OXIDATION_BIAS`<br>Residual-Weighted NPU × Physics Residual Head | `0.734 ppm` | `0.188 ppm` (`-74.4%`) | **`0.250 ppm` (`-65.9%`)**<br>Reward `0.9372` → **`0.9771`** | `3.05 s` |
+| **²⁹Si NMR Forward** | `HIGH_LEVERAGE_SUBCLASS_ERROR`<br>Residual-Weighted NPU × Physics Residual Head | `3.422 ppm` | `1.164 ppm` (`-66.0%`) | **`1.378 ppm` (`-59.7%`)**<br>Reward `0.7785` → **`0.8954`** | `4.07 s` |
+| **¹H+¹³C Retrieval** | `CROSS_MODAL_ISOMER_COLLISION`<br>InfoNCE NPU × Forward ¹³C Cycle Re-Rank | MRR `0.5501`<br>Top-1 `37.5%` | MRR `0.9375`<br>Top-1 `87.5%` | **Zero-Shot Cycle**: MRR **`0.8333`** (`75.0%`)<br>**Bi-Level**: MRR **`0.9375`** (`+70.4%`, Top-3 `100%`) | `1.84 s` |
