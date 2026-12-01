@@ -17,8 +17,8 @@
   --teal-soft: #f0fdfa;
   --teal-border: #99f6e4;
   --navy: #0b1120;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --shadow-xs: 0 1px 2px rgba(12, 18, 32, 0.04);
   --shadow-sm: 0 2px 6px rgba(12, 18, 32, 0.04), 0 8px 24px -12px rgba(12, 18, 32, 0.08);
   --shadow-md: 0 4px 12px rgba(12, 18, 32, 0.05), 0 24px 56px -22px rgba(12, 18, 32, 0.14);
@@ -1070,3 +1070,161 @@ body.oms-portal .ms-studio-panel[data-studio-panel="workbench"] > .dataset-summa
   animation: ms-blink 0.9s steps(1) infinite;
 }
 @keyframes ms-blink { 50% { opacity: 0; } }
+
+/* 3D Viewport Studio Render Style Switcher */
+.sp-style-bar {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 6;
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(8, 13, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+.sp-style-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font: 600 11px/1 var(--sans);
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sp-style-btn:hover { color: #f8fafc; }
+.sp-style-btn.is-active {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+
+/* Animated Signal-Flow Principle Diagrams (Agent Harness + RSI) */
+.ms-flow-card {
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 26px 16px;
+}
+.ms-flow-card.ms-flow-dark {
+  background: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  color: #f8fafc;
+}
+.ms-flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ms-flow-eyebrow {
+  display: block;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+.ms-flow-dark .ms-flow-eyebrow { color: #5eead4; }
+.ms-flow-head h4 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ms-flow-dark .ms-flow-head h4 { color: #ffffff; }
+.ms-flow-pill {
+  font: 600 11.5px/1 var(--mono);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.ms-flow-pill.is-live {
+  background: rgba(20, 184, 166, 0.16);
+  color: #0f766e;
+  border-color: rgba(20, 184, 166, 0.4);
+}
+.ms-flow-dark .ms-flow-pill.is-live { color: #5eead4; }
+.ms-flow-svg { width: 100%; height: auto; display: block; }
+.hf-edge { fill: none; stroke: #cbd5e1; stroke-width: 2; transition: stroke 0.25s ease; }
+.hf-edge-dashed { stroke-dasharray: 5 5; }
+.hf-edge.is-active { stroke: #14b8a6; stroke-width: 2.6; marker-end: url(#ms-arr-on); }
+.hf-edge-lbl { font: 600 10.5px var(--sans); fill: #64748b; }
+.hf-node rect { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; transition: all 0.25s ease; }
+.hf-node.is-active rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+.hf-node.is-pulse rect { stroke: #2563eb; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.28)); }
+.hf-n-kicker { font: 700 9.5px var(--mono); fill: #0f766e; letter-spacing: 0.06em; }
+.hf-n-title { font: 700 13px var(--sans); fill: #0c1220; }
+.hf-n-sub { font: 500 10.5px var(--mono); fill: #64748b; }
+.hf-trail { font: 500 11.5px var(--mono); fill: #334155; }
+
+/* Dark RSI Principle SVG styles */
+.rsi-edge-teal { fill: none; stroke: #2dd4bf; stroke-width: 2.2; opacity: 0.85; }
+.rsi-edge-amber { fill: none; stroke: #fbbf24; stroke-width: 2; stroke-dasharray: 6 4; opacity: 0.9; }
+.rsi-node rect { fill: #131c31; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1.4; }
+.rsi-node-highlight rect { fill: #102a2e; stroke: #2dd4bf; stroke-width: 2; }
+.rsi-node-npu rect { fill: #17213e; stroke: #818cf8; stroke-width: 2; }
+.rsi-k { font: 700 9.5px var(--mono); fill: #5eead4; letter-spacing: 0.06em; }
+.rsi-t { font: 700 13.5px var(--sans); fill: #ffffff; }
+.rsi-s { font: 500 10.5px var(--mono); fill: #94a3b8; }
+
+/* Real Ascend 910B2 Micro-Finetuning Experiment Card */
+.ms-exp-card {
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 22px 26px;
+  box-shadow: var(--shadow-xs);
+}
+.ms-exp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.ms-exp-top h4 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--ink); }
+.ms-exp-top p { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 760px; line-height: 1.6; }
+.ms-exp-hw {
+  flex-shrink: 0;
+  font: 700 11.5px/1 var(--mono);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #5eead4;
+}
+.ms-exp-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ms-exp-kpi {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+}
+.ms-exp-kpi span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.ms-exp-kpi strong { display: block; font: 700 18px/1.2 var(--mono); color: var(--ink); }
+.ms-exp-kpi strong em { font-style: normal; color: var(--teal); }
+.ms-exp-kpi small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.ms-exp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) { .ms-exp-body { grid-template-columns: 1fr; } }
+.ms-exp-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px; }
+.ms-exp-chart { background: #fafcff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.ms-exp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ms-exp-table th, .ms-exp-table td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
+.ms-exp-table th { background: #f8fafc; color: var(--muted); font-size: 11.5px; }

@@ -154,10 +154,43 @@
     const dialog = html('dialog', 'sp-model-dialog');
     document.body.append(dialog);
     const context = canvas.getContext('2d');
-    const paint = {
-      C: { radius: .30, light: '#e5efff', face: '#84a2cb', shadow: '#263651', bond: '#6f85a6' },
-      H: { radius: .19, light: '#ffffff', face: '#e7edff', shadow: '#7b8dab', bond: '#b5c1d8' },
-      O: { radius: .32, light: '#ffe8da', face: '#f8967c', shadow: '#8c3347', bond: '#db8f7f' },
+    let renderStyle = 'ceramic'; // 'ceramic' | 'spacefill' | 'crystal'
+    const styleBar = html('div', 'sp-style-bar');
+    const styleDefs = [
+      { id: 'ceramic', zh: '瓷釉球棍', en: 'Ceramic' },
+      { id: 'spacefill', zh: '空间填充', en: 'Spacefill' },
+      { id: 'crystal', zh: '光晕晶格', en: 'Crystal' },
+    ];
+    const styleBtns = styleDefs.map(s => {
+      const b = html('button', 'sp-style-btn' + (s.id === renderStyle ? ' is-active' : ''), isChinese() ? s.zh : s.en);
+      b.type = 'button';
+      b.dataset.styleId = s.id;
+      b.onclick = () => {
+        renderStyle = s.id;
+        styleBtns.forEach(x => x.classList.toggle('is-active', x.dataset.styleId === renderStyle));
+        draw3D();
+      };
+      styleBar.append(b);
+      return b;
+    });
+    viewport.append(styleBar);
+
+    const palettes = {
+      ceramic: {
+        C: { radius: .34, spec: '#f8fafc', light: '#64748b', face: '#273449', shadow: '#0b1120', rim: 'rgba(56,189,248,0.45)', bondHi: '#94a3b8', bondMid: '#334155', bondLo: '#0f172a' },
+        O: { radius: .36, spec: '#ffffff', light: '#fda4af', face: '#e11d48', shadow: '#6b0f22', rim: 'rgba(251,113,133,0.45)', bondHi: '#fda4af', bondMid: '#be123c', bondLo: '#4c0519' },
+        H: { radius: .22, spec: '#ffffff', light: '#ffffff', face: '#dce6f2', shadow: '#64748b', rim: 'rgba(226,232,240,0.45)', bondHi: '#f8fafc', bondMid: '#cbd5e1', bondLo: '#64748b' },
+      },
+      spacefill: {
+        C: { radius: .76, spec: '#f8fafc', light: '#64748b', face: '#273449', shadow: '#0a0f1d', rim: 'rgba(45,212,191,0.38)', bondHi: '#475569', bondMid: '#1e293b', bondLo: '#0f172a' },
+        O: { radius: .68, spec: '#ffffff', light: '#fda4af', face: '#dc2626', shadow: '#5c0a16', rim: 'rgba(251,146,60,0.38)', bondHi: '#f87171', bondMid: '#991b1b', bondLo: '#450a0a' },
+        H: { radius: .48, spec: '#ffffff', light: '#ffffff', face: '#e2e8f0', shadow: '#64748b', rim: 'rgba(241,245,249,0.4)', bondHi: '#ffffff', bondMid: '#cbd5e1', bondLo: '#64748b' },
+      },
+      crystal: {
+        C: { radius: .33, spec: '#ffffff', light: '#5eead4', face: 'rgba(20,184,166,0.68)', shadow: 'rgba(13,68,80,0.85)', rim: 'rgba(94,234,212,0.7)', bondHi: '#99f6e4', bondMid: '#14b8a6', bondLo: '#115e59' },
+        O: { radius: .35, spec: '#ffffff', light: '#c4b5fd', face: 'rgba(129,140,248,0.75)', shadow: 'rgba(49,46,129,0.88)', rim: 'rgba(196,181,253,0.75)', bondHi: '#ddd6fe', bondMid: '#6366f1', bondLo: '#312e81' },
+        H: { radius: .21, spec: '#ffffff', light: '#ffffff', face: 'rgba(226,232,240,0.78)', shadow: 'rgba(100,116,139,0.82)', rim: 'rgba(255,255,255,0.65)', bondHi: '#ffffff', bondMid: '#94a3b8', bondLo: '#475569' },
+      },
     };
     const center = [1, 2, 3].map(i => record.atoms.reduce((sum, atom) => sum + atom[i], 0) / record.atoms.length);
     const basis = [[.57310, .39475, -.71814], [-.59140, .80585, -.02900], [.56727, .44133, .69529]];
@@ -254,49 +287,80 @@
 
       const pulse = 0.5 + 0.5 * Math.sin(pulsePhase * 4.2);
 
+      const paint = palettes[renderStyle] || palettes.ceramic;
       for (const primitive of primitives) {
         if (primitive.point) {
           const { idx, x, y, size, element, depth } = primitive.point;
           const p = paint[element];
           const r = size * p.radius;
-          const fog = Math.max(0.58, Math.min(1, 0.84 + depth * 0.045));
+          const fog = Math.max(0.68, Math.min(1, 0.88 + depth * 0.04));
           context.save();
           context.globalAlpha = fog;
           if (activeSet.has(idx)) {
             const isC = idx === site.cIdx;
-            const haloColor = isC ? '246, 196, 120' : '92, 230, 208';
-            const haloR = r * (1.7 + 0.55 * pulse);
-            const halo = context.createRadialGradient(x, y, r * 0.4, x, y, haloR);
-            halo.addColorStop(0, `rgba(${haloColor}, ${0.55 * (0.7 + 0.3 * pulse)})`);
+            const haloColor = isC ? '251, 191, 36' : '45, 212, 191';
+            const haloR = r * (1.55 + 0.38 * pulse);
+            const halo = context.createRadialGradient(x, y, r * 0.45, x, y, haloR);
+            halo.addColorStop(0, `rgba(${haloColor}, ${0.52 * (0.75 + 0.25 * pulse)})`);
             halo.addColorStop(1, `rgba(${haloColor}, 0)`);
             context.globalAlpha = 1;
             context.fillStyle = halo;
             context.beginPath(); context.arc(x, y, haloR, 0, Math.PI * 2); context.fill();
-            context.strokeStyle = `rgba(${haloColor}, ${0.65 + 0.3 * pulse})`;
+            context.strokeStyle = `rgba(${haloColor}, ${0.72 + 0.25 * pulse})`;
             context.lineWidth = 1.6;
-            context.beginPath(); context.arc(x, y, r * (1.28 + 0.25 * pulse), 0, Math.PI * 2); context.stroke();
+            context.beginPath(); context.arc(x, y, r * (1.18 + 0.18 * pulse), 0, Math.PI * 2); context.stroke();
           }
-          const glow = context.createRadialGradient(x - r * .35, y - r * .4, r * .04, x, y, r);
-          glow.addColorStop(0, p.light);
-          glow.addColorStop(.52, p.face);
-          glow.addColorStop(1, p.shadow);
-          context.fillStyle = glow;
+          // Studio PBR ceramic/metallic multi-stop sphere shading
+          const body = context.createRadialGradient(x - r * 0.34, y - r * 0.36, r * 0.04, x, y, r);
+          body.addColorStop(0, p.light);
+          body.addColorStop(0.45, p.face);
+          body.addColorStop(0.92, p.shadow);
+          body.addColorStop(1, p.shadow);
+          context.fillStyle = body;
           context.beginPath(); context.arc(x, y, r, 0, Math.PI * 2); context.fill();
+
+          // Subtle studio softbox specular crescent (upper-left)
+          const spec = context.createRadialGradient(x - r * 0.36, y - r * 0.38, 0, x - r * 0.32, y - r * 0.34, r * 0.46);
+          spec.addColorStop(0, p.spec);
+          spec.addColorStop(0.35, 'rgba(255,255,255,0.28)');
+          spec.addColorStop(1, 'rgba(255,255,255,0)');
+          context.fillStyle = spec;
+          context.beginPath(); context.arc(x, y, r, 0, Math.PI * 2); context.fill();
+
+          // Cool Fresnel rim highlight on bottom-right edge for 3D sculptural pop
+          context.strokeStyle = p.rim;
+          context.lineWidth = Math.max(0.8, r * 0.07);
+          context.beginPath();
+          context.arc(x, y, r - 0.6, 0.18 * Math.PI, 0.85 * Math.PI);
+          context.stroke();
           context.restore();
-        } else {
+        } else if (renderStyle !== 'spacefill') {
           const { end, mid, highlighted } = primitive, p = paint[end.element];
           const dx = end.x - mid.x, dy = end.y - mid.y, length = Math.hypot(dx, dy) || 1;
-          const r = (highlighted ? .115 : .088) * end.size, nx = -dy * r / length, ny = dx * r / length;
+          const r = (highlighted ? .13 : .105) * end.size;
+          const nx = -dy * r / length, ny = dx * r / length;
           const shading = context.createLinearGradient(mid.x - nx, mid.y - ny, mid.x + nx, mid.y + ny);
           if (highlighted) {
-            shading.addColorStop(0, '#5ce6d0'); shading.addColorStop(.5, '#ffe7ba'); shading.addColorStop(1, '#f6c478');
+            shading.addColorStop(0, '#0f766e');
+            shading.addColorStop(0.35, '#5eead4');
+            shading.addColorStop(0.55, '#fef3c7');
+            shading.addColorStop(1, '#d97706');
           } else {
-            shading.addColorStop(0, p.shadow); shading.addColorStop(.44, p.bond); shading.addColorStop(1, p.shadow);
+            shading.addColorStop(0, p.bondLo);
+            shading.addColorStop(0.28, p.bondHi);
+            shading.addColorStop(0.58, p.bondMid);
+            shading.addColorStop(1, p.bondLo);
           }
-          context.strokeStyle = shading;
-          context.lineWidth = Math.max(1.5, r * 2);
-          context.lineCap = 'round';
-          context.beginPath(); context.moveTo(mid.x, mid.y); context.lineTo(end.x, end.y); context.stroke();
+          context.save();
+          context.fillStyle = shading;
+          context.beginPath();
+          context.moveTo(mid.x - nx, mid.y - ny);
+          context.lineTo(end.x - nx, end.y - ny);
+          context.lineTo(end.x + nx, end.y + ny);
+          context.lineTo(mid.x + nx, mid.y + ny);
+          context.closePath();
+          context.fill();
+          context.restore();
         }
       }
     }

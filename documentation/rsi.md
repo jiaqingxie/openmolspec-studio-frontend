@@ -91,3 +91,15 @@ python scripts/run_rsi_loop.py --mode export \
 ```
 
 On Huawei Ascend 910B2 (`ailab-d`, 2× NPU), MindSpec's lightweight core checkpoints (`PeakSpectrumPredictor`, `SolutionShiftPredictor`, `TransPeakNet`, `Spec2Struct` — ~301 MB total, excluding large LLMs such as SpecMol/SpectraLLM) run natively via `torch_npu` + `HCCL` DDP (`scripts/env_ascend.sh`).
+
+---
+
+## Real Spectroscopy RSI Micro-Finetuning Experiment (Huawei Ascend 910B2 NPU)
+
+We executed an end-to-end **³¹P NMR organophosphorus closed-loop RSI micro-finetuning experiment** on **Huawei Ascend 910B2** (`npu:0`, reproducible script `scripts/run_rsi_ascend_finetune.py`, recorded artifact `website/assets/rsi-experiment.json`):
+
+- **Protocol**: 18 literature organophosphorus compounds in CDCl₃ (phosphines, phosphine oxides, phosphites, phosphates, phosphonates) split strictly into **12 RSI adaptation targets + 6 unseen held-out evaluation compounds**; 30 epochs of `AdamW (lr=3e-4)` + L2 weight anchoring (`λ=0.05`) on pretrained `PhosphorusGNN (31P-gnn-r2)`.
+- **Measured Ascend 910B2 Results (`4.55 s` wall time)**:
+  - **Strictly Held-Out MAE**: `1.690 ppm` → **`1.078 ppm`** (**`-36.2%` error**, lowest `0.593 ppm` at epoch 15);
+  - **Held-Out Physical RSI Reward**: `0.9073` → **`0.9368`**;
+  - **Held-Out Pass Rate**: `83.3%` → **`100.0%`** (6/6 unseen compounds passed).

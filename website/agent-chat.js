@@ -378,6 +378,16 @@
         }
         const live = job.live_stream || null;
         renderStages(evs, live, job.status === 'completed');
+        window.dispatchEvent(new CustomEvent('mindspec:harness-flow', {
+          detail: {
+            phase: job.status,
+            stages: evs.filter(e => e.type === 'harness_stage').map(e => e.data || {}),
+            tools: evs.filter(e => e.type === 'tool_end').map(e => ({ name: e.data?.name || 'tool', ms: e.data?.elapsed_seconds != null ? Math.round(e.data.elapsed_seconds * 1000) : null })),
+            streaming: Boolean(live?.streaming),
+            done: job.status === 'completed',
+            model: job.result?.model || live?.model || '',
+          }
+        }));
 
         if (live?.reasoning) {
           reply.reasonBox.hidden = false;

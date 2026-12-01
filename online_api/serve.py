@@ -163,8 +163,67 @@ def _resolve_name_pubchem(name):
         return None
 
 
+
+def _summarize_1h_human(mol_label, rec, is_zh=True):
+    peaks = rec.get('peaks') or []
+    total_h = rec.get('total_protons')
+    arom = [pk for pk in peaks if 6.2 <= pk['shift_ppm'] <= 9.2]
+    acid = [pk for pk in peaks if pk['shift_ppm'] > 9.5]
+    aliph = [pk for pk in peaks if pk['shift_ppm'] < 5.0]
+    if is_zh:
+        parts = [f"共预测到 **{len(peaks)} 组信号**，质子积分总计 **{total_h}H**"]
+        if acid:
+            parts.append(f"低场 δ {acid[0]['shift_ppm']:.2f} ppm 附近可见活泼氢/羧基或醛基信号")
+        if arom:
+            lo, hi = min(x['shift_ppm'] for x in arom), max(x['shift_ppm'] for x in arom)
+            parts.append(f"芳香区（δ {lo:.2f}–{hi:.2f} ppm）共 {sum(int(x.get('integral', 1)) for x in arom)}H")
+        if aliph:
+            lo, hi = min(x['shift_ppm'] for x in aliph), max(x['shift_ppm'] for x in aliph)
+            parts.append(f"脂肪/杂原子邻位区（δ {lo:.2f}–{hi:.2f} ppm）共 {sum(int(x.get('integral', 1)) for x in aliph)}H")
+        return "；".join(parts) + "。"
+    parts = [f"Predicted **{len(peaks)} ¹H signal groups** integrating to **{total_h}H** total"]
+    if acid:
+        parts.append(f"downfield exchangeable/acidic proton near δ {acid[0]['shift_ppm']:.2f} ppm")
+    if arom:
+        lo, hi = min(x['shift_ppm'] for x in arom), max(x['shift_ppm'] for x in arom)
+        parts.append(f"aromatic region δ {lo:.2f}–{hi:.2f} ppm")
+    if aliph:
+        lo, hi = min(x['shift_ppm'] for x in aliph), max(x['shift_ppm'] for x in aliph)
+        parts.append(f"aliphatic region δ {lo:.2f}–{hi:.2f} ppm")
+    return "; ".join(parts) + "."
+
+
+def _summarize_13c_human(mol_label, rec, is_zh=True):
+    peaks = rec.get('peaks') or []
+    carb = [pk for pk in peaks if pk['shift_ppm'] >= 155.0]
+    arom = [pk for pk in peaks if 105.0 <= pk['shift_ppm'] < 155.0]
+    aliph = [pk for pk in peaks if pk['shift_ppm'] < 90.0]
+    if is_zh:
+        parts = [f"共预测到 **{len(peaks)} 组碳信号**"]
+        if carb:
+            carb_s = ', '.join(f"{x['shift_ppm']:.1f}" for x in carb)
+            parts.append(f'羰基/羧基碳位于 δ {carb_s} ppm')
+        if arom:
+            lo, hi = min(x['shift_ppm'] for x in arom), max(x['shift_ppm'] for x in arom)
+            parts.append(f"芳环/不饱和碳分布在 δ {lo:.1f}–{hi:.1f} ppm（{len(arom)} 组）")
+        if aliph:
+            lo, hi = min(x['shift_ppm'] for x in aliph), max(x['shift_ppm'] for x in aliph)
+            parts.append(f"饱和脂肪碳位于 δ {lo:.1f}–{hi:.1f} ppm（{len(aliph)} 组）")
+        return "；".join(parts) + "。"
+    parts = [f"Predicted **{len(peaks)} ¹³C carbon signals**"]
+    if carb:
+        carb_s = ', '.join(f"{x['shift_ppm']:.1f}" for x in carb)
+        parts.append(f'carbonyl/carboxyl carbon(s) near δ {carb_s} ppm')
+    if arom:
+        parts.append(f"{len(arom)} aromatic/sp² signals")
+    if aliph:
+        parts.append(f"{len(aliph)} aliphatic/sp³ signals")
+    return "; ".join(parts) + "."
+
+
 def _normalize_text(text):
-    return (text.replace('\ufeff', '').replace('，', ',').replace('；', ';')
+    cleaned = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\ufeff]', '', str(text))
+    return (cleaned.replace('，', ',').replace('；', ';')
             .replace('：', ':').replace('（', '(').replace('）', ')').strip())
 
 
@@ -194,15 +253,35 @@ def _extract_molecule_from_prompt(text, embedded):
 
     lower = text.lower()
     # 1. Explicit SMILES token in parentheses or standalone (e.g. (CCO), O=C(O)c1ccccc1)
-    for tok in re.findall(r'[A-Za-z0-9@+\-\[\]\(\)\\/=#%]+', text):
+    for raw_tok in re.findall(r'[A-Za-z0-9@+\-\[\]\(\)\\/=#%]+', text):
+        tok = raw_tok
+        # Strip matching outer enclosing parentheses like '(CCO)' -> 'CCO' while preserving internal branches like 'CC(=O)O'
+        while tok.startswith('(') and tok.endswith(')') and len(tok) > 2:
+            inner = tok[1:-1]
+            depth = 0
+            balanced = True
+            for ch in inner:
+                if ch == '(': depth += 1
+                elif ch == ')':
+                    depth -= 1
+                    if depth < 0:
+                        balanced = False
+                        break
+            if balanced and depth == 0:
+                tok = inner
+            else:
+                break
         tl = tok.lower()
-        if tl in ('nmr', 'hsqc', 'ppm', 'cdcl3', 'dmso', 'dmso-d6', 'cd3od', 'd2o', 'c6d6', 'raman', 'smiles', '1h', '13c', '31p', '19f', '11b', '29si', 'ms/ms', 'rsi', 'ir'):
+        if tl in ('nmr', 'hsqc', 'ppm', 'cdcl3', 'dmso', 'dmso-d6', 'cd3od', 'd2o', 'c6d6', 'raman', 'smiles', '1h', '13c', '31p', '19f', '11b', '29si', 'ms/ms', 'rsi', 'ir', 'script', 'alert(1)', 'alert'):
+            continue
+        if 'script' in tl or 'alert(' in tl or 'drop' in tl or 'select' in tl:
             continue
         if len(tok) >= 2 and any(c in tok for c in 'CNOPSFIclbr()=#12'):
             if any(ch in tok for ch in '()=#[]12') or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'CC=O', 'CCCC#N', 'ClCCl'):
-                # Avoid English words like 'predict' or 'carbon'
                 if re.search(r'[=#()\[\]0-9]', tok) or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'ClCCl'):
-                    return tok, tok, None
+                    # Reject pure numbers or single-letter+digits like 13C / 400MHz / H2O-less tokens
+                    if not re.fullmatch(r'[0-9]+(?:[a-zA-Z]{0,4})?', tok):
+                        return tok, tok, None
 
     # 2. Boundary-aware Chinese / English dictionary match (longest match first)
     for name, smi in sorted(COMMON_MOLECULES.items(), key=lambda kv: -len(kv[0])):
@@ -378,7 +457,10 @@ def public_inputs(inputs):
     if 'smiles' in result and isinstance(result['smiles'], str):
         result['smiles'] = normalize_smiles(result['smiles'])
     if 'peaks_ppm' in result and isinstance(result['peaks_ppm'], (str, list)):
-        result['peaks_ppm'] = parse_peaks_list(result['peaks_ppm'])
+        parsed_p = parse_peaks_list(result['peaks_ppm'])
+        if not isinstance(parsed_p, list) or any(not finite_number(v) for v in parsed_p):
+            raise ValueError('peaks_ppm must contain finite numeric ppm shifts')
+        result['peaks_ppm'] = parsed_p
     if 'candidates' in result and isinstance(result['candidates'], str):
         result['candidates'] = [normalize_smiles(x) for x in re.split(r'[\r\n,;]+', _normalize_text(result['candidates'])) if x.strip()]
     elif 'candidates' in result and isinstance(result['candidates'], list):
@@ -618,8 +700,13 @@ class Service:
             raw_prov = payload.get('provider')
             if isinstance(raw_prov, dict) and isinstance(raw_prov.get('api_key'), str) and raw_prov['api_key'].strip():
                 base_url = str(raw_prov.get('base_url') or self.args.base_url).strip()
-                if not base_url.startswith(('https://', 'http://')):
-                    raise ValueError('Provider base_url must start with https:// or http://')
+                parsed_u = urllib.parse.urlparse(base_url)
+                host = (parsed_u.hostname or '').lower()
+                if parsed_u.scheme not in ('https', 'http') or not host:
+                    raise ValueError('Provider base_url must be a valid https:// or http:// URL')
+                blocked_prefixes = ('127.', '10.', '192.168.', '169.254.', '0.', '172.16.', '172.17.', '172.18.', '172.19.', '172.2', '172.30.', '172.31.')
+                if host in ('localhost', '::1', '0.0.0.0') or host.startswith(blocked_prefixes) or host.endswith(('.local', '.internal', '.svc')):
+                    raise ValueError('Provider base_url cannot target local or private network addresses')
                 ephemeral_provider = {
                     'api_key': raw_prov['api_key'].strip(),
                     'base_url': base_url,
@@ -867,6 +954,23 @@ class Service:
                 peaks_ppm = nums
 
         # Emit Stage 1: Input & Molecule / Spectrum Recognition
+        # Structure elucidation ('解谱') via NMR retrieval when candidates + peaks are supplied
+        wants_elucidate = any(k in lower for k in ('解谱', '反推', '检索结构', '鉴定结构', '候选排序', 'elucidat', 'retriev', 'identify structure'))
+        if wants_elucidate and isinstance(embedded, dict) and embedded.get('candidates'):
+            cands = embedded['candidates']
+            q_obj = embedded.get('query') or {}
+            if not q_obj:
+                if embedded.get('1H') or embedded.get('nmr_h'):
+                    q_obj['h_nmr'] = [{'chemical_shift': parse_peaks_list(embedded.get('1H') or embedded.get('nmr_h'))}]
+                if embedded.get('13C') or embedded.get('nmr_c'):
+                    q_obj['c_nmr'] = [{'chemical_shift': parse_peaks_list(embedded.get('13C') or embedded.get('nmr_c'))}]
+            if q_obj.get('h_nmr') and q_obj.get('c_nmr'):
+                planned.append(('nmr.retrieval.hc.s2m', {'query': q_obj, 'candidates': cands}))
+            elif q_obj.get('h_nmr'):
+                planned.append(('nmr.retrieval.h.s2m', {'query': q_obj, 'candidates': cands}))
+            elif q_obj.get('c_nmr'):
+                planned.append(('nmr.retrieval.c.s2m', {'query': q_obj, 'candidates': cands}))
+
         if smiles:
             in_type = 'molecule+spectrum' if peaks_ppm else 'molecule'
             in_summary = (
@@ -1017,7 +1121,17 @@ class Service:
         all_lines = []
         all_results = []
         for task, t_inputs in unique_plan:
-            result = await self.tool(session, run_id, {'task': task, 'inputs': public_inputs(t_inputs)})
+            try:
+                result = await self.tool(session, run_id, {'task': task, 'inputs': public_inputs(t_inputs)})
+            except Exception as err:
+                err_msg = str(err)
+                all_lines.append(
+                    f"**{header_mol} · `{task}` 未能生成信号**：{err_msg}"
+                    if is_zh else
+                    f"**{header_mol} · `{task}` unavailable**: {err_msg}"
+                )
+                all_lines.append("")
+                continue
             val = result.get('result') if isinstance(result, dict) and 'result' in result else result
             all_results.append(val)
             if task == 'nmr.forward.1H' and isinstance(val, dict) and val.get('records'):
@@ -1056,6 +1170,18 @@ class Service:
                 )
                 for item in preds[:16]:
                     all_lines.append(f"- C{item['carbon_atom_index']}: ¹³C **{item['ppm'][0]:.2f} ppm**, ¹H **{item['ppm'][1]:.3f} ppm**")
+            elif task.startswith('nmr.retrieval.') and isinstance(val, dict):
+                ranked = val.get('rankings') or val.get('candidates') or (val.get('records') or [{}])[0].get('rankings') or []
+                all_lines.append(
+                    f"**NMR 检索解谱（`{task}`）结果**（共对 {len(ranked)} 个候选分子按谱图匹配度排序）："
+                    if is_zh else
+                    f"**NMR Structure Retrieval (`{task}`)** (ranked {len(ranked)} candidates):"
+                )
+                for idx_r, cand in enumerate(ranked[:5], 1):
+                    c_smi = cand.get('smiles', cand) if isinstance(cand, dict) else str(cand)
+                    c_sc = cand.get('score', cand.get('similarity')) if isinstance(cand, dict) else None
+                    sc_txt = f" · 匹配分 **{float(c_sc):.4f}**" if c_sc is not None else ""
+                    all_lines.append(f"- 第 {idx_r} 名：`{c_smi}`{sc_txt}")
             elif task == 'nmr.assignment' and isinstance(val, dict):
                 rows = val.get('assignments', [])
                 all_lines.append(f"**{header_mol} · 峰位指认**（匹配 {len(rows)} 峰）：" if is_zh else f"**{header_mol} · Peak Assignment** ({len(rows)} matched):")
@@ -1318,22 +1444,27 @@ class Service:
                             except Exception as _e:
                                 print(f'Prewarm {_nuc} skipped: {_e}', flush=True)
                 asyncio.create_task(_prewarm_models())
-                while True:
-                    run_id, payload = await self.queue.get()
-                    with self.lock:
-                        self.db.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,)); self.db.commit()
-                    try:
-                        result = await (self.agent(session, run_id, payload) if payload['kind'] == 'agent' else self.tool(session, run_id, payload))
+                async def _worker_loop():
+                    while True:
+                        run_id, payload = await self.queue.get()
                         with self.lock:
-                            self.db.execute("UPDATE runs SET status='completed',result=? WHERE id=?", (json.dumps(clean(result), ensure_ascii=False, allow_nan=False), run_id)); self.db.commit()
-                    except Exception as error:
-                        message = clean(str(error))
-                        if self.key:
-                            message = message.replace(self.key, '[redacted]')
-                        message = message[:1000]
-                        self.event(run_id, 'error', {'message': message})
-                        with self.lock:
-                            self.db.execute("UPDATE runs SET status='failed',error=? WHERE id=?", (message, run_id)); self.db.commit()
+                            self.db.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,)); self.db.commit()
+                        try:
+                            coro = self.agent(session, run_id, payload) if payload['kind'] == 'agent' else self.tool(session, run_id, payload)
+                            result = await asyncio.wait_for(coro, timeout=180.0)
+                            with self.lock:
+                                self.db.execute("UPDATE runs SET status='completed',result=? WHERE id=?", (json.dumps(clean(result), ensure_ascii=False, allow_nan=False), run_id)); self.db.commit()
+                        except Exception as error:
+                            message = clean(str(error) or type(error).__name__)
+                            if self.key:
+                                message = message.replace(self.key, '[redacted]')
+                            message = message[:1000]
+                            self.event(run_id, 'error', {'message': message})
+                            with self.lock:
+                                self.db.execute("UPDATE runs SET status='failed',error=? WHERE id=?", (message, run_id)); self.db.commit()
+                        finally:
+                            self.queue.task_done()
+                await asyncio.gather(*[asyncio.create_task(_worker_loop()) for _ in range(4)])
 
 
 def handler(service):

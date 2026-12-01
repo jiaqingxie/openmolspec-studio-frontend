@@ -8,7 +8,9 @@
   <link rel="canonical" href="https://jiaqingxie.github.io/MindSpec.github.io/">
   <link rel="icon" href="assets/brand/intern-mindspec-mark.svg" type="image/svg+xml">
   <meta name="theme-color" content="#ffffff">
-  <link rel="preload" href="assets/type/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="assets/specimen/specimen.css">
@@ -23,6 +25,7 @@
   <script src="hsqc-figure.js" defer></script>
   <script src="agent-chat.js" defer></script>
   <script src="rsi-demo.js" defer></script>
+  <script src="flow-diagrams.js" defer></script>
   <script src="studio-shell.js" defer></script>
 </head>
 <body class="oms-portal">
@@ -153,6 +156,7 @@
           <!-- Mode 2: Clean Centered Agent Harness Conversation -->
           <div class="ms-studio-panel" data-studio-panel="chat" hidden>
             <div class="ms-chat-stage-wrap">
+              <div id="ms-harness-flow-mount"></div>
               <div id="agent-demo">
                 <div class="portal-wrap">
                   <details class="ms-cases-disclosure">
@@ -166,6 +170,8 @@
 
           <!-- Mode 3: RSI Physical Closed-Loop Verifier & Ascend Flywheel -->
           <div class="ms-studio-panel" data-studio-panel="rsi" hidden>
+            <div id="ms-rsi-flow-mount" style="margin-bottom:22px;"></div>
+            <div id="ms-rsi-experiment-mount" style="margin-bottom:22px;"></div>
             <div class="rsi-grid">
               <div class="rsi-card">
                 <h3 id="rsi-card-title" style="margin:0 0 12px;font-size:18px;font-weight:700;color:#0c1220;">四阶段物理可验证自进化飞轮</h3>

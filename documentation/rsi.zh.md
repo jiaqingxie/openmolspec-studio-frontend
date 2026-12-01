@@ -91,3 +91,15 @@ python scripts/run_rsi_loop.py --mode export \
 
 ### 昇腾 910B2 轻量化算力对接
 在华为昇腾集群（`ailab-d`，2× Ascend 910B2 64 GB HBM）上，MindSpec 仅需同步约 **301 MB** 的核心谱学轻量模型权重（`PeakSpectrumPredictor`、`SolutionShiftPredictor`、`TransPeakNet`、`Spec2Struct`，无需同步体积庞大的 `SpecMol` / `SpectraLLM`），即可基于 `torch_npu` 与 `HCCL` 双卡分布式完成 RSI 闭环评估与增量微调。
+
+---
+
+## 真实谱学 RSI 小微调实证（华为昇腾 910B2 NPU）
+
+我们在华为昇腾集群（`ailab-d`，**Ascend 910B2 64 GB HBM**，`torch_npu`）上执行了完整的 **³¹P NMR 有机磷闭环 RSI 小微调实验**（可复现脚本：`scripts/run_rsi_ascend_finetune.py`，实验产物：`website/assets/rsi-experiment.json`）：
+
+- **实验设置**：选取 18 个文献实测有机磷化合物（CDCl₃，含膦配体、氧化膦、亚磷酸酯、磷酸酯与膦酸酯），严格划分为 **12 个 RSI 物理适应分子 + 6 个完全未见留出测试分子**；对预训练 `PhosphorusGNN (31P-gnn-r2)` 执行 30 轮 `AdamW (lr=3e-4) + L2 防遗忘锚定 (λ=0.05)` 微调。
+- **真实 NPU 实测结果（耗时 `4.55 s`）**：
+  - **严格留出集 MAE**：`1.690 ppm` → **`1.078 ppm`**（误差降低 **`36.2%`**，第 15 轮最低达 `0.593 ppm`）；
+  - **留出集物理 RSI Reward**：`0.9073` → **`0.9368`**；
+  - **留出集达标通过率**：`83.3%` → **`100.0%`**（6/6 全部通过）。

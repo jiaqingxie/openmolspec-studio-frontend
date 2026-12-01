@@ -1,0 +1,433 @@
+{
+  "experiment": "MindSpec Spectroscopy RSI Micro-Finetuning (31P NMR Organophosphorus Cohort)",
+  "hardware": {
+    "requested": "auto",
+    "device": "npu:0",
+    "torch": "2.7.1+cpu",
+    "torch_npu": "2.7.1",
+    "cuda_available": false,
+    "npu_available": true,
+    "device_count": 2,
+    "device_name": "Ascend910B2",
+    "memory_free_gb": 60.62,
+    "memory_total_gb": 60.96
+  },
+  "device_used": "npu:0",
+  "checkpoint": "31P-gnn-r2 (PhosphorusGNN, bond-conditioned MPNN)",
+  "rsi_protocol": {
+    "adaptation_molecules": 12,
+    "heldout_molecules": 6,
+    "epochs": 30,
+    "optimizer": "AdamW (lr=3e-4) + L2 Anchor (lambda=0.05)",
+    "wall_seconds_npu": 4.55
+  },
+  "baseline": {
+    "adaptation": {
+      "mae_ppm": 2.427,
+      "mean_reward": 0.8818,
+      "pass_rate_pct": 75.0,
+      "records": [
+        {
+          "name": "Triphenylphosphine",
+          "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+          "exp_ppm": -6.0,
+          "pred_ppm": -6.02,
+          "abs_err_ppm": 0.02,
+          "rsi_reward": 0.9987,
+          "passed": true
+        },
+        {
+          "name": "Triethylphosphine",
+          "smiles": "CCP(CC)CC",
+          "exp_ppm": -20.0,
+          "pred_ppm": -19.31,
+          "abs_err_ppm": 0.69,
+          "rsi_reward": 0.9581,
+          "passed": true
+        },
+        {
+          "name": "Tributylphosphine",
+          "smiles": "CCCCP(CCCC)CCCC",
+          "exp_ppm": -32.0,
+          "pred_ppm": -31.1,
+          "abs_err_ppm": 0.9,
+          "rsi_reward": 0.9458,
+          "passed": true
+        },
+        {
+          "name": "Tricyclohexylphosphine",
+          "smiles": "C1CCC(CC1)P(C1CCCCC1)C1CCCCC1",
+          "exp_ppm": 10.8,
+          "pred_ppm": -0.21,
+          "abs_err_ppm": 11.01,
+          "rsi_reward": 0.5496,
+          "passed": false
+        },
+        {
+          "name": "Triphenylphosphine oxide",
+          "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+          "exp_ppm": 29.1,
+          "pred_ppm": 28.7,
+          "abs_err_ppm": 0.4,
+          "rsi_reward": 0.9753,
+          "passed": true
+        },
+        {
+          "name": "Trimethylphosphine oxide",
+          "smiles": "CP(C)(C)=O",
+          "exp_ppm": 36.2,
+          "pred_ppm": 30.5,
+          "abs_err_ppm": 5.7,
+          "rsi_reward": 0.7163,
+          "passed": false
+        },
+        {
+          "name": "Tributylphosphine oxide",
+          "smiles": "CCCCP(=O)(CCCC)CCCC",
+          "exp_ppm": 43.2,
+          "pred_ppm": 48.82,
+          "abs_err_ppm": 5.62,
+          "rsi_reward": 0.7195,
+          "passed": false
+        },
+        {
+          "name": "Trimethyl phosphite",
+          "smiles": "COP(OC)OC",
+          "exp_ppm": 140.0,
+          "pred_ppm": 142.07,
+          "abs_err_ppm": 2.07,
+          "rsi_reward": 0.8812,
+          "passed": true
+        },
+        {
+          "name": "Triethyl phosphite",
+          "smiles": "CCOP(OCC)OCC",
+          "exp_ppm": 138.0,
+          "pred_ppm": 136.77,
+          "abs_err_ppm": 1.23,
+          "rsi_reward": 0.9271,
+          "passed": true
+        },
+        {
+          "name": "Triphenyl phosphite",
+          "smiles": "c1ccc(OP(Oc2ccccc2)Oc2ccccc2)cc1",
+          "exp_ppm": 128.0,
+          "pred_ppm": 127.69,
+          "abs_err_ppm": 0.31,
+          "rsi_reward": 0.9809,
+          "passed": true
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "smiles": "COP(=O)(OC)OC",
+          "exp_ppm": 2.1,
+          "pred_ppm": 2.86,
+          "abs_err_ppm": 0.76,
+          "rsi_reward": 0.9542,
+          "passed": true
+        },
+        {
+          "name": "Diethyl methylphosphonate",
+          "smiles": "CCOP(=O)(C)OCC",
+          "exp_ppm": 30.0,
+          "pred_ppm": 29.59,
+          "abs_err_ppm": 0.41,
+          "rsi_reward": 0.9747,
+          "passed": true
+        }
+      ]
+    },
+    "heldout": {
+      "mae_ppm": 1.69,
+      "mean_reward": 0.9073,
+      "pass_rate_pct": 83.3,
+      "records": [
+        {
+          "name": "Tri-p-tolylphosphine",
+          "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
+          "exp_ppm": -8.0,
+          "pred_ppm": -6.57,
+          "abs_err_ppm": 1.43,
+          "rsi_reward": 0.9155,
+          "passed": true
+        },
+        {
+          "name": "Tripropylphosphine",
+          "smiles": "CCCP(CCC)CCC",
+          "exp_ppm": -33.0,
+          "pred_ppm": -31.71,
+          "abs_err_ppm": 1.29,
+          "rsi_reward": 0.9238,
+          "passed": true
+        },
+        {
+          "name": "Triethylphosphine oxide",
+          "smiles": "CCP(=O)(CC)CC",
+          "exp_ppm": 48.3,
+          "pred_ppm": 53.56,
+          "abs_err_ppm": 5.26,
+          "rsi_reward": 0.7338,
+          "passed": false
+        },
+        {
+          "name": "Triisopropyl phosphite",
+          "smiles": "CC(C)OP(OC(C)C)OC(C)C",
+          "exp_ppm": 138.5,
+          "pred_ppm": 139.66,
+          "abs_err_ppm": 1.16,
+          "rsi_reward": 0.9311,
+          "passed": true
+        },
+        {
+          "name": "Triethyl phosphate",
+          "smiles": "CCOP(=O)(OCC)OCC",
+          "exp_ppm": -1.0,
+          "pred_ppm": -1.0,
+          "abs_err_ppm": 0.0,
+          "rsi_reward": 0.9999,
+          "passed": true
+        },
+        {
+          "name": "Dimethyl methylphosphonate",
+          "smiles": "COP(=O)(C)OC",
+          "exp_ppm": 32.4,
+          "pred_ppm": 33.4,
+          "abs_err_ppm": 1.0,
+          "rsi_reward": 0.9398,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "post_rsi": {
+    "adaptation": {
+      "mae_ppm": 0.383,
+      "mean_reward": 0.9766,
+      "pass_rate_pct": 100.0,
+      "records": [
+        {
+          "name": "Triphenylphosphine",
+          "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+          "exp_ppm": -6.0,
+          "pred_ppm": -6.64,
+          "abs_err_ppm": 0.64,
+          "rsi_reward": 0.9608,
+          "passed": true
+        },
+        {
+          "name": "Triethylphosphine",
+          "smiles": "CCP(CC)CC",
+          "exp_ppm": -20.0,
+          "pred_ppm": -19.89,
+          "abs_err_ppm": 0.11,
+          "rsi_reward": 0.9934,
+          "passed": true
+        },
+        {
+          "name": "Tributylphosphine",
+          "smiles": "CCCCP(CCCC)CCCC",
+          "exp_ppm": -32.0,
+          "pred_ppm": -31.48,
+          "abs_err_ppm": 0.52,
+          "rsi_reward": 0.968,
+          "passed": true
+        },
+        {
+          "name": "Tricyclohexylphosphine",
+          "smiles": "C1CCC(CC1)P(C1CCCCC1)C1CCCCC1",
+          "exp_ppm": 10.8,
+          "pred_ppm": 10.27,
+          "abs_err_ppm": 0.53,
+          "rsi_reward": 0.9675,
+          "passed": true
+        },
+        {
+          "name": "Triphenylphosphine oxide",
+          "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+          "exp_ppm": 29.1,
+          "pred_ppm": 28.86,
+          "abs_err_ppm": 0.24,
+          "rsi_reward": 0.9851,
+          "passed": true
+        },
+        {
+          "name": "Trimethylphosphine oxide",
+          "smiles": "CP(C)(C)=O",
+          "exp_ppm": 36.2,
+          "pred_ppm": 36.02,
+          "abs_err_ppm": 0.18,
+          "rsi_reward": 0.989,
+          "passed": true
+        },
+        {
+          "name": "Tributylphosphine oxide",
+          "smiles": "CCCCP(=O)(CCCC)CCCC",
+          "exp_ppm": 43.2,
+          "pred_ppm": 43.09,
+          "abs_err_ppm": 0.11,
+          "rsi_reward": 0.9934,
+          "passed": true
+        },
+        {
+          "name": "Trimethyl phosphite",
+          "smiles": "COP(OC)OC",
+          "exp_ppm": 140.0,
+          "pred_ppm": 139.02,
+          "abs_err_ppm": 0.98,
+          "rsi_reward": 0.9415,
+          "passed": true
+        },
+        {
+          "name": "Triethyl phosphite",
+          "smiles": "CCOP(OCC)OCC",
+          "exp_ppm": 138.0,
+          "pred_ppm": 137.53,
+          "abs_err_ppm": 0.47,
+          "rsi_reward": 0.9713,
+          "passed": true
+        },
+        {
+          "name": "Triphenyl phosphite",
+          "smiles": "c1ccc(OP(Oc2ccccc2)Oc2ccccc2)cc1",
+          "exp_ppm": 128.0,
+          "pred_ppm": 127.91,
+          "abs_err_ppm": 0.09,
+          "rsi_reward": 0.9942,
+          "passed": true
+        },
+        {
+          "name": "Trimethyl phosphate",
+          "smiles": "COP(=O)(OC)OC",
+          "exp_ppm": 2.1,
+          "pred_ppm": 1.43,
+          "abs_err_ppm": 0.67,
+          "rsi_reward": 0.9591,
+          "passed": true
+        },
+        {
+          "name": "Diethyl methylphosphonate",
+          "smiles": "CCOP(=O)(C)OCC",
+          "exp_ppm": 30.0,
+          "pred_ppm": 30.06,
+          "abs_err_ppm": 0.06,
+          "rsi_reward": 0.9963,
+          "passed": true
+        }
+      ]
+    },
+    "heldout": {
+      "mae_ppm": 1.078,
+      "mean_reward": 0.9368,
+      "pass_rate_pct": 100.0,
+      "records": [
+        {
+          "name": "Tri-p-tolylphosphine",
+          "smiles": "Cc1ccc(P(c2ccc(C)cc2)c2ccc(C)cc2)cc1",
+          "exp_ppm": -8.0,
+          "pred_ppm": -7.19,
+          "abs_err_ppm": 0.81,
+          "rsi_reward": 0.9511,
+          "passed": true
+        },
+        {
+          "name": "Tripropylphosphine",
+          "smiles": "CCCP(CCC)CCC",
+          "exp_ppm": -33.0,
+          "pred_ppm": -31.89,
+          "abs_err_ppm": 1.11,
+          "rsi_reward": 0.9335,
+          "passed": true
+        },
+        {
+          "name": "Triethylphosphine oxide",
+          "smiles": "CCP(=O)(CC)CC",
+          "exp_ppm": 48.3,
+          "pred_ppm": 46.44,
+          "abs_err_ppm": 1.86,
+          "rsi_reward": 0.8925,
+          "passed": true
+        },
+        {
+          "name": "Triisopropyl phosphite",
+          "smiles": "CC(C)OP(OC(C)C)OC(C)C",
+          "exp_ppm": 138.5,
+          "pred_ppm": 136.36,
+          "abs_err_ppm": 2.14,
+          "rsi_reward": 0.8775,
+          "passed": true
+        },
+        {
+          "name": "Triethyl phosphate",
+          "smiles": "CCOP(=O)(OCC)OCC",
+          "exp_ppm": -1.0,
+          "pred_ppm": -0.59,
+          "abs_err_ppm": 0.41,
+          "rsi_reward": 0.9751,
+          "passed": true
+        },
+        {
+          "name": "Dimethyl methylphosphonate",
+          "smiles": "COP(=O)(C)OC",
+          "exp_ppm": 32.4,
+          "pred_ppm": 32.26,
+          "abs_err_ppm": 0.14,
+          "rsi_reward": 0.991,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "heldout_delta": {
+    "mae_before_ppm": 1.69,
+    "mae_after_ppm": 1.078,
+    "mae_reduction_pct": 36.2,
+    "reward_before": 0.9073,
+    "reward_after": 0.9368,
+    "pass_rate_before_pct": 83.3,
+    "pass_rate_after_pct": 100.0
+  },
+  "training_curve": [
+    {
+      "epoch": 1,
+      "loss": 0.02923,
+      "heldout_mae_ppm": 1.663,
+      "heldout_reward": 0.9072
+    },
+    {
+      "epoch": 5,
+      "loss": 0.01139,
+      "heldout_mae_ppm": 1.2,
+      "heldout_reward": 0.9324
+    },
+    {
+      "epoch": 10,
+      "loss": 0.00367,
+      "heldout_mae_ppm": 1.67,
+      "heldout_reward": 0.9039
+    },
+    {
+      "epoch": 15,
+      "loss": 0.00276,
+      "heldout_mae_ppm": 0.593,
+      "heldout_reward": 0.9646
+    },
+    {
+      "epoch": 20,
+      "loss": 0.00179,
+      "heldout_mae_ppm": 0.908,
+      "heldout_reward": 0.9458
+    },
+    {
+      "epoch": 25,
+      "loss": 0.00111,
+      "heldout_mae_ppm": 1.17,
+      "heldout_reward": 0.9311
+    },
+    {
+      "epoch": 30,
+      "loss": 0.00032,
+      "heldout_mae_ppm": 1.078,
+      "heldout_reward": 0.9368
+    }
+  ]
+}
