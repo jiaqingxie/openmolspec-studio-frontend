@@ -162,7 +162,7 @@
       { id: 'crystal', zh: '光晕晶格', en: 'Crystal' },
     ];
     const styleBtns = styleDefs.map(s => {
-      const b = html('button', 'sp-style-btn' + (s.id === renderStyle ? ' is-active' : ''), isChinese() ? s.zh : s.en);
+      const b = html('button', 'sp-style-btn' + (s.id === renderStyle ? ' is-active' : ''), (document.documentElement.lang || '').toLowerCase().startsWith('zh') ? s.zh : s.en);
       b.type = 'button';
       b.dataset.styleId = s.id;
       b.onclick = () => {

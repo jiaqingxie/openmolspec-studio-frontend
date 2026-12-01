@@ -183,8 +183,8 @@
             <path class="rsi-edge-teal" d="M 678 78 L 728 78" marker-end="url(#rsi-arr-teal)"/>
 
             <!-- Amber self-correction loop (Reward < 0.78) -->
-            <path class="rsi-edge-amber" d="M 568 38 C 568 6, 102 6, 102 38" marker-end="url(#rsi-arr-amber)"/>
-            <text x="335" y="18" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="600">${zh ? 'Reward < 0.78：返回残差诊断（峰位误差 / 积分不守恒）→ 智能体定向自修正' : 'Reward < 0.78: Spectral residual diagnostics → Next-turn self-correction'}</text>
+            <path class="rsi-edge-amber" d="M 568 40 C 568 18, 102 18, 102 40" marker-end="url(#rsi-arr-amber)"/>
+            <text x="335" y="13" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="600">${zh ? 'Reward < 0.78：返回残差诊断（峰位误差 / 积分不守恒）→ 智能体定向自修正' : 'Reward < 0.78: Spectral residual diagnostics → Next-turn self-correction'}</text>
 
             <!-- Lower flywheel: Verified Store -> Ascend 910B2 Finetune -> Gate -> Hot Reload -->
             <path class="rsi-edge-teal" d="M 842 118 L 842 154 L 724 154" marker-end="url(#rsi-arr-teal)"/>
@@ -196,7 +196,7 @@
               <animateMotion dur="5.2s" repeatCount="indefinite" path="M 102 78 L 842 78 L 842 186 L 102 186 Z"/>
             </circle>
             <circle r="3.5" fill="#fbbf24">
-              <animateMotion dur="3.6s" repeatCount="indefinite" path="M 568 38 C 568 6, 102 6, 102 38"/>
+              <animateMotion dur="3.6s" repeatCount="indefinite" path="M 568 40 C 568 18, 102 18, 102 40"/>
             </circle>
 
             <!-- Top Row Nodes -->

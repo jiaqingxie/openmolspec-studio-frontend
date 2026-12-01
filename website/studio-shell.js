@@ -83,9 +83,9 @@
   function handleHashRouting() {
     const h = (window.location.hash || "").toLowerCase();
     if (h === "#agent-demo") {
-      setStudioTab("chat");
+      setStudioTab("chat", { scroll: true });
     } else if (h === "#rsi") {
-      setStudioTab("rsi");
+      setStudioTab("rsi", { scroll: true });
     } else if (h === "#tool" || h === "#tool-hsqc" || h === "#tool-sucrose" || h === "#studio") {
       setStudioTab("workbench");
     }
