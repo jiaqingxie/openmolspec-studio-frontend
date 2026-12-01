@@ -438,10 +438,10 @@
             <img src="assets/rsi-architecture.jpg" alt="MindSpec Physics-Attributed Bi-Level SpecRSI Architecture" loading="lazy">
           </figure>
           <div class="ms-pillar-grid">
-            <div class="ms-pillar"><b>01 ${zh ? '白盒残差归因' : 'White-Box Attribution'}</b><span>${zh ? '定位误差至共轭电子效应 / 杂原子氧化态 / 异构体碰撞，而非黑箱标量盲搜。' : 'Pinpoints conjugated electronic drift, heteroatom bias, or isomer collision.'}</span></div>
-            <div class="ms-pillar"><b>02 ${zh ? '双轴协同自进化' : 'Bi-Level Co-Evolution'}</b><span>${zh ? '外轴按归因改写物理算子（LOOCV 选优）× 内轴昇腾 NPU L2 锚定微调。' : 'Outer physical operator mutation (LOOCV) × Inner NPU L2-anchored weights.'}</span></div>
-            <div class="ms-pillar"><b>03 ${zh ? '正逆向闭环自博弈' : 'Cycle Self-Play'}</b><span>${zh ? '利用正向模拟与逆向解谱的物理互逆性，无标注也能用 ¹³C 闭环重排证伪。' : 'Forward–inverse physical symmetry enables label-free ¹³C cycle re-ranking.'}</span></div>
-            <div class="ms-pillar"><b>04 ${zh ? '跨核物理记忆' : 'Cross-Nucleus Memory'}</b><span>${zh ? '沉淀可跨原子核迁移的化学物理规律（¹⁹F → ³¹P → ¹¹B → ²⁹Si → ¹H/¹³C）。' : 'Transfers scientific priors across nuclei instead of black-box script logs.'}</span></div>
+            <div class="ms-pillar"><b>① ${zh ? '先找病因（Diagnose）' : '1. Diagnose'}</b><span>${zh ? '看清是哪个基团/电子效应算偏了，不再瞎试。' : 'Spot which chemical group caused the shift error.'}</span></div>
+            <div class="ms-pillar"><b>② ${zh ? '规则+权重一起改（Co-Evolve）' : '2. Co-Evolve'}</b><span>${zh ? '外层加物理修正，内层用昇腾 NPU 微调模型。' : 'Upgrade physical rules & NPU weights together.'}</span></div>
+            <div class="ms-pillar"><b>③ ${zh ? '正反互验（Verify）' : '3. Verify'}</b><span>${zh ? '分子推谱图、谱图推分子，对得上才放行。' : 'Molecule ↔ Spectrum must match to pass.'}</span></div>
+            <div class="ms-pillar"><b>④ ${zh ? '跨核记住经验（Memory）' : '4. Memory'}</b><span>${zh ? '¹⁹F 踩过的坑直接帮 ³¹P / ¹¹B / ²⁹Si 避雷。' : 'Lessons from ¹⁹F accelerate ³¹P / ¹¹B / ²⁹Si.'}</span></div>
           </div>
         </div>
       `;
