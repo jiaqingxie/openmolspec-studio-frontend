@@ -203,7 +203,7 @@
    detail.replaceChildren(); selected=null;
   }
  }
- dataFilter.addEventListener('change',filterSamples);search.addEventListener('input',filterSamples);showSample(selected);filterSamples();
+ if(dataFilter&&search&&recordList&&detail){dataFilter.addEventListener('change',filterSamples);search.addEventListener('input',filterSamples);if(selected)showSample(selected);filterSamples();}
 
  document.querySelectorAll('[data-collection]').forEach(control=>control.addEventListener('click',()=>{
   dataFilter.value=control.dataset.collection;
