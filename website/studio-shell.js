@@ -189,6 +189,7 @@
     });
 
     renderStudioCopy();
+    document.addEventListener("oms:language", renderStudioCopy);
     const obs = new MutationObserver(renderStudioCopy);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
