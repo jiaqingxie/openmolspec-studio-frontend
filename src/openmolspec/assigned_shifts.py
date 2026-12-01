@@ -120,6 +120,59 @@ def combine_sites(base, weak, weight):
     ]
 
 
+
+def _annotate_nmr_integrals(smiles, nucleus, sites, peaks):
+    """Attach RDKit-derived proton integrals, first-order multiplicity, and atom counts."""
+    from rdkit import Chem
+
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return sites, peaks, None
+    mult_names = {0: "s", 1: "d", 2: "t", 3: "q", 4: "quint", 5: "sext", 6: "sept"}
+
+    def atom_mult(idx):
+        atom = mol.GetAtomWithIdx(idx)
+        if atom.GetAtomicNum() in (7, 8, 16):
+            return "s (br)"
+        vicinal = sum(
+            nb.GetTotalNumHs()
+            for nb in atom.GetNeighbors()
+            if nb.GetAtomicNum() == 6
+        )
+        return mult_names.get(vicinal, "m")
+
+    def ch_label(idx):
+        nh = mol.GetAtomWithIdx(idx).GetTotalNumHs()
+        return {0: "Cq", 1: "CH", 2: "CH2", 3: "CH3"}.get(nh, f"CH{nh}")
+
+    total_protons = None
+    if nucleus == "1H":
+        for row in sites:
+            h_sum = int(sum(mol.GetAtomWithIdx(i).GetTotalNumHs() for i in row["atom_indices"]))
+            row["integral"] = h_sum
+            row["integral_label"] = f"{h_sum}H"
+            mults = {atom_mult(i) for i in row["atom_indices"]}
+            row["multiplicity"] = next(iter(mults)) if len(mults) == 1 else "m"
+        for row in peaks:
+            h_sum = int(sum(mol.GetAtomWithIdx(i).GetTotalNumHs() for i in row["atom_indices"]))
+            row["integral"] = h_sum
+            row["integral_label"] = f"{h_sum}H"
+            mults = {atom_mult(i) for i in row["atom_indices"]}
+            row["multiplicity"] = next(iter(mults)) if len(mults) == 1 else "m"
+        total_protons = int(sum(row["integral"] for row in peaks))
+    elif nucleus == "13C":
+        for row in sites:
+            row["atom_count"] = len(row["atom_indices"])
+            labels = {ch_label(i) for i in row["atom_indices"]}
+            row["multiplicity"] = next(iter(labels)) if len(labels) == 1 else "C"
+        for row in peaks:
+            row["atom_count"] = len(row["atom_indices"])
+            row["integral"] = len(row["atom_indices"])
+            labels = {ch_label(i) for i in row["atom_indices"]}
+            row["multiplicity"] = next(iter(labels)) if len(labels) == 1 else "C"
+    return sites, peaks, total_protons
+
+
 class PeakSpectrumPredictor:
     """Predict a 1H or 13C peak list with contributing heavy-atom indices."""
 
@@ -151,7 +204,8 @@ class PeakSpectrumPredictor:
         weak = self.weak.predict(smiles, solvent) if self.weak else []
         sites = combine_sites(base, weak, self.config["peak_learning_weight"])
         peaks = merge_peaks(sites, self.config["merge_gap_ppm"])
-        return dict(
+        sites, peaks, total_protons = _annotate_nmr_integrals(smiles, self.nucleus, sites, peaks)
+        payload = dict(
             smiles=smiles,
             nucleus=self.nucleus,
             unit="ppm",
@@ -160,3 +214,7 @@ class PeakSpectrumPredictor:
             peaks=peaks,
             prediction_ppm=[p["shift_ppm"] for p in peaks],
         )
+        if total_protons is not None:
+            payload["total_protons"] = total_protons
+            payload["integrals"] = [p["integral"] for p in peaks]
+        return payload

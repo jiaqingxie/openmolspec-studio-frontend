@@ -24,7 +24,130 @@ import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-ORIGINS = {'https://jiaqingxie.github.io', 'http://127.0.0.1:8769', 'http://localhost:8769'}
+from collections import OrderedDict
+
+ORIGINS = {
+    'https://jiaqingxie.github.io',
+    'http://127.0.0.1:8769', 'http://localhost:8769',
+    'http://127.0.0.1:8721', 'http://localhost:8721',
+    'http://127.0.0.1:8765', 'http://localhost:8765',
+}
+
+COMMON_MOLECULES = {
+    'ethanol': 'CCO', '乙醇': 'CCO',
+    'methanol': 'CO', '甲醇': 'CO',
+    'acetone': 'CC(=O)C', '丙酮': 'CC(=O)C',
+    'benzene': 'c1ccccc1', '苯': 'c1ccccc1',
+    'toluene': 'Cc1ccccc1', '甲苯': 'Cc1ccccc1',
+    'phenol': 'Oc1ccccc1', '苯酚': 'Oc1ccccc1',
+    'aniline': 'Nc1ccccc1', '苯胺': 'Nc1ccccc1',
+    'aspirin': 'CC(=O)Oc1ccccc1C(=O)O', '阿司匹林': 'CC(=O)Oc1ccccc1C(=O)O',
+    'caffeine': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C', '咖啡因': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
+    'ibuprofen': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1', '布洛芬': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1',
+    'paracetamol': 'CC(=O)Nc1ccc(O)cc1', 'acetaminophen': 'CC(=O)Nc1ccc(O)cc1', '对乙酰氨基酚': 'CC(=O)Nc1ccc(O)cc1',
+    'quercetin': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12', '槲皮素': 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12',
+    'sucrose': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O', '蔗糖': 'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O',
+    'butanenitrile': 'CCCC#N', '丁腈': 'CCCC#N',
+    'vanillin': 'COc1cc(C=O)ccc1O', '香草醛': 'COc1cc(C=O)ccc1O',
+    'benzoic acid': 'O=C(O)c1ccccc1', '苯甲酸': 'O=C(O)c1ccccc1',
+    'ethyl acetate': 'CCOC(C)=O', '乙酸乙酯': 'CCOC(C)=O',
+    'fluorobenzene': 'Fc1ccccc1', '氟苯': 'Fc1ccccc1',
+    'triethyl phosphate': 'CCOP(=O)(OCC)OCC', '磷酸三乙酯': 'CCOP(=O)(OCC)OCC',
+    'phenylboronic acid': 'OB(O)c1ccccc1', '苯硼酸': 'OB(O)c1ccccc1',
+    'tetramethylsilane': 'C[Si](C)(C)C', 'tms': 'C[Si](C)(C)C',
+}
+
+
+def _normalize_text(text):
+    return (text.replace('\ufeff', '').replace('，', ',').replace('；', ';')
+            .replace('：', ':').replace('（', '(').replace('）', ')').strip())
+
+
+def normalize_smiles(raw):
+    text = _normalize_text(str(raw))
+    if ':' in text and text.lower().split(':', 1)[0].strip() in ('smiles', 'mol', 'structure', '分子'):
+        text = text.split(':', 1)[1].strip()
+    key = text.lower()
+    if key in COMMON_MOLECULES:
+        return COMMON_MOLECULES[key]
+    return text.split()[0] if (' ' in text and not text.startswith('[')) else text
+
+
+def parse_peaks_list(raw):
+    if isinstance(raw, list):
+        out = []
+        for item in raw:
+            if isinstance(item, dict) and 'ppm' in item:
+                out.append(float(item['ppm']))
+            elif isinstance(item, dict) and 'shift_ppm' in item:
+                out.append(float(item['shift_ppm']))
+            else:
+                out.append(float(item))
+        return out
+    if isinstance(raw, str):
+        text = _normalize_text(raw)
+        text = re.sub(r'^.*?(?:δ|delta)\s*', '', text, flags=re.I)
+        stripped = re.sub(r'\([^)]*\)', ' ', text)
+        nums = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', stripped)]
+        if nums:
+            return nums
+    return raw
+
+
+class WarmWorkerPool:
+    """Persistent JSON-line subprocess pool per interpreter to eliminate cold-start latency."""
+    def __init__(self, cwd):
+        self.cwd = cwd
+        self._procs = {}
+        self._locks = {}
+        self._guard = threading.Lock()
+
+    def _get_lock(self, key):
+        with self._guard:
+            if key not in self._locks:
+                self._locks[key] = threading.Lock()
+            return self._locks[key]
+
+    def _spawn(self, python_exe):
+        env = {**os.environ, 'PYTHONPATH': str(self.cwd / 'src') + os.pathsep + str(self.cwd),
+               'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'}
+        return subprocess.Popen(
+            [python_exe, '-u', '-m', 'online_api.warm_worker'],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, bufsize=1, cwd=self.cwd, env=env,
+        )
+
+    def call(self, python_exe, module, inputs):
+        lock = self._get_lock(python_exe)
+        with lock:
+            for attempt in range(2):
+                proc = self._procs.get(python_exe)
+                if proc is None or proc.poll() is not None:
+                    proc = self._spawn(python_exe)
+                    self._procs[python_exe] = proc
+                try:
+                    proc.stdin.write(json.dumps({'module': module, 'inputs': inputs}, allow_nan=False) + '\n')
+                    proc.stdin.flush()
+                    while True:
+                        line = proc.stdout.readline()
+                        if not line:
+                            err = proc.stderr.read() if proc.stderr else ''
+                            raise RuntimeError(f'Warm worker exited unexpectedly: {err[-600:]}')
+                        if line.startswith('OMS_WARM_V1:'):
+                            payload = json.loads(line[12:])
+                            if not payload.get('ok'):
+                                raise ValueError(payload.get('error', 'Model execution failed'))
+                            return clean(payload['result'])
+                except ValueError:
+                    raise
+                except Exception:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+                    self._procs.pop(python_exe, None)
+                    if attempt == 1:
+                        raise
 MCP_TASKS = {'nmr.forward.1H', 'nmr.forward.13C', 'nmr.assignment',
              'vibrational.gap.ir_raman_hc', 'vibrational.generation.hc', 'vibrational.retrieval.hc',
              'ms.forward.glacier', 'ms.forward.iceberg', 'nmr.generation.hc', 'nmr.retrieval.hc.s2m'}
@@ -37,7 +160,7 @@ MCP_TASKS |= {'vibrational.gap.ir','vibrational.gap.raman','vibrational.gap.ir_r
               'vibrational.retrieval.raman','nmr.solvent_transfer'}
 LOCAL_TASKS = SOLUTION_TASKS | { 'vibrational.forward', 'nmr.hsqc.transpeaknet'}
 TASKS = MCP_TASKS | LOCAL_TASKS
-SYSTEM = """You are the OpenMolSpec spectroscopy assistant. Answer in the user's language.
+SYSTEM = """You are the MindSpec (书生·知微) spectroscopy assistant. Answer in the user's language.
 Use the MCP tools to discover capabilities, validate a request, and run models.
 All numerical predictions must come from spectra_predict. Do not invent values.
 For prediction, always call spectra_validate first and check valid=true.
@@ -65,13 +188,30 @@ def clean(value):
 
 
 def public_inputs(inputs):
-    """Limit anonymous work and keep runtime settings under server control."""
+    """Normalize unified MindSpec inputs and keep runtime settings under server control."""
     if not isinstance(inputs, dict): raise ValueError('Model inputs must be an object')
+    merged = dict(inputs)
+    if '1H' in merged and 'peaks_ppm' not in merged and 'nmr_h' not in merged:
+        merged['peaks_ppm'] = merged['1H']
+    if '13C' in merged and 'peaks_ppm' not in merged and 'nmr_c' not in merged:
+        merged['peaks_ppm'] = merged['13C']
+    if 'hsqc' in merged and 'hsqc_peaks' not in merged:
+        merged['hsqc_peaks'] = merged['hsqc']
+    if 'molecule' in merged and 'smiles' not in merged:
+        merged['smiles'] = merged['molecule']
     fields = {'smiles', 'nucleus', 'peaks_ppm', 'ir', 'raman', 'nmr_h', 'nmr_c', 'candidates',
               'adduct', 'collision_energy', 'instrument', 'precursor_mz', 'query',
               'source_solvent', 'target_solvent', 'source_ppm', 'solvent', 'hsqc_peaks', 'reference_profile',
-              'mz','question','spectrum','method','estimate_missing_nmr'}
-    result = {key: value for key, value in inputs.items() if key in fields}
+              'mz','question','spectrum','method','estimate_missing_nmr','target_1h','target_13c','target_formula','target_protons','formula'}
+    result = {key: value for key, value in merged.items() if key in fields}
+    if 'smiles' in result and isinstance(result['smiles'], str):
+        result['smiles'] = normalize_smiles(result['smiles'])
+    if 'peaks_ppm' in result and isinstance(result['peaks_ppm'], (str, list)):
+        result['peaks_ppm'] = parse_peaks_list(result['peaks_ppm'])
+    if 'candidates' in result and isinstance(result['candidates'], str):
+        result['candidates'] = [normalize_smiles(x) for x in re.split(r'[\r\n,;]+', _normalize_text(result['candidates'])) if x.strip()]
+    elif 'candidates' in result and isinstance(result['candidates'], list):
+        result['candidates'] = [normalize_smiles(x) if isinstance(x, str) else x for x in result['candidates']]
     if 'estimate_missing_nmr' in result and type(result['estimate_missing_nmr']) is not bool:
         raise ValueError('estimate_missing_nmr must be a boolean')
     if 'method' in result and result['method'] not in ('reference','ridge'):
@@ -188,6 +328,11 @@ class Service:
         self.db.execute("UPDATE runs SET status='failed',error='The worker restarted. Submit the request again.' WHERE status IN ('queued','running')")
         self.db.commit()
         self.loop = None; self.queue = None; self.tools = []
+        self._warm_pool = WarmWorkerPool(ROOT)
+        self._result_cache = OrderedDict()
+        self._ephemeral_providers = {}
+        self._rsi_log_path = args.database.parent / 'rsi-trajectories.jsonl'
+        self._cached_catalog = None
         self.enabled_tasks = TASKS.copy()
         self.language_models = {t:getattr(args,k,None) for t,k in
              [('spectroscopy.qa','specmol_checkpoint'),('multispectral.spectrallm.generation','spectrallm_checkpoint')]}
@@ -219,20 +364,96 @@ class Service:
                                         for n in ('1H', '13C')):
             raise ValueError('The assignment model root must contain 1H-assigned and 13C-assigned weights')
 
+        self.enabled_tasks.add('nmr.verify.closed_loop')
+
+    def _record_rsi(self, run_id, inputs, result):
+        try:
+            self._rsi_log_path.parent.mkdir(parents=True, exist_ok=True)
+            entry = {
+                'recorded_at': time.time(),
+                'source': 'online_api',
+                'run_id': run_id,
+                'target_key': inputs.get('target_formula') or inputs.get('smiles') or '',
+                'target_1h': inputs.get('target_1h'),
+                'target_13c': inputs.get('target_13c'),
+                **{k: v for k, v in result.items() if k not in ('predicted_1h', 'predicted_13c')},
+            }
+            with self._rsi_log_path.open('a', encoding='utf-8') as fh:
+                fh.write(json.dumps(clean(entry), ensure_ascii=False, allow_nan=False) + '\n')
+        except Exception:
+            pass
+
+    def rsi_summary(self):
+        logged = []
+        if self._rsi_log_path.exists():
+            for line in self._rsi_log_path.read_text(encoding='utf-8').splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    logged.append(json.loads(line))
+                except Exception:
+                    pass
+        rewards = [float(x['reward']) for x in logged if isinstance(x.get('reward'), (int, float))]
+        passed = sum(1 for x in logged if x.get('passed'))
+        with self.lock:
+            completed = self.db.execute("SELECT COUNT(*) FROM runs WHERE status='completed'").fetchone()[0]
+        return {
+            'enabled': True,
+            'verifier_version': 'mindspec-rsi-v1',
+            'reward_formula': 'R = 0.25·R1(formula/validity) + 0.25·R2(1H integral) + 0.50·R3(forward-sim MAE)',
+            'pass_threshold': 0.78,
+            'online_runs_completed': int(completed),
+            'closed_loop_verifications': len(logged),
+            'verified_passed': passed,
+            'mean_reward': round(sum(rewards) / len(rewards), 4) if rewards else None,
+            'ascend_npu_target': '2x Huawei Ascend 910B2 (HCCL DDP · Spec2Struct + GNN)',
+            'recent_verifications': logged[-5:][::-1],
+        }
+
     def status(self):
-        return {'service': 'OpenMolSpec tools', 'version': '1.0', 'connected': self.ready,
-                'model': self.args.model if self.key else None, 'agent_available': bool(self.key), 'transport': 'MCP stdio', 'tools': sorted(self.enabled_tasks)}
+        return {
+            'service': 'MindSpec tools',
+            'brand': '书生·知微 · MindSpec',
+            'version': '1.1',
+            'connected': self.ready,
+            'model': self.args.model if self.key else 'direct-harness (or BYOK)',
+            'default_base_url': self.args.base_url,
+            'default_model': self.args.model,
+            'agent_available': True,
+            'server_llm_configured': bool(self.key),
+            'warm_workers': list(self._warm_pool._procs.keys()),
+            'cache_entries': len(self._result_cache),
+            'transport': 'MCP stdio + Warm Worker Pool',
+            'tools': sorted(self.enabled_tasks),
+            'rsi': self.rsi_summary(),
+        }
 
     def submit(self, payload, client):
         if not self.ready: raise ValueError('The tool service is connecting. Try again shortly.')
         if not isinstance(payload, dict): raise ValueError('The request must be an object')
+        ephemeral_provider = None
         if payload.get('kind') == 'agent':
-            if not self.key:
-                raise ValueError('The agent is offline. The spectroscopy tools are available.')
             prompt = payload.get('prompt')
-            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4000:
-                raise ValueError('Enter a question of 1–4,000 characters')
-            payload = {'kind': 'agent', 'prompt': prompt.strip()}
+            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 6000:
+                raise ValueError('Enter a question of 1–6,000 characters')
+            raw_hist = payload.get('history') or []
+            history = []
+            if isinstance(raw_hist, list):
+                for item in raw_hist[-10:]:
+                    if isinstance(item, dict) and item.get('role') in ('user', 'assistant') and isinstance(item.get('content'), str):
+                        history.append({'role': item['role'], 'content': item['content'][:2500]})
+            raw_prov = payload.get('provider')
+            if isinstance(raw_prov, dict) and isinstance(raw_prov.get('api_key'), str) and raw_prov['api_key'].strip():
+                base_url = str(raw_prov.get('base_url') or self.args.base_url).strip()
+                if not base_url.startswith(('https://', 'http://')):
+                    raise ValueError('Provider base_url must start with https:// or http://')
+                ephemeral_provider = {
+                    'api_key': raw_prov['api_key'].strip(),
+                    'base_url': base_url,
+                    'model': str(raw_prov.get('model') or self.args.model).strip()[:128],
+                }
+            payload = {'kind': 'agent', 'prompt': prompt.strip(), 'history': history}
         else:
             task, inputs = payload.get('task'), payload.get('inputs')
             if payload.get('kind') != 'tool' or not isinstance(task, str) or task not in self.enabled_tasks or not isinstance(inputs, dict):
@@ -240,12 +461,12 @@ class Service:
             payload = {'kind': 'tool', 'task': task, 'inputs': public_inputs(inputs)}
         with self.lock:
             waiting = self.db.execute("SELECT count(*) FROM runs WHERE status IN ('queued','running')").fetchone()[0]
-            if waiting >= 4: raise ValueError('The computation queue is full. Please try again shortly.')
+            if waiting >= 12: raise ValueError('The computation queue is full. Please try again shortly.')
             bucket = hashlib.sha256(client.encode()).hexdigest() + ':' + str(int(time.time() // 3600))
             used = self.db.execute('SELECT used FROM budgets WHERE key=?', (bucket,)).fetchone()
-            if used and used[0] >= 12: raise ValueError('The public demonstration limit has been reached. Please try again later.')
+            if used and used[0] >= 60: raise ValueError('The hourly demonstration limit has been reached. Please try again later.')
             daily = 'daily:' + str(int(time.time() // 86400))
-            budgets = [(daily, 120)] + ([(daily + ':agent', 30)] if payload['kind'] == 'agent' else [])
+            budgets = [(daily, 600)] + ([(daily + ':agent', 200)] if payload['kind'] == 'agent' else [])
             for key, limit in budgets:
                 count = self.db.execute('SELECT used FROM budgets WHERE key=?', (key,)).fetchone()
                 if count and count[0] >= limit: raise ValueError('The daily demonstration limit has been reached. Please try again tomorrow.')
@@ -253,9 +474,11 @@ class Service:
                 self.db.execute('INSERT INTO budgets VALUES (?,1) ON CONFLICT(key) DO UPDATE SET used=used+1', (key,))
             self.db.execute('INSERT INTO budgets VALUES (?,1) ON CONFLICT(key) DO UPDATE SET used=used+1', (bucket,))
             run_id = str(uuid.uuid4())
-            self.db.execute('INSERT INTO runs VALUES (?,?,\'queued\',?,NULL,NULL)', (run_id, json.dumps(payload), time.time()))
+            self.db.execute("INSERT INTO runs VALUES (?,?,'queued',?,NULL,NULL)", (run_id, json.dumps(payload), time.time()))
             self.db.execute('DELETE FROM runs WHERE created<?', (time.time() - 86400,))
             self.db.commit()
+        if ephemeral_provider is not None:
+            self._ephemeral_providers[run_id] = ephemeral_provider
         asyncio.run_coroutine_threadsafe(self.queue.put((run_id, payload)), self.loop)
         return {'id': run_id, 'status': 'queued'}
 
@@ -333,15 +556,117 @@ class Service:
         self.event(run_id, 'tool_end', {'id': token, 'name': name, 'result': result, 'elapsed_seconds': time.monotonic() - start})
         return result
 
-    def completion(self, messages, tools):
-        body = {'model': self.args.model, 'messages': messages, 'tools': tools,
-                'max_tokens': 1400, 'temperature': 0.1, 'stream': False}
-        request = urllib.request.Request(self.args.base_url.rstrip('/') + '/chat/completions',
-            data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + self.key,
-                'Content-Type': 'application/json', 'User-Agent': 'OpenMolSpec/1.0'})
+    def completion(self, messages, tools, provider=None):
+        api_key = (provider or {}).get('api_key') or self.key
+        base_url = (provider or {}).get('base_url') or self.args.base_url
+        model = (provider or {}).get('model') or self.args.model
+        body = {'model': model, 'messages': messages, 'tools': tools,
+                'max_tokens': 1600, 'temperature': 0.1, 'stream': False}
+        request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions',
+            data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + api_key,
+                'Content-Type': 'application/json', 'User-Agent': 'MindSpec/1.0'})
         with urllib.request.urlopen(request, timeout=120) as response: return json.load(response)
 
+    async def _direct_harness_fallback(self, session, run_id, prompt):
+        """Execute MindSpec tools directly from natural-language prompts when no LLM key is set."""
+        text = _normalize_text(prompt)
+        lower = text.lower()
+        is_zh = any('\u4e00' <= ch <= '\u9fff' for ch in text)
+        embedded = None
+        m_json = re.search(r'\{[\s\S]*\}', text)
+        if m_json:
+            try:
+                embedded = json.loads(m_json.group(0))
+            except Exception:
+                embedded = None
+        smiles = (embedded or {}).get('smiles')
+        if not smiles:
+            for name, smi in sorted(COMMON_MOLECULES.items(), key=lambda kv: -len(kv[0])):
+                if name in lower:
+                    smiles = smi
+                    break
+        if not smiles:
+            for tok in re.findall(r'[A-Za-z0-9@+\-\[\]\(\)\\/=#%]+', text):
+                if len(tok) >= 2 and any(c in tok for c in 'CNOPSFIclbr()=#12') and tok.lower() not in ('nmr', 'hsqc', 'ppm', 'cdcl3', 'dmso', 'd2o', 'raman', 'smiles', '1h', '13c', '31p', '19f', '11b', '29si', 'ms/ms'):
+                    if any(ch in tok for ch in '()=#[]12') or tok in ('CCO', 'CO', 'CCC', 'CCN', 'COC', 'CC=O', 'CCCC#N'):
+                        smiles = tok
+                        break
+        solvent = (embedded or {}).get('solvent')
+        if not solvent:
+            for sv in ('CDCl3', 'DMSO-d6', 'CD3OD', 'D2O', 'acetone-d6', 'C6D6', 'pyridine-d5'):
+                if sv.lower() in lower:
+                    solvent = sv
+                    break
+        peaks_ppm = (embedded or {}).get('peaks_ppm')
+        if peaks_ppm is None and ('指认' in text or 'assign' in lower):
+            nums = parse_peaks_list(re.sub(r'[A-Za-z][A-Za-z0-9()=#\[\]]{2,}', ' ', text))
+            if isinstance(nums, list) and nums:
+                peaks_ppm = nums
+        if 'hsqc' in lower and smiles:
+            task = 'nmr.hsqc.transpeaknet'
+            inputs = {'smiles': smiles, 'solvent': solvent or 'CDCl3'}
+            if (embedded or {}).get('hsqc_peaks'):
+                inputs['hsqc_peaks'] = embedded['hsqc_peaks']
+        elif ('指认' in text or 'assign' in lower) and smiles and peaks_ppm:
+            nuc = (embedded or {}).get('nucleus') or ('1H' if ('1h' in lower or '氢' in text) else '13C')
+            task = 'nmr.assignment'
+            inputs = {'smiles': smiles, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}
+            if solvent: inputs['solvent'] = solvent
+        elif ('31p' in lower or '磷谱' in text) and smiles:
+            task, inputs = 'nmr.forward.31P', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif ('19f' in lower or '氟谱' in text) and smiles:
+            task, inputs = 'nmr.forward.19F', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif ('11b' in lower or '硼谱' in text) and smiles:
+            task, inputs = 'nmr.forward.11B', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif ('29si' in lower or '硅谱' in text) and smiles:
+            task, inputs = 'nmr.forward.29Si', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif ('13c' in lower or '碳谱' in text) and smiles:
+            task, inputs = 'nmr.forward.13C', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif ('1h' in lower or '氢谱' in text or '积分' in text or 'integral' in lower) and smiles:
+            task, inputs = 'nmr.forward.1H', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        elif smiles:
+            task, inputs = 'nmr.forward.1H', {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        else:
+            msg = ('当前未配置大模型 API Key，已进入 MindSpec 直连工具模式。请包含分子名称/SMILES 与谱学任务（例如：`预测阿司匹林的 1H NMR 氢谱和积分`、`预测 CCO 的 13C NMR` 或 `预测 CCCC#N 的 HSQC`），或在上方「API 设置」填入你的 OpenAI/DeepSeek 兼容 API Key 开启多步智能体推理。'
+                   if is_zh else
+                   'Running in MindSpec Direct Harness mode (no LLM API key configured). Include a molecule name/SMILES and task (e.g. "Predict 1H NMR of aspirin", "Predict 13C NMR of CCO", or "HSQC for CCCC#N"), or enter your OpenAI/DeepSeek-compatible API key in API Settings for full multi-step reasoning.')
+            self.event(run_id, 'answer', {'content': msg})
+            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+        result = await self.tool(session, run_id, {'task': task, 'inputs': public_inputs(inputs)})
+        val = result.get('result') if isinstance(result, dict) and 'result' in result else result
+        lines = []
+        if task == 'nmr.forward.1H' and isinstance(val, dict) and val.get('records'):
+            rec = val['records'][0]
+            lines.append(f"**{smiles} · ¹H NMR 预测结果**（共 {rec.get('total_protons', '?')}H）：" if is_zh else f"**{smiles} · ¹H NMR prediction** (total {rec.get('total_protons', '?')}H):")
+            for pk in rec.get('peaks', []):
+                lines.append(f"- δ **{pk['shift_ppm']:.3f} ppm** · 积分 **{pk.get('integral_label', '')}** · 裂分 `{pk.get('multiplicity', '')}` · 原子 `{pk['atom_indices']}`")
+        elif task == 'nmr.forward.13C' and isinstance(val, dict) and val.get('records'):
+            rec = val['records'][0]
+            lines.append(f"**{smiles} · ¹³C NMR 预测结果**：" if is_zh else f"**{smiles} · ¹³C NMR prediction**:")
+            for pk in rec.get('peaks', []):
+                lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm** · 原子 `{pk['atom_indices']}`")
+        elif task == 'nmr.hsqc.transpeaknet' and isinstance(val, dict):
+            preds = val.get('hsqc_predicted', [])
+            lines.append(f"**{smiles} · ¹H–¹³C HSQC 预测结果**（溶剂 {val.get('solvent')}，共 {len(preds)} 组交叉峰）：" if is_zh else f"**{smiles} · ¹H–¹³C HSQC** ({val.get('solvent')}, {len(preds)} cross-peaks):")
+            for item in preds[:16]:
+                lines.append(f"- C{item['carbon_atom_index']}: ¹³C **{item['ppm'][0]:.2f} ppm**, ¹H **{item['ppm'][1]:.3f} ppm**")
+        elif task == 'nmr.assignment' and isinstance(val, dict):
+            rows = val.get('assignments', [])
+            lines.append(f"**{smiles} · 峰位指认结果**（匹配 {len(rows)} 峰）：" if is_zh else f"**{smiles} · Peak Assignment** ({len(rows)} matched):")
+            for r in rows[:20]:
+                lines.append(f"- 实测 **{r['observed_ppm']:.2f} ppm** → 预测 {r['predicted_ppm']:.2f} ppm (原子 `{r['atom_indices']}`)")
+        else:
+            lines.append(f"已完成 `{task}` 推理，详见下方可视化结果与工具调用记录。" if is_zh else f"Completed `{task}` — see interactive chart and tool trace below.")
+        answer_text = '\n'.join(lines)
+        self.event(run_id, 'answer', {'content': answer_text})
+        return {'answer': answer_text, 'result': val, 'task': task, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+
     async def agent(self, session, run_id, payload):
+        provider = self._ephemeral_providers.pop(run_id, None)
+        effective_key = (provider or {}).get('api_key') or self.key
+        effective_model = (provider or {}).get('model') or self.args.model
+        if not effective_key:
+            return await self._direct_harness_fallback(session, run_id, payload['prompt'])
         self.event(run_id, 'status', {'stage': 'connecting', 'label': 'Connecting the model API and MCP tools'})
         listing = await session.list_tools()
         definitions = []
@@ -350,21 +675,33 @@ class Service:
             schema.get('properties', {}).pop('model_settings', None)
             schema['required'] = [name for name in schema.get('required', []) if name != 'model_settings']
             if 'task' in schema.get('properties', {}):
-                schema['properties']['task']['enum'] = sorted(MCP_TASKS)
+                schema['properties']['task']['enum'] = sorted(TASKS & self.enabled_tasks)
             definitions.append({'type': 'function', 'function': {'name': tool.name,
                 'description': tool.description, 'parameters': schema}})
         self.event(run_id, 'discovery', {'transport': 'MCP stdio', 'tools': [row['function']['name'] for row in definitions]})
-        messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': payload['prompt']}]
-        catalog = await self.call(session, run_id, 'spectra_tasks', {})
-        messages.insert(1, {'role': 'system', 'content': 'Currently available tool tasks: ' + json.dumps(catalog, ensure_ascii=False)})
+        if self._cached_catalog is None:
+            self._cached_catalog = await self.call(session, run_id, 'spectra_tasks', {})
+        messages = [
+            {'role': 'system', 'content': SYSTEM},
+            {'role': 'system', 'content': 'Currently available tool tasks: ' + json.dumps(self._cached_catalog, ensure_ascii=False)},
+        ]
+        for turn in payload.get('history') or []:
+            messages.append({'role': turn['role'], 'content': turn['content']})
+        messages.append({'role': 'user', 'content': payload['prompt']})
         usage = []
+        last_tool_result = None
         for step in range(6):
             self.event(run_id, 'status', {'stage': 'model', 'label': 'The agent is selecting its next action', 'step': step + 1})
-            answer = await asyncio.to_thread(self.completion, messages, definitions)
+            try:
+                answer = await asyncio.to_thread(self.completion, messages, definitions, provider)
+            except Exception as exc:
+                msg = str(exc)
+                if effective_key:
+                    msg = msg.replace(effective_key, '[redacted]')
+                raise ValueError(f'Model API error ({effective_model}): {msg[:400]}')
             usage.append(answer.get('usage', {}))
             message = answer['choices'][0]['message']
             calls = message.get('tool_calls') or []
-            # Only public answer text and tool requests are retained, never reasoning fields.
             public = {'role': 'assistant', 'content': message.get('content') or ''}
             if calls: public['tool_calls'] = calls
             messages.append(public)
@@ -372,46 +709,99 @@ class Service:
                 text = public['content'].strip()
                 if not text: raise ValueError('The model did not return an answer')
                 self.event(run_id, 'answer', {'content': text})
-                return {'answer': text, 'model': self.args.model, 'usage': usage, 'transport': 'MCP stdio'}
+                out = {'answer': text, 'model': effective_model, 'usage': usage, 'transport': 'MCP stdio + Warm Worker'}
+                if last_tool_result is not None:
+                    out['result'] = last_tool_result
+                return out
             if len(calls) > 4: raise ValueError('Too many tool requests in one step')
             for part in calls:
                 name = part['function']['name']
                 arguments = json.loads(part['function']['arguments'])
                 try:
-                    result = await self.call(session, run_id, name, arguments)
+                    if name == 'spectra_predict' and arguments.get('task') in (LOCAL_TASKS | {'nmr.forward.1H'}):
+                        result = await self.tool(session, run_id, {'task': arguments['task'], 'inputs': public_inputs(arguments.get('inputs') or {})})
+                        last_tool_result = result
+                        result = {'completed': True, 'task': arguments['task'], 'result': result}
+                    else:
+                        result = await self.call(session, run_id, name, arguments)
+                        if name == 'spectra_predict' and isinstance(result, dict):
+                            last_tool_result = result.get('result') or result
                 except (ValueError, KeyError, TypeError) as error:
-                    result = {'error': str(error), 'available_tasks': sorted(MCP_TASKS)}
+                    result = {'error': str(error), 'available_tasks': sorted(TASKS & self.enabled_tasks)}
                     self.event(run_id, 'tool_error', {'name': name, 'error': str(error)})
                 encoded = model_tool_message(result)
                 messages.append({'role': 'tool', 'tool_call_id': part['id'], 'content': encoded})
         raise ValueError('The agent reached its step limit. Try a smaller question.')
 
+    def _cache_get(self, key):
+        with self.lock:
+            val = self._result_cache.get(key)
+            if val is not None:
+                self._result_cache.move_to_end(key)
+                return copy.deepcopy(val)
+        return None
+
+    def _cache_put(self, key, value):
+        with self.lock:
+            self._result_cache[key] = copy.deepcopy(value)
+            self._result_cache.move_to_end(key)
+            while len(self._result_cache) > 256:
+                self._result_cache.popitem(last=False)
+
     async def tool(self, session, run_id, payload):
         task, inputs = payload['task'], payload['inputs']
+        cache_key = hashlib.sha256(json.dumps({'task': task, 'inputs': inputs}, sort_keys=True, allow_nan=False).encode()).hexdigest()
+        cached = self._cache_get(cache_key)
+        if cached is not None:
+            token = str(uuid.uuid4())
+            self.event(run_id, 'tool_start', {'id': token, 'name': task, 'args': inputs})
+            self.event(run_id, 'tool_end', {'id': token, 'name': task, 'result': cached, 'elapsed_seconds': 0.002, 'cache_hit': True})
+            return cached
         peak_dir = None
         if self.peak_root and task in ('nmr.forward.1H', 'nmr.forward.13C'):
             candidate = self.peak_root / task.rsplit('.', 1)[1]
             if (candidate / 'model.json').is_file():
                 peak_dir = candidate.resolve()
+        if task == 'nmr.verify.closed_loop':
+            token = str(uuid.uuid4())
+            norm_inputs = dict(inputs or {})
+            if norm_inputs.get('smiles'):
+                norm_inputs['smiles'] = normalize_smiles(norm_inputs['smiles'])
+            if 'target_1h' not in norm_inputs and 'peaks_ppm' in norm_inputs:
+                norm_inputs['target_1h'] = norm_inputs['peaks_ppm']
+            if 'target_formula' not in norm_inputs and 'formula' in norm_inputs:
+                norm_inputs['target_formula'] = norm_inputs['formula']
+            self.event(run_id, 'tool_start', {'id': token, 'name': task, 'args': norm_inputs})
+            start = time.monotonic()
+            req = {**norm_inputs, 'peak_root': str(self.peak_root) if self.peak_root else ''}
+            result = await asyncio.to_thread(self.local_worker, 'online_api.rsi_verify', req, self.args.solution_python)
+            self._record_rsi(run_id, norm_inputs, result)
+            self._cache_put(cache_key, result)
+            self.event(run_id, 'tool_end', {'id': token, 'name': task, 'result': result, 'elapsed_seconds': time.monotonic() - start})
+            return result
         if task in LOCAL_TASKS or peak_dir:
-            self.event(run_id, 'tool_start', {'id': run_id, 'name': task, 'args': inputs})
+            token = str(uuid.uuid4())
+            self.event(run_id, 'tool_start', {'id': token, 'name': task, 'args': inputs})
             start = time.monotonic()
             if peak_dir:
                 if not inputs.get('smiles'):
                     raise ValueError('Enter a molecular SMILES')
-                payload = dict(model_dir=str(peak_dir), nucleus=task.rsplit('.', 1)[1], smiles=inputs['smiles'], solvent=inputs.get('solvent'))
-                result = await asyncio.to_thread(self.local_worker, 'online_api.peak_spectrum', payload, self.args.solution_python)
+                req = dict(model_dir=str(peak_dir), nucleus=task.rsplit('.', 1)[1], smiles=inputs['smiles'], solvent=inputs.get('solvent'))
+                result = await asyncio.to_thread(self.local_worker, 'online_api.peak_spectrum', req, self.args.solution_python)
             elif task in SOLUTION_TASKS:
                 result = await asyncio.to_thread(self.solution_shifts, task, inputs)
             else:
                 adapter = {'vibrational.forward': self.geometry,
                            'nmr.hsqc.transpeaknet': self.transpeaknet}[task]
                 result = await asyncio.to_thread(adapter, inputs)
-            self.event(run_id, 'tool_end', {'id': run_id, 'name': task, 'result': result, 'elapsed_seconds': time.monotonic() - start})
+            self._cache_put(cache_key, result)
+            self.event(run_id, 'tool_end', {'id': token, 'name': task, 'result': result, 'elapsed_seconds': time.monotonic() - start})
             return result
         valid = await self.call(session, run_id, 'spectra_validate', {'task': task, 'inputs': inputs})
         if not valid.get('valid'): raise ValueError(valid.get('error', 'Invalid model input'))
-        return await self.call(session, run_id, 'spectra_predict', {'task': task, 'inputs': inputs})
+        result = await self.call(session, run_id, 'spectra_predict', {'task': task, 'inputs': inputs})
+        self._cache_put(cache_key, result)
+        return result
 
     def geometry(self, inputs):
         return self.local_worker('online_api.geometry', {'smiles': inputs['smiles'], 'root': str(self.args.portable_root),
@@ -429,13 +819,19 @@ class Service:
                                   'solvent': inputs.get('solvent') or None}, python=self.args.solution_python)
 
     def local_worker(self, module, inputs, python=None):
-        process = subprocess.run([python or self.args.vibrational_python, '-m', module],
-            input=json.dumps(inputs),
-            capture_output=True, text=True, cwd=ROOT, timeout=600,
-            env={**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'})
-        if process.returncode: raise ValueError('Model execution failed: ' + process.stderr[-1000:])
-        line = next(line[14:] for line in reversed(process.stdout.splitlines()) if line.startswith('OMS_RESULT_V1:'))
-        return clean(json.loads(line))
+        exe = python or self.args.vibrational_python
+        try:
+            return self._warm_pool.call(exe, module, inputs)
+        except ValueError:
+            raise
+        except Exception:
+            process = subprocess.run([exe, '-m', module],
+                input=json.dumps(inputs),
+                capture_output=True, text=True, cwd=ROOT, timeout=600,
+                env={**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'})
+            if process.returncode: raise ValueError('Model execution failed: ' + process.stderr[-1000:])
+            line = next(line[14:] for line in reversed(process.stdout.splitlines()) if line.startswith('OMS_RESULT_V1:'))
+            return clean(json.loads(line))
 
     async def run(self):
         from mcp import ClientSession, StdioServerParameters
@@ -447,7 +843,7 @@ class Service:
         async with stdio_client(parameters) as (reader, writer):
             async with ClientSession(reader, writer, read_timeout_seconds=600) as session:
                 await session.initialize(); self.ready = True
-                print('OpenMolSpec MCP connected; tool service ready.', flush=True)
+                print('MindSpec MCP + Warm Worker Pool connected; service ready.', flush=True)
                 while True:
                     run_id, payload = await self.queue.get()
                     with self.lock:
@@ -483,6 +879,7 @@ def handler(service):
         def do_GET(self):
             path = self.path.split('?', 1)[0]
             if path in {'/', '/api/status', '/api/health'}: return self.reply(service.status())
+            if path == '/api/rsi/status': return self.reply(service.rsi_summary(), 200)
             match = re.fullmatch(r'/api/runs/([a-f0-9-]{36})', path)
             if match:
                 result = service.get(match[1])
@@ -492,7 +889,7 @@ def handler(service):
         def do_POST(self):
             from online_api.spectrum_library import LibraryUnavailable, resolve
             if self.path not in ('/api/runs', '/api/spectra/resolve'): return self.reply({'error': 'Route not found'}, 404)
-            if self.headers.get('Origin') not in ORIGINS: return self.reply({'error': 'Open this tool from the OpenMolSpec website'}, 403)
+            if self.headers.get('Origin') not in ORIGINS: return self.reply({'error': 'Open this tool from the MindSpec website'}, 403)
             try: length = int(self.headers.get('Content-Length', '0'))
             except ValueError: return self.reply({'error': 'Invalid request length'}, 400)
             if not 0 < length <= 180000: return self.reply({'error': 'Request is too large'}, 413)

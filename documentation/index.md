@@ -68,3 +68,4 @@ Explore the molecular structure in 3D alongside the dataset orbital energies and
 - [API reference](api-reference/index.md): Classes, functions, arguments, return values and examples.
 - [Benchmarks](benchmarks.md): Benchmark datasets, protocols, metrics and results.
 - [Agent Harness](harness.md): Use spectroscopy tools from Python, the command line or an agent.
+- [Recursive Self-Improvement (RSI)](rsi.md): Closed-loop physical verifier (`R1/R2/R3`), trajectory export, and Ascend 910B2 NPU self-improvement.

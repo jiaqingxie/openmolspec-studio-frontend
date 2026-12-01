@@ -1,4 +1,4 @@
-/* OpenMolSpec tool workspace and dataset preview.
+/* MindSpec (书生·知微) tool workspace and dataset preview.
  * Expandable tool steps adapt the interaction in Luffy202's workspace.tsx,
  * codex/next-fastapi-migration, commit 11577df2236241ee28f7c8940faf6ebab5f78476.
  */
@@ -16,6 +16,56 @@
   '29Si':{label:'²⁹Si',symbol:'Si',element:'silicon',smiles:'C[Si](C)(C)C',example:'tetramethylsilane'},
   '19F':{label:'¹⁹F',symbol:'F',element:'fluorine',smiles:'Fc1ccccc1',example:'fluorobenzene'}
  };
+ const quickMolecules=[
+  {label:'Ethanol',zh:'乙醇',smiles:'CCO',solvent:'CDCl3'},
+  {label:'Aspirin',zh:'阿司匹林',smiles:'CC(=O)Oc1ccccc1C(=O)O',solvent:'CDCl3'},
+  {label:'Caffeine',zh:'咖啡因',smiles:'Cn1cnc2c1c(=O)n(C)c(=O)n2C',solvent:'CDCl3'},
+  {label:'Quercetin',zh:'槲皮素',smiles:'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12',solvent:'CD3OD'},
+  {label:'Ibuprofen',zh:'布洛芬',smiles:'CC(C)Cc1ccc(C(C)C(=O)O)cc1',solvent:'CDCl3'},
+  {label:'Sucrose',zh:'蔗糖',smiles:'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O',solvent:'D2O'},
+ ];
+ const commonMoleculeMap={
+  ethanol:'CCO','乙醇':'CCO',methanol:'CO','甲醇':'CO',acetone:'CC(=O)C','丙酮':'CC(=O)C',
+  benzene:'c1ccccc1','苯':'c1ccccc1',toluene:'Cc1ccccc1','甲苯':'Cc1ccccc1',
+  aspirin:'CC(=O)Oc1ccccc1C(=O)O','阿司匹林':'CC(=O)Oc1ccccc1C(=O)O',
+  caffeine:'Cn1cnc2c1c(=O)n(C)c(=O)n2C','咖啡因':'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
+  ibuprofen:'CC(C)Cc1ccc(C(C)C(=O)O)cc1','布洛芬':'CC(C)Cc1ccc(C(C)C(=O)O)cc1',
+  quercetin:'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12','槲皮素':'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12',
+  sucrose:'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O','蔗糖':'C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O',
+  butanenitrile:'CCCC#N','丁腈':'CCCC#N',vanillin:'COc1cc(C=O)ccc1O','香草醛':'COc1cc(C=O)ccc1O',
+  paracetamol:'CC(=O)Nc1ccc(O)cc1','对乙酰氨基酚':'CC(=O)Nc1ccc(O)cc1',
+  'benzoic acid':'O=C(O)c1ccccc1','苯甲酸':'O=C(O)c1ccccc1',
+  'ethyl acetate':'CCOC(C)=O','乙酸乙酯':'CCOC(C)=O',
+ };
+ function normalizePunct(s){
+  return String(s||'').replace(/\ufeff/g,'').replace(/，/g,',').replace(/；/g,';').replace(/：/g,':').replace(/（/g,'(').replace(/）/g,')').trim();
+ }
+ function normalizeStructureInput(raw){
+  const t=normalizePunct(raw);
+  if(!t)return {smiles:'',solvent:null,peaks:null,source:'empty'};
+  if(t.startsWith('{')){
+   try{
+    const obj=JSON.parse(t);
+    const smi=normalizeStructureInput(obj.smiles||obj.molecule||'').smiles;
+    return {smiles:smi,solvent:obj.solvent||null,peaks:obj.peaks_ppm||obj['1H']||obj['13C']||null,source:'json'};
+   }catch{}
+  }
+  let clean=t;
+  const colon=clean.match(/^(?:smiles|mol|structure|分子)\s*:\s*(.+)$/i);
+  if(colon)clean=colon[1].trim();
+  const mapped=commonMoleculeMap[clean.toLowerCase()];
+  if(mapped)return {smiles:mapped,solvent:null,peaks:null,source:'name',name:clean};
+  const first=clean.startsWith('[')?clean:clean.split(/\s+/)[0];
+  return {smiles:first,solvent:null,peaks:null,source:'smiles'};
+ }
+ function normalizePeakListInput(raw){
+  const t=normalizePunct(raw);
+  if(!t)return [];
+  if(t.startsWith('[')){try{const arr=JSON.parse(t);if(Array.isArray(arr))return arr.map(x=>typeof x==='object'&&x?Number(x.ppm??x.shift_ppm):Number(x)).filter(Number.isFinite);}catch{}}
+  const afterDelta=t.replace(/^.*?(?:δ|delta)\s*/i,'');
+  const noParens=afterDelta.replace(/\([^)]*\)/g,' ');
+  return (noParens.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number).filter(Number.isFinite);
+ }
  const workspace=$('#tool-workspace');
  async function request(path,body){
   if(!api)throw Error('The model service is not configured.');
@@ -25,20 +75,29 @@
   if(!response.ok){const failure=Error(result?.error||'The service could not complete this request');failure.retryable=response.status>=500;throw failure;}
   return result;
  }
+ let lastStatus=null;
  function showAvailability(){
   const indicator=$('#service-status');
-  indicator.textContent=connected?(agentAvailable?'Model tools and agent online':'Model tools online · live agent offline'):'Model service is reconnecting';
+  const llmLive=Boolean(lastStatus?.server_llm_configured);
+  indicator.textContent=connected?(llmLive?'MindSpec tools & LLM agent online':'MindSpec tools & Harness online (Direct / BYOK API)'):'Model service is reconnecting';
   indicator.dataset.ready=String(connected);
   const go=$('#run-agent');
-  if(go){go.disabled=busy||!agentAvailable||!connected;go.title=go.disabled?'A live agent needs a connected model provider.':'';}
-  const hint=$('#agent-availability');if(hint)hint.hidden=agentAvailable&&connected;
+  if(go){go.disabled=busy||!connected;go.title='';}
+  const hint=$('#agent-availability');if(hint)hint.hidden=connected;
+  window.dispatchEvent(new CustomEvent('mindspec:status',{detail:{connected,agentAvailable,status:lastStatus,api}}));
  }
  async function status(){
   try{
-   const s=await request('/api/status');connected=s.connected;availableTools=new Set(s.tools);agentAvailable=s.agent_available!==false;
-  }catch{connected=false;availableTools=null;agentAvailable=false;}
+   const s=await request('/api/status');lastStatus=s;connected=Boolean(s.connected);availableTools=new Set(s.tools||[]);agentAvailable=s.agent_available!==false;
+  }catch{lastStatus=null;connected=false;availableTools=null;agentAvailable=false;}
   showAvailability();
  }
+ window.mindspecPortal={
+  get api(){return api;},
+  get connected(){return connected;},
+  get statusData(){return lastStatus;},
+  request, renderResult, renderEvents, plot, normalizeStructureInput, normalizePeakListInput, refreshStatus: status,
+ };
  status();setInterval(status,30000);
  const preview=await fetch('assets/dataset-preview.json').then(r=>r.json());
  const dataFilter=$('#dataset-filter'),search=$('#dataset-search'),recordList=$('#dataset-records'),detail=$('#dataset-detail');
@@ -46,22 +105,68 @@
  preview.datasets.forEach(d=>dataFilter.add(new Option(d.name,d.id)));
  let selected=preview.samples[0];
  function download(value,name){const link=el('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);}
- function plot(positions,values,label,unit,reverse=false){
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 640 230');svg.setAttribute('class','spectrum-plot');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
+ function plot(positions,values,label,unit,reverse=false,options={}){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  const hasIntegrals=Array.isArray(options.integrals)&&options.integrals.length===positions.length&&options.integrals.some(v=>Number(v)>0);
+  svg.setAttribute('viewBox',hasIntegrals?'0 0 640 262':'0 0 640 232');
+  svg.setAttribute('class','spectrum-plot');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
   const draw=(type,attrs,text)=>{const n=document.createElementNS(ns,type);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   const finite=positions.map(Number).filter(Number.isFinite);if(!finite.length)return svg;
-  let lo=Math.min(...finite),hi=Math.max(...finite);const margin=Math.max((hi-lo)*.06,1);lo-=margin;hi+=margin;
-  if(unit==='ppm'){lo=Math.min(lo,0);hi=Math.max(hi,label.includes('13C')?210:10);}
+  let lo=Math.min(...finite),hi=Math.max(...finite);const margin=Math.max((hi-lo)*.08,unit==='ppm'?.8:1);lo-=margin;hi+=margin;
+  if(unit==='ppm'){lo=Math.min(lo,0);hi=Math.max(hi,label.includes('13C')||label.includes('¹³C')?210:11);}
+  const baseY=hasIntegrals?214:183;
+  const peakH=hasIntegrals?132:140;
   const x=v=>48+(reverse?(hi-v):(v-lo))/(hi-lo)*575;
-  const max=values?Math.max(...values.map(Number).filter(Number.isFinite),.000001):1;
-  draw('line',{x1:48,y1:183,x2:623,y2:183,stroke:'#91a6a1','stroke-width':1});
-  const pairs=positions.map((p,i)=>[Number(p),values?Number(values[i])/max:.68]).filter(p=>p.every(Number.isFinite));
+  const weights=hasIntegrals?options.integrals.map(Number):values?values.map(Number):positions.map(()=>1);
+  const max=Math.max(...weights.filter(Number.isFinite),.000001);
+  // Subtle grid lines
+  for(let i=0;i<=5;i++){
+   const v=lo+(hi-lo)*i/5, px=x(v);
+   draw('line',{x1:px,x2:px,y1:30,y2:baseY,stroke:'#e5edf5','stroke-width':1,'stroke-dasharray':'2 3'});
+   draw('line',{x1:px,x2:px,y1:baseY,y2:baseY+6,stroke:'#91a6a1'});
+   draw('text',{x:px,y:baseY+21,'text-anchor':'middle',fill:'#516861','font-size':11,'font-family':'Arial'},Math.abs(v)>100?v.toFixed(0):v.toFixed(1));
+  }
+  draw('line',{x1:48,y1:baseY,x2:623,y2:baseY,stroke:'#8aa0b2','stroke-width':1.2});
+  const pairs=positions.map((p,i)=>[Number(p),Number(weights[i])/max,Number(weights[i])]).filter(p=>p.every(Number.isFinite));
   if(pairs.length>300&&values&&unit!=='m/z'){
-   draw('path',{d:pairs.map(([p,v],i)=>(i?'L':'M')+x(p).toFixed(2)+','+(180-v*140).toFixed(2)).join(' '),fill:'none',stroke:'#168c7c','stroke-width':1.5});
-  }else pairs.forEach(([p,v])=>draw('line',{x1:x(p),x2:x(p),y1:180,y2:180-v*140,stroke:'#168c7c','stroke-width':values?2:1.5}));
-  for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;draw('line',{x1:x(v),x2:x(v),y1:183,y2:189,stroke:'#91a6a1'});draw('text',{x:x(v),y:205,'text-anchor':'middle',fill:'#516861','font-size':11,'font-family':'Arial'},Math.abs(v)>100?v.toFixed(0):v.toFixed(1));}
-  draw('text',{x:50,y:20,fill:'#193c34','font-size':12,'font-family':'Arial'},label+(values?' · normalized intensity':' · peak positions'));
-  draw('text',{x:623,y:224,'text-anchor':'end',fill:'#516861','font-size':11,'font-family':'Arial'},unit);
+   draw('path',{d:pairs.map(([p,v],i)=>(i?'L':'M')+x(p).toFixed(2)+','+(baseY-3-v*peakH).toFixed(2)).join(' '),fill:'none',stroke:'#138575','stroke-width':1.55});
+  }else if(hasIntegrals&&unit==='ppm'){
+   // Render Lorentzian-broadened 1H spectrum scaled by proton integral + cumulative integral step curve!
+   const nGrid=420, gamma=(hi-lo)*0.0055;
+   const curve=[], cum=[];
+   let acc=0;
+   for(let gi=0;gi<=nGrid;gi++){
+    const ppm=reverse?(hi-(hi-lo)*gi/nGrid):(lo+(hi-lo)*gi/nGrid);
+    let yVal=0;
+    for(const [p,,w] of pairs){const d=ppm-p;yVal+=w*(gamma*gamma)/(d*d+gamma*gamma);}
+    curve.push([ppm,yVal]);
+    acc+=yVal;
+    cum.push([ppm,acc]);
+   }
+   const maxY=Math.max(...curve.map(c=>c[1]),1e-6);
+   const maxCum=Math.max(acc,1e-6);
+   const dSpec=curve.map(([ppm,yv],i)=>(i?'L':'M')+x(ppm).toFixed(2)+','+(baseY-2-(yv/maxY)*peakH).toFixed(2)).join(' ');
+   draw('path',{d:dSpec+`L${x(curve.at(-1)[0]).toFixed(2)},${baseY-1}L${x(curve[0][0]).toFixed(2)},${baseY-1}Z`,fill:'rgba(19, 133, 117, 0.12)'});
+   draw('path',{d:dSpec,fill:'none',stroke:'#0f7b6c','stroke-width':1.65});
+   // Stick accents & peak labels
+   pairs.forEach(([p,v,w],idx)=>{
+    const px=x(p), py=baseY-2-v*peakH*0.92;
+    draw('line',{x1:px,x2:px,y1:baseY-1,y2:py,stroke:'#0b5d52','stroke-width':1.2,opacity:0.45});
+    const mult=options.multiplicities?.[idx]?` (${options.multiplicities[idx]})`:'';
+    const lbl=`${w}H${mult}`;
+    draw('text',{x:px,y:Math.max(42,py-6),'text-anchor':'middle',fill:'#b45309','font-size':10.5,'font-weight':'600','font-family':'Arial'},lbl);
+   });
+   // Cumulative sigmoidal integration step curve (∫)
+   const intTop=38, intBot=baseY-14;
+   const dInt=cum.map(([ppm,c],i)=>(i?'L':'M')+x(ppm).toFixed(2)+','+(intBot-(c/maxCum)*(intBot-intTop)).toFixed(2)).join(' ');
+   draw('path',{d:dInt,fill:'none',stroke:'#d97706','stroke-width':1.85,'stroke-dasharray':'5 2.5',opacity:0.92});
+   const totalH=options.integrals.reduce((a,b)=>a+Number(b||0),0);
+   draw('text',{x:620,y:20,'text-anchor':'end',fill:'#b45309','font-size':11.5,'font-weight':'650','font-family':'Arial'},`∫ Integral curve · Total ${totalH}H`);
+  }else{
+   pairs.forEach(([p,v])=>draw('line',{x1:x(p),x2:x(p),y1:baseY-2,y2:baseY-2-v*peakH,stroke:'#138575','stroke-width':values?2:1.6}));
+  }
+  draw('text',{x:50,y:20,fill:'#14293d','font-size':12,'font-weight':'600','font-family':'Arial'},label+(hasIntegrals?' · Lorentzian + ∫ integral':values?' · normalized intensity':' · peak positions'));
+  draw('text',{x:623,y:baseY+38,'text-anchor':'end',fill:'#516861','font-size':11,'font-family':'Arial'},unit);
   return svg;
  }
  function showSample(sample){
@@ -152,8 +257,28 @@
    return;
   }
   if(['peak_spectrum','NMRNet++'].includes(value?.model)&&value.records?.[0]?.peaks){
-   const r=value.records[0],label=r.nucleus==='1H'?'¹H':'¹³C';
-   target.append(el('h3','',label+' chemical shifts'),resultTable([r.nucleus==='1H'?'Attached heavy-atom indices':'Carbon atom indices','Predicted peak / ppm'],r.peaks.map(p=>[p.atom_indices.join(', '),p.shift_ppm.toFixed(3)])),plot(r.prediction_ppm,null,r.nucleus,'ppm',true),el('p','tool-note',value.model==='NMRNet++'?'NMRNet++ · five folds. Each row groups symmetry-equivalent carbons. Indices start at zero in the input SMILES.':'Indices start at zero in the input SMILES. Sites predicted to give an unresolved peak share one row.'));
+   const r=value.records[0], isH=r.nucleus==='1H', label=isH?'¹H':'¹³C';
+   const integrals=r.peaks.map(p=>Number(p.integral ?? p.atom_count ?? p.atom_indices?.length ?? 1));
+   const mults=r.peaks.map(p=>p.multiplicity||'');
+   const totalInt=r.total_protons ?? integrals.reduce((a,b)=>a+b,0);
+   const heading=el('h3','',label+' chemical shifts'+(isH?' & integrals':''));
+   const summary=el('div','ms-integral-summary',isH
+    ? `∫ Total ${totalInt}H · ${r.peaks.length} resolved signals · Lorentzian + integral curve`
+    : `${totalInt} carbons · ${r.peaks.length} resolved ¹³C peaks`);
+   const headers=isH
+    ? ['Predicted δ / ppm','Integral','Mult.','Attached heavy-atom indices']
+    : ['Predicted δ / ppm','Equiv. C','Type','Carbon atom indices'];
+   const rows=r.peaks.map((p,i)=>isH
+    ? [p.shift_ppm.toFixed(3), p.integral_label||(integrals[i]+'H'), p.multiplicity||'—', p.atom_indices.join(', ')]
+    : [p.shift_ppm.toFixed(2), String(integrals[i]), p.multiplicity||'C', p.atom_indices.join(', ')]);
+   const chart=isH
+    ? plot(r.prediction_ppm, integrals, label+' NMR', 'ppm', true, {integrals, multiplicities: mults})
+    : plot(r.prediction_ppm, integrals, label+' NMR', 'ppm', true);
+   target.append(heading, summary, chart, resultTable(headers, rows),
+    el('p','tool-note',value.model==='NMRNet++'
+     ? 'NMRNet++ · five folds. Each row groups symmetry-equivalent carbons. Indices start at zero in the input SMILES.'
+     : (isH ? 'Proton integrals (nH) and first-order N+1 multiplicities are derived directly from the RDKit molecular graph. Indices start at zero in the input SMILES.'
+            : 'Indices start at zero in the input SMILES. Sites predicted to give an unresolved peak share one row.')));
    return;
   }
   if(value?.hsqc_measured){renderHsqc(value,target);return;}
@@ -280,9 +405,9 @@
     const toolStages={spectra_tasks:'Reading available tools',spectra_validate:'Validating inputs',spectra_predict:'Running the spectroscopy model','vibrational.forward':'Predicting vibrational spectra','nmr.solvent_transfer':'Finding an experimental reference','nmr.hsqc.transpeaknet':'Predicting and assigning HSQC cross-peaks','nmr.forward.31P':'Predicting phosphorus chemical shifts'};
     const label=job.status==='queued'?'Waiting for the model worker':latest?.type==='tool_start'?(toolStages[latest.data.name]||'Running a spectroscopy tool'):latest?.data.label||'Processing your request';
     stage.textContent=label+' · '+elapsed;
-    if(job.status==='completed'){renderResult(job.result,output);const save=button('Download result and trace','button-secondary');const completedRun=lastRun;save.onclick=()=>download(completedRun,'openmolspec-'+job.id+'.json');output.append(save,permalink);nmrGenerationFollowup(completedRun.request,output,trace);output.dataset.complete='true';break;}
+    if(job.status==='completed'){renderResult(job.result,output);const save=button('Download result and trace','button-secondary');const completedRun=lastRun;save.onclick=()=>download(completedRun,'mindspec-'+job.id+'.json');output.append(save,permalink);nmrGenerationFollowup(completedRun.request,output,trace);output.dataset.complete='true';break;}
     if(job.status==='failed')throw Error(job.error||'Model execution failed');
-    await new Promise(resolve=>setTimeout(resolve,1200));
+    await new Promise(resolve=>setTimeout(resolve,tick<4?200:tick<12?400:750));
    }
    if(job?.status!=='completed')throw Error('The run is still processing. Keep its run ID to continue later.');
   }catch(e){error(e.message||'The model service could not be reached.',output);}
@@ -423,7 +548,24 @@
     el('h3','','Ethanol ¹³C shifts'),plot(shifts,null,'¹³C','ppm',true),
     el('p','preview-spectrum-values',shifts.map(shift=>shift.toFixed(2)).join('  /  ')+' ppm'));
    }
-   form.append(el('h3','','Start with a molecular structure'),field('SMILES','tool-smiles','CCO'));
+   form.append(el('h3','','Start with a molecular structure'));
+   const chips=el('div','ms-quick-chips');
+   const parsePill=el('div','ms-parse-pill');
+   const smilesField=field('SMILES / Molecule name / MindSpec JSON','tool-smiles','CCO');
+   const updateParsePreview=()=>{
+    const parsed=normalizeStructureInput($('#tool-smiles',form).value);
+    if(!parsed.smiles){parsePill.className='ms-parse-pill ms-parse-warn';parsePill.textContent='Enter SMILES, a common name (e.g. aspirin / 阿司匹林), or MindSpec JSON';return;}
+    parsePill.className='ms-parse-pill';
+    parsePill.textContent='✓ MindSpec SMILES: '+parsed.smiles+(parsed.name?' ('+parsed.name+')':'')+(parsed.solvent?' · '+parsed.solvent:'');
+   };
+   quickMolecules.forEach(m=>{
+    const c=el('button','ms-chip',m.label+' · '+m.zh);c.type='button';
+    c.onclick=()=>{$('#tool-smiles',form).value=m.smiles;if($('#phosphorus-solvent',form))$('#phosphorus-solvent',form).value=m.solvent;updateParsePreview();};
+    chips.append(c);
+   });
+   form.append(chips,smilesField,parsePill);
+   $('#tool-smiles',form).addEventListener('input',updateParsePreview);
+   updateParsePreview();
    const select=el('select');select.id='tool-task';[['nmr.forward.13C','Predict ¹³C NMR'],['nmr.forward.1H','Predict ¹H NMR'],...Object.entries(solutionNuclei).map(([key,v])=>['nmr.forward.'+key,'Predict '+v.label+' solution NMR']),['nmr.assignment','Assign measured ¹H or ¹³C peaks'],['ms.forward.glacier','Predict MS/MS · GLACIER'],['ms.forward.iceberg','Predict MS/MS · ICEBERG'],['vibrational.forward','Predict IR and Raman from a conformer']].forEach(([v,t])=>select.add(new Option(t,v)));const label=el('label','tool-field','Task');label.append(select);form.append(label);
    const assignNucleus=selectField('Nucleus','assign-nucleus',[['13C','¹³C'],['1H','¹H']]);
    const observed=field('Measured peaks / ppm','tool-peaks','18.2, 58.3');
@@ -450,7 +592,21 @@
      example.textContent='Use '+nucleus.example+' example';note.textContent='Enter a SMILES containing '+nucleus.element+'. Equivalent sites share a predicted shift.';
     }
     const smiles=$('#tool-smiles');if(nucleus&&(smiles.value==='CCO'||Object.values(solutionNuclei).some(n=>n.smiles===smiles.value)))smiles.value=nucleus.smiles;observed.hidden=select.value!=='nmr.assignment';assignNucleus.hidden=observed.hidden;acquisition.hidden=!select.value.startsWith('ms.forward.');};
-   const go=button('Run model');go.dataset.run='true';go.onclick=()=>{const inputs={smiles:$('#tool-smiles').value.trim()};if(select.value==='vibrational.forward')inputs.reference_profile=profile.value;if(selectedNucleus()&&$('#phosphorus-solvent').value.trim())inputs.solvent=$('#phosphorus-solvent').value.trim();if(select.value==='nmr.assignment'){inputs.nucleus=$('#assign-nucleus').value;inputs.peaks_ppm=$('#tool-peaks').value.split(/[,\s]+/).filter(Boolean).map(Number);}if(select.value.startsWith('ms.forward.')){inputs.adduct=$('#ms-adduct').value.trim();inputs.collision_energy=Number($('#ms-energy').value);inputs.instrument=$('#ms-instrument').value.trim();}run({kind:'tool',task:select.value,inputs},output,trace);};form.append(go,el('p','tool-note','Chemical shifts are returned in ppm with atom indices. MS/MS returns m/z and relative intensity. IR/Raman use the generated molecular conformer.'));
+   const go=button('Run model');go.dataset.run='true';go.onclick=()=>{
+    const parsed=normalizeStructureInput($('#tool-smiles').value);
+    if(!parsed.smiles){error('Enter a valid SMILES, common name, or MindSpec JSON.',form);return;}
+    const inputs={smiles:parsed.smiles};
+    if(parsed.solvent)inputs.solvent=parsed.solvent;
+    if(select.value==='vibrational.forward')inputs.reference_profile=profile.value;
+    if(selectedNucleus()&&$('#phosphorus-solvent').value.trim())inputs.solvent=$('#phosphorus-solvent').value.trim();
+    if(select.value==='nmr.assignment'){
+     inputs.nucleus=$('#assign-nucleus').value;
+     inputs.peaks_ppm=normalizePeakListInput($('#tool-peaks').value);
+     if(!inputs.peaks_ppm.length){error('Enter measured peaks in ppm (supports numbers, comma lists, or journal NMR text).',form);return;}
+    }
+    if(select.value.startsWith('ms.forward.')){inputs.adduct=$('#ms-adduct').value.trim();inputs.collision_energy=Number($('#ms-energy').value);inputs.instrument=$('#ms-instrument').value.trim();}
+    run({kind:'tool',task:select.value,inputs},output,trace);
+   };form.append(go,el('p','tool-note','Chemical shifts are returned in ppm with atom indices. MS/MS returns m/z and relative intensity. IR/Raman use the generated molecular conformer.'));
   }else if(name==='nmr'){
    nmrStructureForm(form,output,trace);
   }else if(name==='hsqc'){
@@ -516,7 +672,7 @@
    };
    useExample(prompts[0]);
    prompts.forEach(label=>{const b=button(label,'prompt-example');b.onclick=()=>useExample(label);examples.append(b);});form.append(examples);
-   const go=button('Run Agent Harness');go.id='run-agent';go.dataset.run='true';go.onclick=()=>run({kind:'agent',prompt:$('#agent-prompt').value},output,trace);const hint=el('p','tool-note','Live questions require a connected model provider. You can explore the recorded Harness cases below.');
+   const go=button('Run Agent Harness');go.id='run-agent';go.dataset.run='true';go.onclick=()=>run({kind:'agent',prompt:$('#agent-prompt').value},output,trace);const openChat=el('a','ms-try-live-btn','Open multi-turn Agent Harness Chat Studio ↓');openChat.href='#agent-demo';form.append(openChat);const hint=el('p','tool-note','Connected to MindSpec Agent Harness (supports your DeepSeek/OpenAI API key or Direct Tool mode).');
    hint.id='agent-availability';form.append(hint);form.append(go,el('p','tool-note','Model API → MCP tool discovery → input validation → model execution. Expand each tool call to inspect its input and output.'));
   }
   const response=el('div','tool-response');response.append(trace,output);workspace.append(form,response);if(name==='agent')showAvailability();

@@ -28,7 +28,7 @@ def create_server():
         raise RuntimeError('Install the MCP extra: pip install "openmolspec[mcp]"') from error
     from .harness import SpectraHarness
     from .dataset import list_datasets,dataset_info
-    server=MCPServer('OpenMolSpec v1.0',version='1.0')
+    server=MCPServer('MindSpec v1.0',version='1.0')
     harness=SpectraHarness()
 
     @server.tool()
@@ -51,6 +51,26 @@ def create_server():
     def spectra_predict(task: str, inputs: dict, model_settings: dict, repeats: int = 1) -> dict:
         """Run an explicit frozen model request and return result plus execution trace."""
         return harness.run(task,inputs,model_settings,repeats=repeats)
+
+    @server.tool()
+    def spectra_verify_closed_loop(
+        smiles: str,
+        target_1h: list | str | None = None,
+        target_13c: list | str | None = None,
+        target_formula: str | None = None,
+        target_protons: float | None = None,
+        solvent: str | None = None,
+    ) -> dict:
+        """Verify candidate SMILES against physical & spectral evidence (RSI closed-loop verifier)."""
+        from .rsi import verify_closed_loop
+        return verify_closed_loop(
+            smiles,
+            target_1h=target_1h,
+            target_13c=target_13c,
+            target_formula=target_formula,
+            target_protons=target_protons,
+            solvent=solvent,
+        )
 
     return server
 
