@@ -998,3 +998,75 @@ body.oms-portal .ms-studio-panel[data-studio-panel="workbench"] > .section-footn
 body.oms-portal .ms-studio-panel[data-studio-panel="workbench"] > .dataset-summary {
   margin: 14px 22px;
 }
+
+/* Live 4-Stage Harness Pipeline + DeepSeek Streaming Reasoning */
+.ms-harness-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+.ms-harness-bar[hidden] { display: none !important; }
+.ms-h-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.ms-h-tag {
+  flex-shrink: 0;
+  font: 700 11px/1 var(--mono);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid var(--teal-border);
+}
+.ms-h-step.is-running .ms-h-tag {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.ms-h-val {
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  word-break: break-word;
+}
+.ms-reasoning-box {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1px solid rgba(12, 18, 32, 0.08);
+  font-size: 12.5px;
+}
+.ms-reasoning-box[hidden] { display: none !important; }
+.ms-reasoning-box > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ms-reasoning-body {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.ms-msg-body.is-streaming::after {
+  content: "▍";
+  display: inline-block;
+  margin-left: 3px;
+  color: var(--teal);
+  animation: ms-blink 0.9s steps(1) infinite;
+}
+@keyframes ms-blink { 50% { opacity: 0; } }

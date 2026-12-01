@@ -219,6 +219,13 @@
     const box = el('div', `ms-msg ms-msg-${role}`);
     const roleLbl = el('div', 'ms-msg-role', role === 'user' ? t('You', '你') : t('MindSpec Agent Harness', '书生·析微 智能体'));
     const bubble = el('div', 'ms-msg-bubble');
+    const harnessBox = el('div', 'ms-harness-bar');
+    harnessBox.hidden = true;
+    const reasonBox = el('details', 'ms-reasoning-box');
+    reasonBox.hidden = true;
+    const reasonSum = el('summary', '', t('DeepSeek Reasoning Trace', 'DeepSeek 实时思考过程'));
+    const reasonPre = el('div', 'ms-reasoning-body');
+    reasonBox.append(reasonSum, reasonPre);
     const toolsBox = el('div', 'ms-msg-tools');
     const bodyBox = el('div', 'ms-msg-body');
     const visualBox = el('div', 'ms-msg-visual');
@@ -226,14 +233,14 @@
     const metaBox = el('div', 'ms-msg-meta');
     if (content) bodyBox.append(renderMarkdownLite(content));
     if (role === 'assistant') {
-      bubble.append(toolsBox, bodyBox, visualBox, metaBox);
+      bubble.append(harnessBox, reasonBox, toolsBox, bodyBox, visualBox, metaBox);
     } else {
       bubble.append(bodyBox);
     }
     box.append(roleLbl, bubble);
     feed.append(box);
     feed.scrollTop = feed.scrollHeight;
-    return { box, toolsBox, bodyBox, visualBox, metaBox };
+    return { box, harnessBox, reasonBox, reasonPre, toolsBox, bodyBox, visualBox, metaBox };
   }
 
   function seedWelcome() {
@@ -330,13 +337,62 @@
       const submitted = await portal.request('/api/runs', payload);
       const id = submitted.id;
       let job = null;
-      for (let tick = 0; tick < 600; tick++) {
-        job = await portal.request('/api/runs/' + id + '?poll=' + Date.now());
-        if (job.events?.length) {
-          portal.renderEvents(job.events, reply.toolsBox);
+      const renderStages = (events, liveStream, done) => {
+        const stages = (events || []).filter(e => e.type === 'harness_stage').map(e => e.data || {});
+        const toolsStarted = (events || []).filter(e => e.type === 'tool_start').length;
+        const toolsDone = (events || []).filter(e => e.type === 'tool_end').length;
+        if (!stages.length && !toolsStarted && !liveStream) return;
+        reply.harnessBox.hidden = false;
+        reply.harnessBox.replaceChildren();
+        for (const st of stages) {
+          const item = el('div', 'ms-h-step is-done');
+          item.append(
+            el('span', 'ms-h-tag', `0${st.step} ${st.title || st.key}`),
+            el('span', 'ms-h-val', st.summary || '')
+          );
+          reply.harnessBox.append(item);
         }
+        if (toolsStarted > 0) {
+          const item = el('div', 'ms-h-step ' + (toolsDone >= toolsStarted ? 'is-done' : 'is-running'));
+          item.append(
+            el('span', 'ms-h-tag', t('03 MCP Tools', '03 MCP 工具')),
+            el('span', 'ms-h-val', `${toolsDone}/${toolsStarted} ${toolsDone >= toolsStarted ? (zh() ? '已完成' : 'done') : (zh() ? '运行中…' : 'running…')}`)
+          );
+          reply.harnessBox.append(item);
+        }
+        if (liveStream && (liveStream.streaming || liveStream.content || liveStream.reasoning)) {
+          const item = el('div', 'ms-h-step ' + (done ? 'is-done' : 'is-running'));
+          item.append(
+            el('span', 'ms-h-tag', t('04 LLM Stream', '04 模型实时输出')),
+            el('span', 'ms-h-val', done ? (liveStream.model || 'Done') : `${liveStream.model || 'DeepSeek'} ${zh() ? '流式生成中…' : 'streaming…'}`)
+          );
+          reply.harnessBox.append(item);
+        }
+      };
+
+      for (let tick = 0; tick < 900; tick++) {
+        job = await portal.request('/api/runs/' + id + '?poll=' + Date.now());
+        const evs = job.events || [];
+        if (evs.length) {
+          portal.renderEvents(evs.filter(e => e.type !== 'harness_stage'), reply.toolsBox);
+        }
+        const live = job.live_stream || null;
+        renderStages(evs, live, job.status === 'completed');
+
+        if (live?.reasoning) {
+          reply.reasonBox.hidden = false;
+          reply.reasonBox.open = job.status !== 'completed';
+          reply.reasonPre.textContent = live.reasoning;
+        }
+
         const elapsed = ((performance.now() - started) / 1000).toFixed(1);
         if (job.status === 'completed') {
+          if (job.result?.reasoning) {
+            reply.reasonBox.hidden = false;
+            reply.reasonBox.open = false;
+            reply.reasonPre.textContent = job.result.reasoning;
+          }
+          reply.bodyBox.classList.remove('is-streaming');
           reply.bodyBox.replaceChildren(renderMarkdownLite(job.result?.answer || t('Done.', '已完成。')));
           const multiResults = Array.isArray(job.result?.results) && job.result.results.length
             ? job.result.results
@@ -361,8 +417,16 @@
         if (job.status === 'failed') {
           throw new Error(job.error || 'Agent run failed');
         }
-        reply.bodyBox.textContent = t(`Running MindSpec tools… ${elapsed} s`, `正在调用 MindSpec 谱学工具… ${elapsed} s`);
-        await new Promise(r => setTimeout(r, tick < 5 ? 200 : tick < 14 ? 400 : 750));
+        if (live?.content) {
+          reply.bodyBox.classList.add('is-streaming');
+          reply.bodyBox.replaceChildren(renderMarkdownLite(live.content));
+          feed.scrollTop = feed.scrollHeight;
+        } else if (live?.reasoning) {
+          reply.bodyBox.textContent = t(`DeepSeek reasoning… ${elapsed} s`, `DeepSeek 正在深度思考… ${elapsed} s`);
+        } else {
+          reply.bodyBox.textContent = t(`Running MindSpec Harness… ${elapsed} s`, `正在运行 书生·析微 Harness… ${elapsed} s`);
+        }
+        await new Promise(r => setTimeout(r, tick < 30 ? 160 : 320));
       }
     } catch (err) {
       reply.bodyBox.replaceChildren(el('p', 'error-text', err.message || String(err)));

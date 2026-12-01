@@ -333,19 +333,17 @@ MCP_TASKS |= {'vibrational.gap.ir','vibrational.gap.raman','vibrational.gap.ir_r
               'vibrational.retrieval.raman','nmr.solvent_transfer'}
 LOCAL_TASKS = SOLUTION_TASKS | { 'vibrational.forward', 'nmr.hsqc.transpeaknet'}
 TASKS = MCP_TASKS | LOCAL_TASKS
-SYSTEM = """You are the MindSpec (书生·析微) spectroscopy assistant. Answer in the user's language.
-Use the MCP tools to discover capabilities, validate a request, and run models.
-All numerical predictions must come from spectra_predict. Do not invent values.
-For prediction, always call spectra_validate first and check valid=true.
-For NMR supply SMILES and the requested nucleus. For 1H/13C assignment also supply measured ppm peaks.
-For MS/MS use ms.forward.glacier or ms.forward.iceberg with smiles, adduct, collision_energy and instrument.
-Ask for missing acquisition conditions; do not invent them.
-NMR shift tasks are nmr.forward.1H, nmr.forward.13C, nmr.forward.11B, nmr.forward.29Si, nmr.forward.31P and nmr.forward.19F. Use nmr.assignment for atom assignments.
-NMR prediction inputs have the form {"smiles":"CCO"}.
-Report atom indices and ppm units. No hidden model paths or configuration are needed.
-For spectra-to-property/generation use full supplied IR/Raman/H/C arrays, not invented arrays.
-If inputs are missing, ask concisely for them. A formula alone is not a structure.
-Explain the visible tool results concisely. Do not reveal internal reasoning or credentials.
+SYSTEM = """You are MindSpec (书生·析微), an expert molecular spectroscopy & organic chemistry AI agent connected to live MindSpec MCP spectroscopy tools.
+
+Follow this clear 3-step Harness protocol:
+1. Input & Molecule Recognition: Identify the molecule (resolve Chinese/English/IUPAC names to exact canonical SMILES) and/or experimental spectral peaks (¹H, ¹³C, HSQC, MS/MS, IR/Raman, solvent). Never guess a partial substructure (e.g. never treat terephthalic acid as benzene).
+2. Task Recognition & Routing:
+   - For spectrum prediction, assignment, HSQC, solvent transfer, or RSI closed-loop verification: call the appropriate MCP tool(s). If the user requests multiple spectra (e.g. "C谱和H谱" / "1H and 13C"), invoke ALL requested tasks in the same workflow.
+   - For general chemistry questions (reaction mechanisms, physical properties, explaining chemical shifts, comparing functional groups, spectroscopic principles, or interpreting results): answer thoroughly, accurately, and naturally without forcing unnecessary tool calls.
+3. Scientific Output:
+   - Never invent numerical ppm shifts when a prediction tool is available; always ground predicted numbers in `spectra_predict` tool outputs.
+   - Report ¹H shifts with proton integrals & multiplicity, ¹³C shifts with carbon types (CH3/CH2/CH/Cq), and atom indices when available.
+   - Explain results clearly and concisely in the user's language (Chinese or English). Available NMR tasks: nmr.forward.1H, nmr.forward.13C, nmr.forward.11B, nmr.forward.29Si, nmr.forward.31P, nmr.forward.19F, nmr.assignment, nmr.hsqc.transpeaknet, nmr.solvent_transfer, nmr.verify.closed_loop.
 """
 
 
@@ -504,6 +502,7 @@ class Service:
         self._warm_pool = WarmWorkerPool(ROOT)
         self._result_cache = OrderedDict()
         self._ephemeral_providers = {}
+        self._live_stream = {}
         self._rsi_log_path = args.database.parent / 'rsi-trajectories.jsonl'
         self._cached_catalog = None
         self.enabled_tasks = TASKS.copy()
@@ -666,8 +665,12 @@ class Service:
             row = self.db.execute('SELECT status,created,result,error FROM runs WHERE id=?', (run_id,)).fetchone()
             if not row: return None
             events = self.db.execute('SELECT id,type,data,created FROM events WHERE run_id=? AND id>? ORDER BY id', (run_id, after)).fetchall()
-        return {'id': run_id, 'status': row[0], 'created_at': row[1], 'result': json.loads(row[2]) if row[2] else None,
+        out = {'id': run_id, 'status': row[0], 'created_at': row[1], 'result': json.loads(row[2]) if row[2] else None,
                 'error': row[3], 'events': [{'id': i, 'type': kind, 'data': json.loads(data), 'created_at': created} for i, kind, data, created in events]}
+        live = self._live_stream.get(run_id)
+        if live is not None:
+            out['live_stream'] = dict(live)
+        return out
 
     def settings(self, task):
         if task not in MCP_TASKS: raise ValueError('Choose an available MCP model task')
@@ -705,10 +708,11 @@ class Service:
         return json.loads(next(block.text for block in result.content if block.type == 'text'))
 
     async def call(self, session, run_id, name, arguments):
-        if name not in {'spectra_tasks', 'spectra_datasets', 'spectra_validate', 'spectra_predict'}:
+        if name not in {'spectra_tasks', 'spectra_datasets', 'spectra_validate', 'spectra_predict', 'spectra_verify_closed_loop'}:
             raise ValueError('Unknown MCP tool')
         fields = {'spectra_tasks': set(), 'spectra_datasets': {'name'},
-                  'spectra_validate': {'task', 'inputs'}, 'spectra_predict': {'task', 'inputs', 'repeats'}}
+                  'spectra_validate': {'task', 'inputs'}, 'spectra_predict': {'task', 'inputs', 'repeats'},
+                  'spectra_verify_closed_loop': {'smiles', 'target_1h', 'target_13c', 'target_formula', 'target_protons', 'solvent'}}
         arguments = {key: value for key, value in arguments.items() if key in fields[name]}
         task = arguments.get('task')
         visible = {k: v for k, v in arguments.items() if k != 'model_settings'}
@@ -734,14 +738,109 @@ class Service:
         base_url = (provider or {}).get('base_url') or self.args.base_url
         model = (provider or {}).get('model') or self.args.model
         body = {'model': model, 'messages': messages, 'tools': tools,
-                'max_tokens': 1600, 'temperature': 0.1, 'stream': False}
+                'max_tokens': 2400, 'temperature': 0.2, 'stream': False}
         request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions',
             data=json.dumps(body).encode(), headers={'Authorization': 'Bearer ' + api_key,
                 'Content-Type': 'application/json', 'User-Agent': 'MindSpec/1.0'})
         with urllib.request.urlopen(request, timeout=120) as response: return json.load(response)
 
-    async def _direct_harness_fallback(self, session, run_id, prompt):
-        '''Execute one or multiple MindSpec tools directly from natural-language prompts when no LLM key is set.'''
+    def completion_stream(self, run_id, messages, tools, provider=None, step=1):
+        '''Stream DeepSeek / OpenAI SSE tokens (reasoning_content + content + tool_calls) live into self._live_stream[run_id].'''
+        api_key = (provider or {}).get('api_key') or self.key
+        base_url = (provider or {}).get('base_url') or self.args.base_url
+        model = (provider or {}).get('model') or self.args.model
+        body = {'model': model, 'messages': messages, 'tools': tools,
+                'max_tokens': 2400, 'temperature': 0.2, 'stream': True}
+        request = urllib.request.Request(
+            base_url.rstrip('/') + '/chat/completions',
+            data=json.dumps(body).encode(),
+            headers={
+                'Authorization': 'Bearer ' + api_key,
+                'Content-Type': 'application/json',
+                'Accept': 'text/event-stream',
+                'User-Agent': 'MindSpec/1.0',
+            },
+        )
+        reasoning_parts = []
+        content_parts = []
+        tool_calls_map = {}
+        usage = {}
+        self._live_stream[run_id] = {'step': step, 'model': model, 'reasoning': '', 'content': '', 'streaming': True}
+        with urllib.request.urlopen(request, timeout=150) as response:
+            ctype = (response.headers.get('Content-Type') or '').lower()
+            if 'application/json' in ctype and 'event-stream' not in ctype:
+                data = json.load(response)
+                msg = (data.get('choices') or [{}])[0].get('message') or {}
+                self._live_stream[run_id] = {
+                    'step': step, 'model': model,
+                    'reasoning': msg.get('reasoning_content') or '',
+                    'content': msg.get('content') or '',
+                    'streaming': False,
+                }
+                return data
+            for raw_line in response:
+                line = raw_line.decode('utf-8', 'replace').strip()
+                if not line or line.startswith(':'):
+                    continue
+                if line.startswith('data:'):
+                    payload_str = line[5:].strip()
+                    if payload_str == '[DONE]':
+                        break
+                    try:
+                        chunk = json.loads(payload_str)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(chunk.get('usage'), dict):
+                        usage = chunk['usage']
+                    choices = chunk.get('choices') or []
+                    if not choices:
+                        continue
+                    delta = choices[0].get('delta') or {}
+                    rc = delta.get('reasoning_content') or delta.get('reasoning') or ''
+                    if rc:
+                        reasoning_parts.append(rc)
+                    ct = delta.get('content') or ''
+                    if ct:
+                        content_parts.append(ct)
+                    for tc in (delta.get('tool_calls') or []):
+                        idx = int(tc.get('index', 0))
+                        slot = tool_calls_map.setdefault(idx, {
+                            'id': tc.get('id') or f'call_{step}_{idx}',
+                            'type': 'function',
+                            'function': {'name': '', 'arguments': ''},
+                        })
+                        if tc.get('id'):
+                            slot['id'] = tc['id']
+                        fn = tc.get('function') or {}
+                        if fn.get('name'):
+                            slot['function']['name'] += fn['name']
+                        if fn.get('arguments'):
+                            slot['function']['arguments'] += fn['arguments']
+                    self._live_stream[run_id] = {
+                        'step': step,
+                        'model': model,
+                        'reasoning': ''.join(reasoning_parts),
+                        'content': ''.join(content_parts),
+                        'streaming': True,
+                    }
+        final_reasoning = ''.join(reasoning_parts)
+        final_content = ''.join(content_parts)
+        final_calls = [tool_calls_map[k] for k in sorted(tool_calls_map)]
+        self._live_stream[run_id] = {
+            'step': step, 'model': model,
+            'reasoning': final_reasoning,
+            'content': final_content,
+            'streaming': False,
+        }
+        msg_out = {'role': 'assistant', 'content': final_content}
+        if final_reasoning:
+            msg_out['reasoning_content'] = final_reasoning
+        if final_calls:
+            msg_out['tool_calls'] = final_calls
+        return {'choices': [{'message': msg_out}], 'usage': usage}
+
+    def _analyze_harness_input(self, run_id, prompt, has_llm=False):
+        '''Explicit 2-Step Harness pre-analysis: Step 1 Input/Molecule/Spectrum Recognition -> Step 2 Task Planning.'''
         text = _normalize_text(prompt)
         lower = text.lower()
         is_zh = any('\u4e00' <= ch <= '\u9fff' for ch in text)
@@ -761,58 +860,71 @@ class Service:
                     solvent = sv
                     break
 
-        if unresolved and not smiles:
-            msg = (
-                f"暂未能将「**{unresolved}**」直接解析为标准 SMILES（为避免化学误判，系统不会将其截断为子结构）。\n"
-                f"- 请直接粘贴该分子的 **SMILES**（或英文 IUPAC 名称）；\n"
-                f"- 或点击右上角 **「⚙ API 设置」** 填入你的 DeepSeek / OpenAI 兼容 API Key，启用大模型自动解析分子名并调用多步工具。"
-                if is_zh else
-                f"Could not unambiguously resolve **{unresolved}** to a SMILES (MindSpec refuses partial substring guesses to avoid chemical misidentification). Please supply its SMILES or configure an LLM API key in API Settings."
-            )
-            self.event(run_id, 'answer', {'content': msg})
-            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
-
-        if not smiles:
-            msg = (
-                '当前处于 MindSpec 直连工具模式（无需 API Key 即可毫秒级推理）。请在提问中包含分子名称或 SMILES 与谱学任务，例如：\n'
-                '- `预测苯甲酸的 C 谱和 H 谱`\n'
-                '- `预测对苯二甲酸的 13C NMR`\n'
-                '- `预测布洛芬的 1H 氢谱和积分`\n'
-                '- 或点击右上角「⚙ API 设置」接入你的 DeepSeek / OpenAI Key 开启完整大模型规划。'
-                if is_zh else
-                'Running in MindSpec Direct Harness mode. Include a molecule name or SMILES and task (e.g. "Predict 1H and 13C NMR of benzoic acid" or "Predict 13C NMR of terephthalic acid"), or configure an LLM key in API Settings.'
-            )
-            self.event(run_id, 'answer', {'content': msg})
-            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
-
         peaks_ppm = (embedded or {}).get('peaks_ppm')
-        if peaks_ppm is None and ('指认' in text or 'assign' in lower):
+        if peaks_ppm is None and ('指认' in text or 'assign' in lower or '验证' in text or 'verify' in lower or 'ppm' in lower):
             nums = parse_peaks_list(re.sub(r'[A-Za-z][A-Za-z0-9()=#\[\]]{2,}', ' ', text))
-            if isinstance(nums, list) and nums:
+            if isinstance(nums, list) and len(nums) >= 2:
                 peaks_ppm = nums
 
-        # Multi-task intent planning: collect ALL requested spectroscopy tasks!
+        # Emit Stage 1: Input & Molecule / Spectrum Recognition
+        if smiles:
+            in_type = 'molecule+spectrum' if peaks_ppm else 'molecule'
+            in_summary = (
+                f"{mol_label} → {smiles}" + (f" · 溶剂 {solvent}" if solvent else "") + (f" · 含 {len(peaks_ppm)} 个实测峰" if peaks_ppm else "")
+                if (mol_label and mol_label != smiles) else
+                f"SMILES: {smiles}" + (f" · {solvent}" if solvent else "")
+            )
+        elif peaks_ppm:
+            in_type = 'spectrum'
+            in_summary = f"检测到实测谱峰 ({len(peaks_ppm)} peaks)" if is_zh else f"Detected measured peaks ({len(peaks_ppm)})"
+        elif unresolved:
+            in_type = 'name_for_llm' if has_llm else 'unresolved_molecule'
+            in_summary = (
+                f"检测到分子名「{unresolved}」（交由大模型解析标准 SMILES）" if has_llm else f"未收录分子名「{unresolved}」（拒绝误判子结构）"
+            )
+        else:
+            in_type = 'general_chemistry'
+            in_summary = "通用化学 / 谱学概念问答" if is_zh else "General chemistry / spectroscopy question"
+
+        self.event(run_id, 'harness_stage', {
+            'step': 1,
+            'key': 'input_recognition',
+            'title': '输入与分子识别' if is_zh else 'Input & Molecule Recognition',
+            'status': 'done',
+            'input_type': in_type,
+            'molecule': mol_label,
+            'smiles': smiles,
+            'solvent': solvent,
+            'peaks_count': len(peaks_ppm) if isinstance(peaks_ppm, list) else 0,
+            'summary': in_summary,
+        })
+
+        # Stage 2: Task Recognition & Planning
         planned = []
-        base_in = {'smiles': smiles, **({'solvent': solvent} if solvent else {})}
+        base_in = {'smiles': smiles, **({'solvent': solvent} if solvent else {})} if smiles else {}
 
-        if 'hsqc' in lower:
-            h_in = {'smiles': smiles, 'solvent': solvent or 'CDCl3'}
-            if (embedded or {}).get('hsqc_peaks'):
-                h_in['hsqc_peaks'] = embedded['hsqc_peaks']
-            planned.append(('nmr.hsqc.transpeaknet', h_in))
-
-        if ('指认' in text or 'assign' in lower) and peaks_ppm:
-            nuc = (embedded or {}).get('nucleus') or ('1H' if (re.search(r'(?:1h|h谱|氢谱|质子)', lower)) else '13C')
-            planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
-
+        wants_hsqc = 'hsqc' in lower
+        wants_assign = ('指认' in text or 'assign' in lower) and bool(peaks_ppm)
+        wants_verify = ('rsi' in lower or '闭环' in text or '验证' in text or 'verify' in lower) and bool(peaks_ppm)
         wants_1h = bool(re.search(r'(?:1h|¹h|氢谱|质子谱|(?<![a-z0-9])h\s*谱|积分|integral)', lower))
         wants_13c = bool(re.search(r'(?:13c|¹³c|碳谱|(?<![a-z0-9])c\s*谱)', lower))
         wants_31p = bool(re.search(r'(?:31p|³¹p|磷谱|(?<![a-z0-9])p\s*谱)', lower))
         wants_19f = bool(re.search(r'(?:19f|¹⁹f|氟谱|(?<![a-z0-9])f\s*谱)', lower))
         wants_11b = bool(re.search(r'(?:11b|¹¹b|硼谱)', lower))
         wants_29si = bool(re.search(r'(?:29si|²⁹si|硅谱)', lower))
+        wants_any_spec = any([wants_hsqc, wants_assign, wants_verify, wants_1h, wants_13c, wants_31p, wants_19f, wants_11b, wants_29si, 'nmr' in lower, '核磁' in text, '预测' in text, 'predict' in lower])
 
-        if not planned or wants_1h or wants_13c or wants_31p or wants_19f or wants_11b or wants_29si:
+        if smiles:
+            if wants_verify:
+                planned.append(('nmr.verify.closed_loop', {**base_in, 'target_1h': peaks_ppm}))
+            if wants_hsqc:
+                h_in = {'smiles': smiles, 'solvent': solvent or 'CDCl3'}
+                if (embedded or {}).get('hsqc_peaks'):
+                    h_in['hsqc_peaks'] = embedded['hsqc_peaks']
+                planned.append(('nmr.hsqc.transpeaknet', h_in))
+            if wants_assign:
+                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|h谱|氢谱|质子)', lower) else '13C')
+                planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
             if wants_1h:
                 planned.append(('nmr.forward.1H', dict(base_in)))
             if wants_13c:
@@ -825,18 +937,81 @@ class Service:
                 planned.append(('nmr.forward.11B', dict(base_in)))
             if wants_29si:
                 planned.append(('nmr.forward.29Si', dict(base_in)))
-            if not planned:
-                # Default when user asks generic '核磁'/'NMR' or only gives a molecule: run both 1H + 13C!
+            if not planned and wants_any_spec:
                 planned.append(('nmr.forward.1H', dict(base_in)))
                 planned.append(('nmr.forward.13C', dict(base_in)))
 
-        # Deduplicate while preserving order
         seen = set()
         unique_plan = []
         for item in planned:
             if item[0] not in seen:
                 seen.add(item[0])
                 unique_plan.append(item)
+
+        task_names = [t for t, _ in unique_plan]
+        if task_names and has_llm:
+            mode = 'hybrid_mcp_llm'
+            plan_summary = f"规划 {len(task_names)} 项 MCP 工具 ({', '.join(task_names)}) + DeepSeek 解读" if is_zh else f"Planned {len(task_names)} MCP tool(s) ({', '.join(task_names)}) + LLM synthesis"
+        elif task_names:
+            mode = 'spectroscopy_tools'
+            plan_summary = f"规划执行 {', '.join(task_names)}" if is_zh else f"Planned tools: {', '.join(task_names)}"
+        elif has_llm:
+            mode = 'general_qa'
+            plan_summary = "通用化学推理 / 由 DeepSeek 动态决定是否调用 MCP 工具" if is_zh else "General chemistry reasoning (LLM decides tool calls dynamically)"
+        else:
+            mode = 'needs_llm_or_smiles'
+            plan_summary = "需补充 SMILES 或配置 DeepSeek API 开启通用化学问答" if is_zh else "Needs SMILES or LLM API key for general chemistry Q&A"
+
+        self.event(run_id, 'harness_stage', {
+            'step': 2,
+            'key': 'task_planning',
+            'title': '任务识别与规划' if is_zh else 'Task Recognition & Planning',
+            'status': 'done',
+            'mode': mode,
+            'tasks': task_names,
+            'summary': plan_summary,
+        })
+
+        return {
+            'text': text,
+            'is_zh': is_zh,
+            'smiles': smiles,
+            'mol_label': mol_label,
+            'unresolved': unresolved,
+            'solvent': solvent,
+            'peaks_ppm': peaks_ppm,
+            'plan': unique_plan,
+            'mode': mode,
+        }
+
+    async def _direct_harness_fallback(self, session, run_id, prompt):
+        '''Execute planned multi-task MindSpec tools directly with transparent 2-step Harness stage events.'''
+        info = self._analyze_harness_input(run_id, prompt, has_llm=False)
+        is_zh = info['is_zh']
+        smiles, mol_label, unresolved = info['smiles'], info['mol_label'], info['unresolved']
+        unique_plan = info['plan']
+
+        if unresolved and not smiles:
+            msg = (
+                f"暂未能将「**{unresolved}**」直接解析为标准 SMILES（为避免化学误判，系统不会将其截断为子结构）。\n"
+                f"- 请直接粘贴该分子的 **SMILES**（或英文 IUPAC 名称）；\n"
+                f"- 或点击右上角 **「⚙ API 设置」** 填入你的 DeepSeek / OpenAI 兼容 API Key，启用大模型自动解析分子名并支持通用化学问答。"
+                if is_zh else
+                f"Could not unambiguously resolve **{unresolved}** to a SMILES. Supply its SMILES or configure an LLM key in API Settings."
+            )
+            self.event(run_id, 'answer', {'content': msg})
+            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
+
+        if not unique_plan:
+            msg = (
+                '当前未配置 DeepSeek API Key，处于 **MindSpec 谱学工具直连模式**。\n'
+                '- 谱学预测可直接输入分子名/SMILES 与谱种，例如：`预测苯甲酸的 C 谱和 H 谱`、`预测对苯二甲酸的 13C`、`预测布洛芬的 1H 氢谱和积分`；\n'
+                '- 如需进行 **通用化学问答、机理解释、复杂名称自动解析与完整实时思考流**，请点击右上角 **「⚙ API 设置」** 填入你的 DeepSeek / hapiopen.cc API Key。'
+                if is_zh else
+                'Running in MindSpec Direct Tool mode (no LLM key configured). Ask for a molecule spectrum (e.g. "Predict 1H and 13C NMR of benzoic acid"), or enter your DeepSeek/OpenAI API key in API Settings for general chemistry Q&A and real-time streaming reasoning.'
+            )
+            self.event(run_id, 'answer', {'content': msg})
+            return {'answer': msg, 'model': 'MindSpec Direct Harness', 'transport': 'MCP stdio + Warm Worker'}
 
         header_mol = f"{mol_label} (`{smiles}`)" if (mol_label and mol_label != smiles) else f"`{smiles}`"
         all_lines = []
@@ -862,6 +1037,10 @@ class Service:
                 for pk in rec.get('peaks', []):
                     ctype = f" · 类型 `{pk['multiplicity']}`" if pk.get('multiplicity') else ''
                     all_lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm**{ctype} · 原子 `{pk['atom_indices']}`")
+            elif task == 'nmr.verify.closed_loop' and isinstance(val, dict):
+                all_lines.append(f"**{header_mol} · RSI 物理闭环验证**：Reward **{val.get('reward', 0):.3f}** (`{'PASS' if val.get('passed') else 'REFINE'}`)")
+                for d in (val.get('diagnostics') or []):
+                    all_lines.append(f"- {d}")
             elif task.startswith('nmr.forward.') and isinstance(val, dict) and val.get('records'):
                 nuc = task.rsplit('.', 1)[1]
                 rec = val['records'][0]
@@ -904,7 +1083,11 @@ class Service:
         effective_model = (provider or {}).get('model') or self.args.model
         if not effective_key:
             return await self._direct_harness_fallback(session, run_id, payload['prompt'])
-        self.event(run_id, 'status', {'stage': 'connecting', 'label': 'Connecting the model API and MCP tools'})
+
+        # Explicit 2-step Pre-Harness stage events visible live in UI!
+        info = self._analyze_harness_input(run_id, payload['prompt'], has_llm=True)
+
+        self.event(run_id, 'status', {'stage': 'connecting', 'label': 'Connecting DeepSeek API and MCP tools'})
         listing = await session.list_tools()
         definitions = []
         for tool in listing.tools:
@@ -918,57 +1101,87 @@ class Service:
         self.event(run_id, 'discovery', {'transport': 'MCP stdio', 'tools': [row['function']['name'] for row in definitions]})
         if self._cached_catalog is None:
             self._cached_catalog = await self.call(session, run_id, 'spectra_tasks', {})
+
+        pre_hint = {
+            'recognized_molecule': info['mol_label'],
+            'recognized_smiles': info['smiles'],
+            'recognized_solvent': info['solvent'],
+            'detected_peaks_count': len(info['peaks_ppm']) if isinstance(info['peaks_ppm'], list) else 0,
+            'suggested_tasks': [t for t, _ in info['plan']],
+            'mode': info['mode'],
+        }
         messages = [
             {'role': 'system', 'content': SYSTEM},
-            {'role': 'system', 'content': 'Currently available tool tasks: ' + json.dumps(self._cached_catalog, ensure_ascii=False)},
+            {'role': 'system', 'content': 'Pre-Harness analysis hint (verify or refine if needed): ' + json.dumps(pre_hint, ensure_ascii=False)},
+            {'role': 'system', 'content': 'Currently available MCP tasks: ' + json.dumps(self._cached_catalog, ensure_ascii=False)},
         ]
         for turn in payload.get('history') or []:
             messages.append({'role': turn['role'], 'content': turn['content']})
         messages.append({'role': 'user', 'content': payload['prompt']})
+
         usage = []
-        last_tool_result = None
-        for step in range(6):
-            self.event(run_id, 'status', {'stage': 'model', 'label': 'The agent is selecting its next action', 'step': step + 1})
-            try:
-                answer = await asyncio.to_thread(self.completion, messages, definitions, provider)
-            except Exception as exc:
-                msg = str(exc)
-                if effective_key:
-                    msg = msg.replace(effective_key, '[redacted]')
-                raise ValueError(f'Model API error ({effective_model}): {msg[:400]}')
-            usage.append(answer.get('usage', {}))
-            message = answer['choices'][0]['message']
-            calls = message.get('tool_calls') or []
-            public = {'role': 'assistant', 'content': message.get('content') or ''}
-            if calls: public['tool_calls'] = calls
-            messages.append(public)
-            if not calls:
-                text = public['content'].strip()
-                if not text: raise ValueError('The model did not return an answer')
-                self.event(run_id, 'answer', {'content': text})
-                out = {'answer': text, 'model': effective_model, 'usage': usage, 'transport': 'MCP stdio + Warm Worker'}
-                if last_tool_result is not None:
-                    out['result'] = last_tool_result
-                return out
-            if len(calls) > 4: raise ValueError('Too many tool requests in one step')
-            for part in calls:
-                name = part['function']['name']
-                arguments = json.loads(part['function']['arguments'])
+        all_tool_results = []
+        all_reasoning = []
+        try:
+            for step in range(6):
+                self.event(run_id, 'status', {'stage': 'model', 'label': f'{effective_model} is thinking & streaming…', 'step': step + 1})
                 try:
-                    if name == 'spectra_predict' and arguments.get('task') in (LOCAL_TASKS | {'nmr.forward.1H', 'nmr.forward.13C'}):
-                        result = await self.tool(session, run_id, {'task': arguments['task'], 'inputs': public_inputs(arguments.get('inputs') or {})})
-                        last_tool_result = result
-                        result = {'completed': True, 'task': arguments['task'], 'result': result}
-                    else:
-                        result = await self.call(session, run_id, name, arguments)
-                        if name == 'spectra_predict' and isinstance(result, dict):
-                            last_tool_result = result.get('result') or result
-                except (ValueError, KeyError, TypeError) as error:
-                    result = {'error': str(error), 'available_tasks': sorted(TASKS & self.enabled_tasks)}
-                    self.event(run_id, 'tool_error', {'name': name, 'error': str(error)})
-                encoded = model_tool_message(result)
-                messages.append({'role': 'tool', 'tool_call_id': part['id'], 'content': encoded})
-        raise ValueError('The agent reached its step limit. Try a smaller question.')
+                    answer = await asyncio.to_thread(self.completion_stream, run_id, messages, definitions, provider, step + 1)
+                except Exception as exc:
+                    msg = str(exc)
+                    if effective_key:
+                        msg = msg.replace(effective_key, '[redacted]')
+                    raise ValueError(f'Model API error ({effective_model}): {msg[:400]}')
+                usage.append(answer.get('usage', {}))
+                message = answer['choices'][0]['message']
+                rc = (message.get('reasoning_content') or '').strip()
+                if rc:
+                    all_reasoning.append(rc)
+                calls = message.get('tool_calls') or []
+                public = {'role': 'assistant', 'content': message.get('content') or ''}
+                if calls: public['tool_calls'] = calls
+                messages.append(public)
+                if not calls:
+                    text = public['content'].strip()
+                    if not text: raise ValueError('The model did not return an answer')
+                    self.event(run_id, 'answer', {'content': text})
+                    out = {
+                        'answer': text,
+                        'reasoning': '\n\n'.join(all_reasoning),
+                        'model': effective_model,
+                        'usage': usage,
+                        'transport': 'MCP stdio + Warm Worker + SSE Stream',
+                    }
+                    if all_tool_results:
+                        out['result'] = all_tool_results[0]
+                        out['results'] = all_tool_results
+                    return out
+                if len(calls) > 6: raise ValueError('Too many tool requests in one step')
+                for part in calls:
+                    name = part['function']['name']
+                    arguments = json.loads(part['function']['arguments'] or '{}')
+                    try:
+                        if name == 'spectra_verify_closed_loop':
+                            res = await self.tool(session, run_id, {'task': 'nmr.verify.closed_loop', 'inputs': public_inputs(arguments)})
+                            all_tool_results.append(res)
+                            result = {'completed': True, 'task': 'nmr.verify.closed_loop', 'result': res}
+                        elif name == 'spectra_predict' and arguments.get('task') in (LOCAL_TASKS | {'nmr.forward.1H', 'nmr.forward.13C', 'nmr.verify.closed_loop'}):
+                            res = await self.tool(session, run_id, {'task': arguments['task'], 'inputs': public_inputs(arguments.get('inputs') or {})})
+                            all_tool_results.append(res)
+                            result = {'completed': True, 'task': arguments['task'], 'result': res}
+                        else:
+                            result = await self.call(session, run_id, name, arguments)
+                            if name == 'spectra_predict' and isinstance(result, dict):
+                                val = result.get('result') or result
+                                all_tool_results.append(val)
+                    except (ValueError, KeyError, TypeError) as error:
+                        result = {'error': str(error), 'available_tasks': sorted(TASKS & self.enabled_tasks)}
+                        self.event(run_id, 'tool_error', {'name': name, 'error': str(error)})
+                    encoded = model_tool_message(result)
+                    messages.append({'role': 'tool', 'tool_call_id': part['id'], 'content': encoded})
+            raise ValueError('The agent reached its step limit. Try a smaller question.')
+        finally:
+            self._live_stream.pop(run_id, None)
 
     def _cache_get(self, key):
         with self.lock:
