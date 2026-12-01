@@ -880,19 +880,22 @@ body.oms-portal #benchmarks .records-heading {
 body.oms-portal #benchmarks .records-heading h2 { color: #ffffff !important; }
 body.oms-portal #benchmarks .records-heading a { color: #5eead4 !important; text-decoration: none; font-weight: 600; font-size: 14px; }
 body.oms-portal #benchmarks .benchmark-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px;
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 16px !important; padding: 0 !important; background: transparent !important;
+  border-radius: 0 !important; overflow: visible !important; margin-bottom: 24px !important;
 }
 body.oms-portal #benchmarks .benchmark-cards a {
-  display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border-radius: 15px !important;
-  text-decoration: none; background: rgba(255, 255, 255, 0.045) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important; transition: all 0.16s ease;
+  display: flex !important; flex-direction: column !important; justify-content: space-between; gap: 10px !important;
+  padding: 22px 24px !important; border-radius: 16px !important; text-decoration: none !important;
+  background: #131c31 !important; border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important; transition: all 0.16s ease !important;
 }
 body.oms-portal #benchmarks .benchmark-cards a:hover {
-  background: rgba(255, 255, 255, 0.085) !important; border-color: rgba(94, 234, 212, 0.45) !important; transform: translateY(-2px);
+  background: #1a2642 !important; border-color: rgba(94, 234, 212, 0.5) !important; transform: translateY(-2px);
 }
-body.oms-portal #benchmarks .benchmark-cards a span { font-size: 12.5px; color: #94a3b8 !important; }
-body.oms-portal #benchmarks .benchmark-cards a strong { font: 700 26px/1.15 var(--mono); color: #5eead4 !important; }
-body.oms-portal #benchmarks .benchmark-cards a small { font-size: 12px; color: #cbd5e1 !important; }
+body.oms-portal #benchmarks .benchmark-cards a span { font-size: 13.5px !important; font-weight: 600 !important; color: #cbd5e1 !important; }
+body.oms-portal #benchmarks .benchmark-cards a strong { font: 700 32px/1.12 var(--mono) !important; letter-spacing: -0.03em !important; color: #ffffff !important; }
+body.oms-portal #benchmarks .benchmark-cards a small { font-size: 12.5px !important; color: #94a3b8 !important; }
 body.oms-portal #benchmarks .results-disclosure {
   background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 14px !important; padding: 14px 20px;
 }
