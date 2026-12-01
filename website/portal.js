@@ -99,11 +99,14 @@
   request, renderResult, renderEvents, plot, normalizeStructureInput, normalizePeakListInput, refreshStatus: status,
  };
  status();setInterval(status,30000);
- const preview=await fetch('assets/dataset-preview.json').then(r=>r.json());
+ let preview={datasets:[],samples:[]};
+ try{preview=await fetch('assets/dataset-preview.json').then(r=>r.json());}catch{}
  const dataFilter=$('#dataset-filter'),search=$('#dataset-search'),recordList=$('#dataset-records'),detail=$('#dataset-detail');
- dataFilter.replaceChildren(new Option('All spectroscopy datasets','all'));
- preview.datasets.forEach(d=>dataFilter.add(new Option(d.name,d.id)));
- let selected=preview.samples[0];
+ if(dataFilter){
+  dataFilter.replaceChildren(new Option('All spectroscopy datasets','all'));
+  (preview.datasets||[]).forEach(d=>dataFilter.add(new Option(d.name,d.id)));
+ }
+ let selected=(preview.samples||[])[0];
  function download(value,name){const link=el('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);}
  function plot(positions,values,label,unit,reverse=false,options={}){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
