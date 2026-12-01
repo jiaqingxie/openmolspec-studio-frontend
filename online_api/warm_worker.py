@@ -20,7 +20,12 @@ _GEO_CACHE = {}
 
 
 def _run_peak_spectrum(payload):
-    from openmolspec.assigned_shifts import PeakSpectrumPredictor
+    from openmolspec.assigned_shifts import (
+        AssignedShiftPredictor,
+        PeakSpectrumPredictor,
+        _annotate_nmr_integrals,
+        merge_peaks,
+    )
     from openmolspec_bench.data import sha256
 
     directory = str(Path(payload["model_dir"]).resolve())
@@ -29,17 +34,46 @@ def _run_peak_spectrum(payload):
         cfg = json.loads((Path(directory) / "model.json").read_text())
         if cfg.get("nucleus") != nucleus:
             raise ValueError("Configured checkpoint nucleus differs from the requested nucleus")
-        pred = PeakSpectrumPredictor(directory)
-        digest = cfg.get("gnn_sha256") or cfg.get("booster_sha256") or sha256(Path(directory) / "model.json")
-        _PEAK_CACHE[directory] = (pred, digest)
-    predictor, digest = _PEAK_CACHE[directory]
-    record = predictor.predict(payload["smiles"], payload.get("solvent"))
-    if not record["peaks"]:
+        if cfg.get("engine") == "peak_spectrum" or "peak_learning_weight" in cfg:
+            pred = PeakSpectrumPredictor(directory)
+            mode = "peak_spectrum"
+        else:
+            pred = AssignedShiftPredictor(directory)
+            mode = "assigned_shifts"
+        digest = (
+            cfg.get("gnn_sha256")
+            or cfg.get("booster_sha256")
+            or cfg.get("tree_sha256")
+            or cfg.get("assigned_sha256")
+            or sha256(Path(directory) / "model.json")
+        )
+        _PEAK_CACHE[directory] = (pred, mode, digest)
+    predictor, mode, digest = _PEAK_CACHE[directory]
+    if mode == "peak_spectrum":
+        record = predictor.predict(payload["smiles"], payload.get("solvent"))
+    else:
+        sites = predictor.predict(payload["smiles"])
+        gap = 0.03 if nucleus == "1H" else 0.25
+        peaks = merge_peaks(sites, gap)
+        sites, peaks, total_protons = _annotate_nmr_integrals(payload["smiles"], nucleus, sites, peaks)
+        record = {
+            "smiles": payload["smiles"],
+            "nucleus": nucleus,
+            "unit": "ppm",
+            "atom_index_basis": "zero-based heavy-atom site indices in input SMILES",
+            "sites": sites,
+            "peaks": peaks,
+            "prediction_ppm": [p["shift_ppm"] for p in peaks],
+        }
+        if total_protons is not None:
+            record["total_protons"] = total_protons
+            record["integrals"] = [p.get("integral", 1) for p in peaks]
+    if not record.get("peaks"):
         raise ValueError("This molecule has no site of the requested nucleus")
     record["atom_indices"] = [p["atom_indices"] for p in record["peaks"]]
     return dict(
         task="nmr.forward." + nucleus,
-        model="peak_spectrum",
+        model=mode,
         records=[record],
         checkpoint_sha256=digest,
         unit="ppm",
@@ -170,6 +204,10 @@ def _run_rsi_verify(payload):
     def _cached_pred(task_name, smi, solv=None):
         nucleus = "1H" if "1H" in task_name else "13C"
         model_dir = peak_root / nucleus
+        if not (model_dir / "model.json").is_file():
+            alt = Path(__file__).resolve().parents[2] / "runs/forward-tuning" / f"{nucleus}-assigned"
+            if (alt / "model.json").is_file():
+                model_dir = alt
         return _run_peak_spectrum({
             "model_dir": str(model_dir),
             "nucleus": nucleus,

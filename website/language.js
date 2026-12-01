@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const phrases = {
-    'MindSpec · 书生·知微':'书生·知微 · MindSpec',
-    'Skip to content':'跳到正文','书生·知微首页':'书生·知微首页','Open navigation':'展开导航','Main navigation':'主导航',
+    'MindSpec · 书生·析微':'书生·析微 · MindSpec',
+    'Skip to content':'跳到正文','书生·析微首页':'书生·析微首页','Open navigation':'展开导航','Main navigation':'主导航',
     'Benchmarks':'评测','Workspace':'工作台','Explore':'数据探索','Datasets':'数据集','Documentation':'使用文档','Agent Harness':'Agent Harness 智能体',
     'From structure':'从分子结构','to':'到','spectra.':'光谱。','Open workspace':'打开工作台','Assign these HSQC peaks':'指认这组 HSQC 交叉峰',
     'Predict molecular spectra, assign experimental peaks and explore the data behind each model.':'预测分子光谱、指认实验峰，查看各模型所用的数据。',
@@ -95,7 +95,7 @@
   let stored;
   try {stored=localStorage.getItem('oms-language');} catch {}
   function language(code){return /^zh(?:-|$)/i.test(code||'')?'zh-Hans':'en';}
-  let lang=language(url.searchParams.get('lang')||stored);
+  let lang=language(url.searchParams.get('lang')||stored||(typeof navigator!=='undefined'?navigator.language:'en'));
   const translate=value=>lang==='en'?value:chinese(value);
   window.omsTranslate=translate;
   function translateValue(node,key,current,write) {
@@ -132,7 +132,7 @@
     switcher.textContent=zh?'English':'中文';
     switcher.lang=zh?'en':'zh-Hans';
     switcher.setAttribute('aria-label',zh?'Switch to English':'切换为中文');
-    document.title=translate('MindSpec · 书生·知微');
+    document.title=translate('MindSpec · 书生·析微');
     const prompt=document.getElementById('agent-prompt');
     if(prompt?.dataset.exampleLabel){
       const label=prompt.dataset.exampleLabel, suffix='\n'+prompt.dataset.exampleInputs;

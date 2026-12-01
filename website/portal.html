@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindSpec · 书生·知微</title>
-  <meta name="description" content="MindSpec（书生·知微）提供分子光谱数据、谱学工具和智能体工作流，覆盖 NMR、质谱、红外与拉曼。">
+  <title>MindSpec · 书生·析微</title>
+  <meta name="description" content="MindSpec（书生·析微）提供分子光谱数据、谱学工具和智能体工作流，覆盖 NMR、质谱、红外与拉曼。">
   <link rel="canonical" href="https://jiaqingxie.github.io/MindSpec.github.io/">
   <link rel="icon" href="assets/brand/intern-mindspec-mark.svg" type="image/svg+xml">
   <meta name="theme-color" content="#060913">
@@ -25,14 +25,15 @@
   <script src="hsqc-figure.js" defer></script>
   <script src="agent-chat.js" defer></script>
   <script src="rsi-demo.js" defer></script>
+  <script src="studio-shell.js" defer></script>
 </head>
 <body class="oms-portal">
   <a class="skip" href="#main">Skip to content</a>
   <header class="portal-header">
     <div class="portal-wrap header-row">
-      <a class="brand" href="#introduction" aria-label="书生·知微首页">
+      <a class="brand" href="#introduction" aria-label="书生·析微首页">
         <img class="brand-motion" src="assets/brand/intern-mindspec-mark.svg" alt="" width="34" height="34">
-        <span><b>书生·知微</b><small>MindSpec</small></span>
+        <span><b>书生·析微</b><small>MindSpec</small></span>
       </a>
       <button id="language-switch" type="button" class="language-switch" lang="zh-Hans" aria-label="切换为中文">中文</button>
       <button class="menu-toggle" type="button" aria-controls="nav" aria-expanded="false" aria-label="Open navigation">
@@ -57,10 +58,17 @@
           <p class="modalities">NMR <span>/</span> MS/MS <span>/</span> IR <span>/</span> RAMAN</p>
           <h1 id="portal-title">From structure<br>to <em>spectra.</em></h1>
           <p class="hero-description">Predict molecular spectra, assign experimental peaks and explore the data behind each model.</p>
-          <div class="hero-actions">
-            <a class="portal-button portal-button-mint" href="#tool">Open workspace <span aria-hidden="true">↓</span></a>
-            <a class="hero-btn-glass" href="#agent-demo">Agent Chat <span aria-hidden="true">→</span></a>
-            <a class="hero-text-link" href="#rsi">Try RSI Verifier <span aria-hidden="true">↗</span></a>
+          <div class="ms-hero-omni">
+            <form id="ms-omni-form" class="ms-omni-form" autocomplete="off">
+              <input id="ms-omni-input" type="text" placeholder="Enter SMILES, molecule name, or ask: Predict 13C NMR of ethanol (CCO)…">
+              <button id="ms-omni-submit" type="submit">Analyze →</button>
+            </form>
+            <div class="ms-omni-pills">
+              <button type="button" class="ms-omni-pill" data-omni-preset="cco13c">⚡ Ethanol ¹³C (&lt;0.1s)</button>
+              <button type="button" class="ms-omni-pill" data-omni-preset="ibu1h">📊 Ibuprofen ¹H + Integrals</button>
+              <button type="button" class="ms-omni-pill" data-omni-preset="workbench">🧪 Open Workbench</button>
+              <button type="button" class="ms-omni-pill" data-omni-preset="rsi">♻️ Aspirin RSI Verifier</button>
+            </div>
           </div>
         </div>
         <div id="molecular-specimen"></div>
@@ -70,16 +78,82 @@
       </div>
     </section>
 
-    <section id="tool" class="portal-section tool-section" aria-labelledby="tool-title">
-      <span id="tool-hsqc" aria-hidden="true"></span><span id="tool-sucrose" aria-hidden="true"></span>
+    
+    <section id="studio" class="ms-studio-section" aria-label="MindSpec Interactive Studio">
+      <span id="tool" aria-hidden="true"></span>
+      <span id="tool-hsqc" aria-hidden="true"></span>
+      <span id="tool-sucrose" aria-hidden="true"></span>
+      <span id="rsi" aria-hidden="true"></span>
       <div class="portal-wrap">
-        <div class="section-heading">
-          <div>
-            <h2 id="tool-title">Spectroscopy workspace</h2>
+        <div class="ms-studio-shell">
+          <div class="ms-studio-topbar">
+            <div class="ms-studio-tabs" role="tablist" aria-label="Studio modes">
+              <button type="button" class="ms-studio-tab is-active" role="tab" aria-selected="true" data-studio-tab="chat">
+                <span class="tab-title">AI Spectroscopy Chat</span>
+                <span class="tab-sub">Chat naturally like Gemini</span>
+              </button>
+              <button type="button" class="ms-studio-tab" role="tab" aria-selected="false" data-studio-tab="workbench">
+                <span class="tab-title">Pro Workbench</span>
+                <span class="tab-sub">Multi-nucleus · HSQC · MS · IR</span>
+              </button>
+              <button type="button" class="ms-studio-tab" role="tab" aria-selected="false" data-studio-tab="rsi">
+                <span class="tab-title">RSI Closed Loop</span>
+                <span class="tab-sub">Live R1/R2/R3 verifier</span>
+              </button>
+            </div>
+            <span id="ms-studio-badge" class="ms-studio-badge">MindSpec · ¹H/¹³C Warm Pool Ready</span>
           </div>
-          <p>Start with what you have: a structure, measured peaks or a set of spectra. Each workflow lists its inputs and the result you can expect.</p>
-        </div>
-        <div class="tool-shell">
+
+          <!-- Mode 1: Gemini / ChatGPT Style AI Spectroscopy Chat -->
+          <div class="ms-studio-panel is-active" data-studio-panel="chat">
+            <div class="ms-chat-split">
+              <aside class="ms-studio-sidebar" aria-label="Guided chemistry templates">
+                <button id="ms-sidebar-new" type="button" class="ms-sidebar-new">+ New Chat</button>
+                <div>
+                  <p id="ms-sb-cat-1" class="ms-sb-group-title">Quick Predictions</p>
+                  <div class="ms-sb-list">
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 13C NMR of ethanol (CCO)" data-sidebar-prompt-zh="预测乙醇 (CCO) 的 13C NMR 碳谱">⚡ 乙醇 (CCO) ¹³C 碳谱</button>
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 1H NMR and integrals of ibuprofen" data-sidebar-prompt-zh="预测布洛芬的 1H 氢谱和积分">📊 布洛芬 ¹H + 18H 积分</button>
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 1H NMR and integrals of aspirin in CDCl3" data-sidebar-prompt-zh="预测阿司匹林在 CDCl3 中的 1H 氢谱和积分">💊 阿司匹林 ¹H 氢谱 + 积分</button>
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 13C NMR of caffeine" data-sidebar-prompt-zh="预测咖啡因的 13C 碳谱">☕ 咖啡因 ¹³C 碳谱</button>
+                  </div>
+                </div>
+                <div>
+                  <p id="ms-sb-cat-2" class="ms-sb-group-title">Heteronuclei &amp; 2D HSQC</p>
+                  <div class="ms-sb-list">
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 31P NMR of c1ccc(P(c2ccccc2)c2ccccc2)cc1" data-sidebar-prompt-zh="预测三苯基膦 c1ccc(P(c2ccccc2)c2ccccc2)cc1 的 31P 磷谱">🔬 三苯基膦 ³¹P 磷谱</button>
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 19F NMR of Fc1ccccc1" data-sidebar-prompt-zh="预测氟苯 Fc1ccccc1 的 19F 氟谱">🧪 氟苯 ¹⁹F 氟谱</button>
+                    <button type="button" class="ms-sb-item" data-sidebar-prompt="Predict 2D HSQC of CCCC#N in CDCl3" data-sidebar-prompt-zh="预测 CCCC#N 在 CDCl3 中的 2D HSQC">🗺️ CCCC#N 二维 HSQC</button>
+                  </div>
+                </div>
+                <div class="ms-sb-api-card">
+                  <strong id="ms-sb-cat-3" style="display:block;color:#0f172a;margin-bottom:4px;">Model &amp; API Mode</strong>
+                  <span id="ms-sb-api-note">Built-in warm engine runs instantly with no key. Open API Settings in the chat bar to use your own OpenAI/DeepSeek key.</span>
+                </div>
+              </aside>
+              <div class="ms-chat-main-col">
+                <div id="agent-demo">
+                  <div class="portal-wrap" style="max-width:none;padding:0;">
+                    <details class="ms-cases-disclosure">
+                      <summary id="ms-cases-summary">View 4 recorded multi-step MCP Agent Harness cases</summary>
+                      <div id="harness-showcase"></div>
+                    </details>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 2: Bohrium Style Guided Pro Workbench -->
+          <div class="ms-studio-panel" data-studio-panel="workbench" hidden>
+            <div class="ms-wb-ribbon">
+              <span id="ms-wb-step-1">① Pick a workflow</span>
+              <span>→</span>
+              <span id="ms-wb-step-2">② Enter SMILES, name, or peaks</span>
+              <span>→</span>
+              <span id="ms-wb-step-3">③ Inspect spectrum &amp; integrals</span>
+            </div>
+            <div class="tool-shell">
           <div class="tool-shell-heading">
             <span class="workspace-label">Choose a task</span>
             <span id="service-status" class="service-status" role="status"><span class="status-dot" aria-hidden="true"></span>Checking service…</span>
@@ -142,6 +216,52 @@
           </div>
           <p id="molecule-caption" aria-live="polite">Ethanol · CCO · Two distinct carbon environments.</p>
         </section>
+          </div>
+
+          <!-- Mode 3: RSI Closed-Loop Verifier & Ascend Flywheel -->
+          <div class="ms-studio-panel" data-studio-panel="rsi" hidden>
+            <div class="rsi-grid">
+          <div class="rsi-card">
+            <h3 style="margin:0 0 12px;font-size:18px;font-weight:700;color:#0f172a;">4-Stage Verifiable Self-Improvement Flywheel</h3>
+            <div class="rsi-telemetry">
+              <div class="rsi-kpi"><span>Closed-Loop Runs</span><strong id="rsi-kpi-count">—</strong></div>
+              <div class="rsi-kpi"><span>Mean Reward</span><strong id="rsi-kpi-reward">—</strong></div>
+              <div class="rsi-kpi"><span>Total Online Runs</span><strong id="rsi-kpi-runs">—</strong></div>
+            </div>
+            <div class="rsi-steps">
+              <div class="rsi-step"><div class="rsi-step-num">01</div><div><h4>Hypothesize via Agent Harness</h4><p>LLM or Direct Harness proposes candidate SMILES &amp; tool traces from measured NMR / MS / IR queries.</p></div></div>
+              <div class="rsi-step"><div class="rsi-step-num">02</div><div><h4>Forward Spectral Round-Trip</h4><p>Warm Worker Pool simulates ¹H / ¹³C shifts &amp; topological ¹H integrals in &lt; 360 ms without cold reloads.</p></div></div>
+              <div class="rsi-step"><div class="rsi-step-num">03</div><div><h4>Physical Verifier (R1 · R2 · R3)</h4><p>Scores formula/IHD (25%), ¹H proton integral conservation (25%), and optimal-matching shift MAE (50%).</p></div></div>
+              <div class="rsi-step"><div class="rsi-step-num">04</div><div><h4>Ascend 910B2 NPU Evolution</h4><p>Exports high-reward SFT traces &amp; DPO preference pairs for lightweight 2× Ascend 910B2 HCCL fine-tuning (~301 MB core models).</p></div></div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <a class="portal-button portal-button-dark" href="docs/rsi.html" target="_blank" rel="noopener">Read RSI Guide (EN) ↗</a>
+              <a class="button-secondary" href="docs/zh/rsi.html" target="_blank" rel="noopener" style="text-decoration:none;">阅读 RSI 中文文档 ↗</a>
+            </div>
+          </div>
+          <div id="rsi-live-widget" class="rsi-card"></div>
+        </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow-guide" class="ms-guide-band" aria-labelledby="ms-guide-title">
+      <div class="portal-wrap">
+        <div class="section-heading">
+          <div>
+            <span id="ms-guide-eyebrow" class="ms-section-eyebrow">30-SECOND START · GUIDED WORKFLOW</span>
+            <h2 id="ms-guide-title">Three clear steps from structure to verified spectra</h2>
+          </div>
+        </div>
+        <div class="ms-guide-grid">
+          <div class="ms-guide-card"><div class="ms-guide-num">01</div><h3 id="ms-g1-t">Natural or structured input</h3><p id="ms-g1-p">Type a molecule name, SMILES, journal peak string, or JSON—auto-normalized with zero formatting friction.</p></div>
+          <div class="ms-guide-card"><div class="ms-guide-num">02</div><h3 id="ms-g2-t">Millisecond warm inference</h3><p id="ms-g2-p">Persistent warm workers compute ¹H (with exact integrals &amp; multiplicity), ¹³C, heteronuclei, and 2D HSQC in milliseconds.</p></div>
+          <div class="ms-guide-card"><div class="ms-guide-num">03</div><h3 id="ms-g3-t">Physical RSI &amp; Ascend NPU</h3><p id="ms-g3-p">Score candidates with exact formula, ¹H integral balance, and round-trip MAE—feeding lightweight Ascend 910B2 fine-tuning.</p></div>
+        </div>
+      </div>
+    </section>
+
         </details>
       </div>
     </section>
@@ -192,43 +312,10 @@
       </div>
     </section>
 
-    <section id="agent-demo" class="portal-section agent-demo-section" aria-label="Agent Harness">
-      <div class="portal-wrap"><div id="harness-showcase"></div></div>
-    </section>
+    
 
     
-    <section id="rsi" class="portal-section rsi-section" aria-labelledby="rsi-title">
-      <div class="portal-wrap">
-        <div class="section-heading">
-          <div>
-            <span class="ms-section-eyebrow">RECURSIVE SELF-IMPROVEMENT · PHYSICAL CLOSED LOOP</span>
-            <h2 id="rsi-title">Closed-loop RSI for spectroscopy</h2>
-          </div>
-          <p>Every proposed molecule is scored against deterministic chemical laws, ¹H integral conservation, and forward-simulation MAE—turning online usage into verified SFT/DPO data for Huawei Ascend 910B2 NPU fine-tuning.</p>
-        </div>
-        <div class="rsi-grid">
-          <div class="rsi-card">
-            <h3 style="margin:0 0 12px;font-size:18px;font-weight:700;color:#0f172a;">4-Stage Verifiable Self-Improvement Flywheel</h3>
-            <div class="rsi-telemetry">
-              <div class="rsi-kpi"><span>Closed-Loop Runs</span><strong id="rsi-kpi-count">—</strong></div>
-              <div class="rsi-kpi"><span>Mean Reward</span><strong id="rsi-kpi-reward">—</strong></div>
-              <div class="rsi-kpi"><span>Total Online Runs</span><strong id="rsi-kpi-runs">—</strong></div>
-            </div>
-            <div class="rsi-steps">
-              <div class="rsi-step"><div class="rsi-step-num">01</div><div><h4>Hypothesize via Agent Harness</h4><p>LLM or Direct Harness proposes candidate SMILES &amp; tool traces from measured NMR / MS / IR queries.</p></div></div>
-              <div class="rsi-step"><div class="rsi-step-num">02</div><div><h4>Forward Spectral Round-Trip</h4><p>Warm Worker Pool simulates ¹H / ¹³C shifts &amp; topological ¹H integrals in &lt; 360 ms without cold reloads.</p></div></div>
-              <div class="rsi-step"><div class="rsi-step-num">03</div><div><h4>Physical Verifier (R1 · R2 · R3)</h4><p>Scores formula/IHD (25%), ¹H proton integral conservation (25%), and optimal-matching shift MAE (50%).</p></div></div>
-              <div class="rsi-step"><div class="rsi-step-num">04</div><div><h4>Ascend 910B2 NPU Evolution</h4><p>Exports high-reward SFT traces &amp; DPO preference pairs for lightweight 2× Ascend 910B2 HCCL fine-tuning (~301 MB core models).</p></div></div>
-            </div>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-              <a class="portal-button portal-button-dark" href="docs/rsi.html" target="_blank" rel="noopener">Read RSI Guide (EN) ↗</a>
-              <a class="button-secondary" href="docs/zh/rsi.html" target="_blank" rel="noopener" style="text-decoration:none;">阅读 RSI 中文文档 ↗</a>
-            </div>
-          </div>
-          <div id="rsi-live-widget" class="rsi-card"></div>
-        </div>
-      </div>
-    </section>
+    
 
     <section id="benchmarks" class="portal-wrap results-section" aria-label="Scientific examples and figure gallery">
       <div class="records-heading"><h2>Benchmark results</h2><a href="docs/benchmarks.html">Browse benchmarks ↗</a></div>
@@ -269,7 +356,7 @@
 
   <footer class="portal-footer">
     <div class="portal-wrap footer-layout">
-      <a class="brand footer-brand" href="#introduction"><img class="brand-motion" src="assets/brand/intern-mindspec-mark.svg" alt="" width="34" height="34"><span><b>书生·知微</b><small>MindSpec</small></span></a>
+      <a class="brand footer-brand" href="#introduction"><img class="brand-motion" src="assets/brand/intern-mindspec-mark.svg" alt="" width="34" height="34"><span><b>书生·析微</b><small>MindSpec</small></span></a>
       <p>Data and tools for molecular spectroscopy.</p>
       <div class="footer-links"><a href="https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="docs/index.html" target="_blank" rel="noopener">Documentation <span aria-hidden="true">↗</span></a><a href="docs/zh/index.html" target="_blank" rel="noopener" lang="zh">中文手册 <span aria-hidden="true">↗</span></a></div>
     </div>

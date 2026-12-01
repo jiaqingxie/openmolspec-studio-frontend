@@ -1,6 +1,6 @@
 # Recursive Self-Improvement (RSI) in MindSpec
 
-MindSpec (**书生·知微**) includes a **physical closed-loop Recursive Self-Improvement (RSI)** subsystem that turns molecular spectroscopy into a verifiable self-improving flywheel. Rather than relying on unconstrained language-model self-critique, every candidate structure or assignment is scored against exact chemical laws and MindSpec's forward spectroscopy predictors.
+MindSpec (**书生·析微**) includes a **physical closed-loop Recursive Self-Improvement (RSI)** subsystem that turns molecular spectroscopy into a verifiable self-improving flywheel. Rather than relying on unconstrained language-model self-critique, every candidate structure or assignment is scored against exact chemical laws and MindSpec's forward spectroscopy predictors.
 
 ---
 

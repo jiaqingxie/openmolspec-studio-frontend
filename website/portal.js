@@ -1,4 +1,4 @@
-/* MindSpec (书生·知微) tool workspace and dataset preview.
+/* MindSpec (书生·析微) tool workspace and dataset preview.
  * Expandable tool steps adapt the interaction in Luffy202's workspace.tsx,
  * codex/next-fastapi-migration, commit 11577df2236241ee28f7c8940faf6ebab5f78476.
  */

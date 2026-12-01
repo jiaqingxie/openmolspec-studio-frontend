@@ -160,7 +160,7 @@ MCP_TASKS |= {'vibrational.gap.ir','vibrational.gap.raman','vibrational.gap.ir_r
               'vibrational.retrieval.raman','nmr.solvent_transfer'}
 LOCAL_TASKS = SOLUTION_TASKS | { 'vibrational.forward', 'nmr.hsqc.transpeaknet'}
 TASKS = MCP_TASKS | LOCAL_TASKS
-SYSTEM = """You are the MindSpec (书生·知微) spectroscopy assistant. Answer in the user's language.
+SYSTEM = """You are the MindSpec (书生·析微) spectroscopy assistant. Answer in the user's language.
 Use the MCP tools to discover capabilities, validate a request, and run models.
 All numerical predictions must come from spectra_predict. Do not invent values.
 For prediction, always call spectra_validate first and check valid=true.
@@ -414,7 +414,7 @@ class Service:
     def status(self):
         return {
             'service': 'MindSpec tools',
-            'brand': '书生·知微 · MindSpec',
+            'brand': '书生·析微 · MindSpec',
             'version': '1.1',
             'connected': self.ready,
             'model': self.args.model if self.key else 'direct-harness (or BYOK)',
@@ -644,7 +644,8 @@ class Service:
             rec = val['records'][0]
             lines.append(f"**{smiles} · ¹³C NMR 预测结果**：" if is_zh else f"**{smiles} · ¹³C NMR prediction**:")
             for pk in rec.get('peaks', []):
-                lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm** · 原子 `{pk['atom_indices']}`")
+                ctype = f" · 类型 `{pk['multiplicity']}`" if pk.get('multiplicity') else ''
+                lines.append(f"- δ **{pk['shift_ppm']:.2f} ppm**{ctype} · 原子 `{pk['atom_indices']}`")
         elif task == 'nmr.hsqc.transpeaknet' and isinstance(val, dict):
             preds = val.get('hsqc_predicted', [])
             lines.append(f"**{smiles} · ¹H–¹³C HSQC 预测结果**（溶剂 {val.get('solvent')}，共 {len(preds)} 组交叉峰）：" if is_zh else f"**{smiles} · ¹H–¹³C HSQC** ({val.get('solvent')}, {len(preds)} cross-peaks):")
@@ -718,7 +719,7 @@ class Service:
                 name = part['function']['name']
                 arguments = json.loads(part['function']['arguments'])
                 try:
-                    if name == 'spectra_predict' and arguments.get('task') in (LOCAL_TASKS | {'nmr.forward.1H'}):
+                    if name == 'spectra_predict' and arguments.get('task') in (LOCAL_TASKS | {'nmr.forward.1H', 'nmr.forward.13C'}):
                         result = await self.tool(session, run_id, {'task': arguments['task'], 'inputs': public_inputs(arguments.get('inputs') or {})})
                         last_tool_result = result
                         result = {'completed': True, 'task': arguments['task'], 'result': result}
@@ -758,10 +759,17 @@ class Service:
             self.event(run_id, 'tool_end', {'id': token, 'name': task, 'result': cached, 'elapsed_seconds': 0.002, 'cache_hit': True})
             return cached
         peak_dir = None
-        if self.peak_root and task in ('nmr.forward.1H', 'nmr.forward.13C'):
-            candidate = self.peak_root / task.rsplit('.', 1)[1]
-            if (candidate / 'model.json').is_file():
-                peak_dir = candidate.resolve()
+        if task in ('nmr.forward.1H', 'nmr.forward.13C'):
+            nuc = task.rsplit('.', 1)[1]
+            candidates = []
+            if self.peak_root:
+                candidates.append(self.peak_root / nuc)
+            if self.assignment_root:
+                candidates.append(self.assignment_root / f'{nuc}-assigned')
+            for candidate in candidates:
+                if (candidate / 'model.json').is_file():
+                    peak_dir = candidate.resolve()
+                    break
         if task == 'nmr.verify.closed_loop':
             token = str(uuid.uuid4())
             norm_inputs = dict(inputs or {})
@@ -844,6 +852,23 @@ class Service:
             async with ClientSession(reader, writer, read_timeout_seconds=600) as session:
                 await session.initialize(); self.ready = True
                 print('MindSpec MCP + Warm Worker Pool connected; service ready.', flush=True)
+                async def _prewarm_models():
+                    for _nuc, _dir in (
+                        ('1H', self.peak_root / '1H' if self.peak_root else None),
+                        ('13C', self.assignment_root / '13C-assigned' if self.assignment_root else None),
+                    ):
+                        if _dir and (_dir / 'model.json').is_file():
+                            try:
+                                await asyncio.to_thread(
+                                    self.local_worker,
+                                    'online_api.peak_spectrum',
+                                    dict(model_dir=str(_dir.resolve()), nucleus=_nuc, smiles='CCO', solvent='CDCl3'),
+                                    self.args.solution_python,
+                                )
+                                print(f'Prewarmed MindSpec {_nuc} warm worker.', flush=True)
+                            except Exception as _e:
+                                print(f'Prewarm {_nuc} skipped: {_e}', flush=True)
+                asyncio.create_task(_prewarm_models())
                 while True:
                     run_id, payload = await self.queue.get()
                     with self.lock:
