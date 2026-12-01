@@ -38,7 +38,7 @@
         "kind": "regression",
         "failure_mode": "HIGH_LEVERAGE_SUBCLASS_ERROR",
         "selected_operator": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "selected_operator_zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "selected_operator_zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "loocv_mae_ppm": 0.536,
         "heldout_mae_before": 1.69,
         "heldout_mae_after": 0.493,
@@ -53,7 +53,7 @@
         "kind": "regression",
         "failure_mode": "HETEROATOM_OXIDATION_BIAS",
         "selected_operator": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "selected_operator_zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "selected_operator_zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "loocv_mae_ppm": 0.203,
         "heldout_mae_before": 0.734,
         "heldout_mae_after": 0.25,
@@ -69,7 +69,7 @@
         "kind": "regression",
         "failure_mode": "HIGH_LEVERAGE_SUBCLASS_ERROR",
         "selected_operator": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "selected_operator_zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "selected_operator_zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "loocv_mae_ppm": 0.683,
         "heldout_mae_before": 3.422,
         "heldout_mae_after": 1.378,
@@ -86,7 +86,7 @@
         "kind": "retrieval",
         "failure_mode": "CROSS_MODAL_ISOMER_COLLISION",
         "selected_operator": "FORWARD_INVERSE_CYCLE_RERANK",
-        "selected_operator_zh": "双轴协同：InfoNCE 对比微调 × 正向 ¹³C 物理闭环重排",
+        "selected_operator_zh": "流程+模型协同：InfoNCE 对比微调 × 正向 ¹³C 物理闭环重排",
         "heldout_mrr_before": 0.5501,
         "heldout_mrr_after": 0.9375,
         "gain_pct": 70.4,
@@ -397,7 +397,7 @@
       },
       "bilevel_operator": {
         "selected": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "en": "Bi-Level Co-Evolution: Residual-Weighted NPU Tuning × Physics Head",
         "causal_features": [
           "hammett_para_resonance",
@@ -659,7 +659,7 @@
       },
       "bilevel_operator": {
         "selected": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "en": "Bi-Level Co-Evolution: Residual-Weighted NPU Tuning × Physics Head",
         "causal_features": [
           "target_gasteiger_q",
@@ -904,7 +904,7 @@
       },
       "bilevel_operator": {
         "selected": "BILEVEL_COEVOLVE_GNN_PHYS",
-        "zh": "双轴协同：残差加权 NPU 微调 × 物理电子残差头",
+        "zh": "流程+模型协同：残差加权 NPU 微调 × 物理电子残差头",
         "en": "Bi-Level Co-Evolution: Residual-Weighted NPU Tuning × Physics Head",
         "causal_features": [
           "hammett_para_resonance",
@@ -1127,7 +1127,7 @@
       },
       "bilevel_operator": {
         "selected": "FORWARD_INVERSE_CYCLE_RERANK",
-        "zh": "双轴协同：InfoNCE 对比微调 × 正向 ¹³C 物理闭环重排",
+        "zh": "流程+模型协同：InfoNCE 对比微调 × 正向 ¹³C 物理闭环重排",
         "en": "Bi-Level Co-Evolution: InfoNCE Alignment × Forward ¹³C Cycle Re-Ranking",
         "cycle_weight": 0.45,
         "transferred_memory_from": [

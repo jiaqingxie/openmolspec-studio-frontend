@@ -171,14 +171,14 @@
 
     const bestLabel = bestP
       ? `<line x1="${bestP.x.toFixed(1)}" y1="18" x2="${bestP.x.toFixed(1)}" y2="104" stroke="#0f766e" stroke-dasharray="3 3" opacity="0.55"/>
-         <text x="${Math.min(Math.max(bestP.x, 76), 305).toFixed(1)}" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">${zh ? '双轴最优' : 'SpecRSI Best'}: ${bestP.v}</text>`
+         <text x="${Math.min(Math.max(bestP.x, 76), 305).toFixed(1)}" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">${zh ? 'SpecRSI 最优' : 'SpecRSI Best'}: ${bestP.v}</text>`
       : '';
 
     return `
       <div class="ms-exp-chart">
         <div class="ms-exp-sub">${isRet
-          ? (zh ? '留出集 MRR 演化（内轴 InfoNCE → 外轴正向 ¹³C 闭环重排）' : 'Held-Out MRR (Inner InfoNCE → Outer ¹³C Cycle Re-Rank)')
-          : (zh ? '留出集 MAE 演化 (ppm，内轴 NPU 微调 → 双轴物理残差协同)' : 'Held-Out MAE (ppm, Inner NPU → Bi-Level Physics Residual)')}</div>
+          ? (zh ? '留出集 MRR 演化（NPU 微调 → 正向 ¹³C 闭环重排）' : 'Held-Out MRR (NPU Tuning → Forward ¹³C Cycle Re-Rank)')
+          : (zh ? '留出集 MAE 演化 (ppm，NPU 微调 → 流程+模型协同)' : 'Held-Out MAE (ppm, NPU Tuning → Workflow + Model Co-Evolution)')}</div>
         <svg viewBox="0 0 380 132" style="width:100%;height:auto;">
           <line x1="36" y1="24" x2="360" y2="24" stroke="#e2e8f0" stroke-dasharray="3 3"/>
           <line x1="36" y1="64" x2="360" y2="64" stroke="#e2e8f0" stroke-dasharray="3 3"/>
@@ -221,7 +221,7 @@
           <div class="ms-exp-kpi">
             <span>${zh ? '异核 4 任务平均 MAE 降幅' : '4-Nucleus Mean MAE Drop'}</span>
             <strong><em>-${avgBiDrop}%</em></strong>
-            <small>${zh ? `对比单轴权重微调 (-${avgWoDrop}%) · 严格零留出泄露` : `vs Weight-Only (-${avgWoDrop}%) · Zero leakage`}</small>
+            <small>${zh ? `对比仅调权重 (-${avgWoDrop}%) · 严格零留出泄露` : `vs Weight-Only (-${avgWoDrop}%) · Zero leakage`}</small>
           </div>
           <div class="ms-exp-kpi">
             <span>${zh ? '¹⁹F 难点突破（物理归因）' : '¹⁹F Breakthrough (Attribution)'}</span>
@@ -241,15 +241,15 @@
         </div>
 
         <div class="ms-exp-overview-wrap">
-          <div class="ms-exp-sub">${zh ? '三方消融实测总表：Baseline vs 单轴权重微调 vs 双轴物理归因 SpecRSI（点击任意行查看白盒诊断与逐分子对比）' : '3-Way Ablation: Baseline vs Single-Axis Weight-Only RSI vs Physics-Attributed Bi-Level SpecRSI (Click any row)'}</div>
+          <div class="ms-exp-sub">${zh ? '三方消融实测总表：Baseline vs 仅调模型权重 vs 物理归因 SpecRSI（点击任意行查看白盒诊断与逐分子对比）' : '3-Way Ablation: Baseline vs Weight-Only RSI vs Physics-Guided SpecRSI (Click any row)'}</div>
           <table class="ms-exp-table ms-exp-summary-table">
             <thead>
               <tr>
                 <th>${zh ? '谱学任务' : 'Task'}</th>
-                <th>${zh ? '白盒物理归因与算子' : 'White-Box Attribution & Operator'}</th>
+                <th>${zh ? '白盒物理归因与改法' : 'White-Box Attribution & Fix'}</th>
                 <th>${zh ? '基线 Baseline' : 'Baseline'}</th>
-                <th>${zh ? '单轴权重 RSI' : 'Weight-Only'}</th>
-                <th>${zh ? '双轴 SpecRSI（本文）' : 'Bi-Level SpecRSI'}</th>
+                <th>${zh ? '仅调权重 RSI' : 'Weight-Only'}</th>
+                <th>${zh ? 'SpecRSI（流程+模型协同）' : 'SpecRSI (Co-Evolve)'}</th>
                 <th>${zh ? '耗时' : 'NPU'}</th>
               </tr>
             </thead>
@@ -340,9 +340,9 @@
       </div>
     ` : `
       <div class="ms-exp-kpi">
-        <span>${zh ? '双轴 SpecRSI 留出 MAE' : 'Bi-Level SpecRSI MAE'}</span>
+        <span>${zh ? 'SpecRSI 留出集 MAE' : 'SpecRSI Held-Out MAE'}</span>
         <strong>${d.mae_before_ppm} → <em>${d.mae_after_ppm} ppm</em></strong>
-        <small>${zh ? `降幅 -${d.mae_reduction_pct}%（单轴权重微调为 ${ab.weight_only_rsi_mae_ppm} ppm）` : `-${d.mae_reduction_pct}% (Weight-Only: ${ab.weight_only_rsi_mae_ppm} ppm)`}</small>
+        <small>${zh ? `降幅 -${d.mae_reduction_pct}%（仅调权重为 ${ab.weight_only_rsi_mae_ppm} ppm）` : `-${d.mae_reduction_pct}% (Weight-Only: ${ab.weight_only_rsi_mae_ppm} ppm)`}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? '留出集 RSI 物理奖励' : 'Held-Out RSI Reward'}</span>
@@ -364,7 +364,7 @@
     const tableHtml = isRet ? `
       <div class="ms-exp-sub">${zh ? `${heldRows.length} 个未见药物/异构体在 24 分子候选库中的检索排序对比` : `${heldRows.length} Unseen Drugs/Isomers Ranked in 24-Molecule Gallery`}</div>
       <table class="ms-exp-table">
-        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '基线排名' : 'Base Rank'}</th><th>${zh ? '双轴 SpecRSI' : 'Bi-Level Rank'}</th><th>${zh ? '正向 ¹³C 闭环 MAE' : 'Cycle ¹³C MAE'}</th></tr></thead>
+        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '基线排名' : 'Base Rank'}</th><th>${zh ? 'SpecRSI 排名' : 'SpecRSI Rank'}</th><th>${zh ? '正向 ¹³C 闭环 MAE' : 'Cycle ¹³C MAE'}</th></tr></thead>
         <tbody>
           ${heldRows.map((r, i) => {
             const b = baseRows[i] || {};
@@ -380,7 +380,7 @@
     ` : `
       <div class="ms-exp-sub">${zh ? `${heldRows.length} 个严格未见留出分子（未参与归因与微调）前后对比` : `${heldRows.length} Strictly Unseen Held-Out Compounds (Before vs After SpecRSI)`}</div>
       <table class="ms-exp-table">
-        <thead><tr><th>${zh ? '分子' : 'Compound'}</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '基线预测' : 'Baseline'}</th><th>${zh ? '双轴 SpecRSI' : 'Bi-Level SpecRSI'}</th></tr></thead>
+        <thead><tr><th>${zh ? '分子' : 'Compound'}</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '基线预测' : 'Baseline'}</th><th>${zh ? 'SpecRSI 预测' : 'SpecRSI'}</th></tr></thead>
         <tbody>
           ${heldRows.map((r, i) => {
             const b = baseRows[i] || {};
@@ -429,8 +429,8 @@
         <div class="ms-flow-card ms-specrsi-arch-card">
           <div class="ms-flow-head">
             <div>
-              <span class="ms-flow-eyebrow">ORIGINAL PARADIGM · PHYSICS-ATTRIBUTED BI-LEVEL SpecRSI</span>
-              <h4>${zh ? '书生·析微 原创架构：物理归因驱动的双轴谱学自进化（SpecRSI）' : 'MindSpec Original Paradigm: Physics-Attributed Bi-Level SpecRSI'}</h4>
+              <span class="ms-flow-eyebrow">ORIGINAL PARADIGM · PHYSICS-GUIDED SpecRSI</span>
+              <h4>${zh ? '书生·析微 原创架构：物理归因谱学自进化（SpecRSI · 流程与模型协同）' : 'MindSpec Original Paradigm: Physics-Guided SpecRSI (Workflow + Model Co-Evolution)'}</h4>
             </div>
             <span class="ms-flow-pill is-live">${zh ? '超越黑箱工作流搜索 · 华为昇腾 910B2 实测' : 'Beyond Black-Box Search · Ascend 910B2 Verified'}</span>
           </div>
@@ -463,10 +463,10 @@
             <div class="ms-exp-top">
               <div>
                 <span class="ms-flow-eyebrow">REAL ASCEND 910B2 3-WAY ABLATION · 华为昇腾 910B2 三方消融实证</span>
-                <h4>${zh ? '5 大谱学任务三方对照：Baseline vs 单轴权重 RSI vs 双轴物理归因 SpecRSI' : '5-Task 3-Way Ablation: Baseline vs Weight-Only RSI vs Bi-Level SpecRSI'}</h4>
+                <h4>${zh ? '5 大谱学任务三方对照：Baseline vs 仅调模型权重 vs 物理归因 SpecRSI' : '5-Task 3-Way Ablation: Baseline vs Weight-Only RSI vs Physics-Guided SpecRSI'}</h4>
                 <p>${zh
-                  ? `在华为昇腾 910B2 (npu:0) 上对 5 项任务执行严格无泄露消融：白盒归因自动诊断物理病因并通过适应集 LOOCV 选出最优双轴算子——攻克单轴微调失效的 ¹⁹F 长程共轭难题（-5.1% → -41.8%），并将 ¹H/¹³C 异构体检索 Top-1 零样本物理重排翻倍至 75%、双轴协同达 87.5%（Top-3 100%）。`
-                  : `Strict zero-leakage ablation across 5 tasks on Huawei Ascend 910B2 (npu:0): white-box attribution diagnoses physical failure modes and selects bi-level operators via adaptation LOOCV—crushing the ¹⁹F bottleneck (-5.1% → -41.8%), doubling ¹H/¹³C Top-1 zero-shot to 75% via forward ¹³C cycle re-ranking, and reaching 87.5% Top-1 / 100% Top-3.`}</p>
+                  ? `在华为昇腾 910B2 (npu:0) 上对 5 项任务执行严格无泄露消融：先用白盒归因诊断物理病因，再联动外层物理修正与内层 NPU 微调——攻克仅调权重失效的 ¹⁹F 长程共轭难题（-5.1% → -41.8%），并将 ¹H/¹³C 异构体检索 Top-1 零样本物理重排翻倍至 75%、协同进化达 87.5%（Top-3 100%）。`
+                  : `Strict zero-leakage ablation across 5 tasks on Huawei Ascend 910B2 (npu:0): white-box attribution diagnoses physical failure modes and co-evolves workflow fixes + NPU weights—crushing the ¹⁹F bottleneck (-5.1% → -41.8%), doubling ¹H/¹³C Top-1 zero-shot to 75%, and reaching 87.5% Top-1 / 100% Top-3.`}</p>
               </div>
               <span class="ms-exp-hw">Huawei Ascend 910B2 · 5 Tasks · ${totalSec}s</span>
             </div>
