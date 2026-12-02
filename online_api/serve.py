@@ -951,8 +951,10 @@ class Service:
                     break
 
         peaks_ppm = (embedded or {}).get('peaks_ppm')
-        if peaks_ppm is None and ('指认' in text or 'assign' in lower or '验证' in text or 'verify' in lower or 'ppm' in lower):
-            nums = parse_peaks_list(re.sub(r'[A-Za-z][A-Za-z0-9()=#\[\]]{2,}', ' ', text))
+        if peaks_ppm is None and ('指认' in text or '归属' in text or 'assign' in lower or '验证' in text or 'verify' in lower or 'ppm' in lower):
+            cleaned_for_peaks = re.sub(r'(?i)\b(?:1h|13c|31p|19f|11b|29si|15n|2d|1d)\b', ' ', text)
+            cleaned_for_peaks = re.sub(r'[A-Za-z][A-Za-z0-9()=#\[\]@+\-]{2,}', ' ', cleaned_for_peaks)
+            nums = parse_peaks_list(cleaned_for_peaks)
             if isinstance(nums, list) and len(nums) >= 2:
                 peaks_ppm = nums
 
@@ -1031,11 +1033,12 @@ class Service:
                     h_in['hsqc_peaks'] = embedded['hsqc_peaks']
                 planned.append(('nmr.hsqc.transpeaknet', h_in))
             if wants_assign:
-                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|h谱|氢谱|质子)', lower) else '13C')
+                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|¹h|h谱|氢谱|质子)', lower) else '13C')
                 planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
-            if wants_1h:
+            wants_explicit_predict = ('预测' in text or '模拟' in text or 'predict' in lower)
+            if wants_1h and (not wants_assign or wants_explicit_predict):
                 planned.append(('nmr.forward.1H', dict(base_in)))
-            if wants_13c:
+            if wants_13c and (not wants_assign or wants_explicit_predict):
                 planned.append(('nmr.forward.13C', dict(base_in)))
             if wants_31p:
                 planned.append(('nmr.forward.31P', dict(base_in)))
@@ -1236,13 +1239,14 @@ class Service:
             'recognized_molecule': info['mol_label'],
             'recognized_smiles': info['smiles'],
             'recognized_solvent': info['solvent'],
-            'detected_peaks_count': len(info['peaks_ppm']) if isinstance(info['peaks_ppm'], list) else 0,
+            'detected_peaks_ppm': info['peaks_ppm'],
             'suggested_tasks': [t for t, _ in info['plan']],
+            'suggested_calls': [{'task': t, 'inputs': inp} for t, inp in info['plan']],
             'mode': info['mode'],
         }
         messages = [
             {'role': 'system', 'content': SYSTEM},
-            {'role': 'system', 'content': 'Pre-Harness analysis hint (verify or refine if needed): ' + json.dumps(pre_hint, ensure_ascii=False)},
+            {'role': 'system', 'content': 'Pre-Harness analysis (prefer calling these exact suggested_calls via spectra_predict when applicable, especially nmr.assignment when peaks_ppm are detected): ' + json.dumps(pre_hint, ensure_ascii=False)},
             {'role': 'system', 'content': 'Currently available MCP tasks: ' + json.dumps(self._cached_catalog, ensure_ascii=False)},
         ]
         for turn in payload.get('history') or []:
