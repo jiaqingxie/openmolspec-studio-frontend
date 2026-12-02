@@ -470,12 +470,12 @@
             <div class="ms-exp-top">
               <div>
                 <span class="ms-flow-eyebrow">REAL ASCEND 910B2 3-WAY ABLATION · 华为昇腾 910B2 三方消融实证</span>
-                <h4>${zh ? '5 大谱学任务三方对照：Baseline vs 仅调模型权重 vs 物理归因 SpecRSI' : '5-Task 3-Way Ablation: Baseline vs Weight-Only RSI vs Physics-Guided SpecRSI'}</h4>
+                <h4>${zh ? `${tasks.length} 大谱学任务三方对照：Baseline vs 仅调模型权重 vs 物理归因 SpecRSI` : `${tasks.length}-Task 3-Way Ablation: Baseline vs Weight-Only RSI vs Physics-Guided SpecRSI`}</h4>
                 <p>${zh
-                  ? `在华为昇腾 910B2 (npu:0) 上对 5 项任务执行严格无泄露消融：先用白盒归因诊断物理病因，再联动外层物理修正与内层 NPU 微调——攻克仅调权重失效的 ¹⁹F 长程共轭难题（-5.1% → -41.8%），并将 ¹H/¹³C 异构体检索 Top-1 零样本物理重排翻倍至 75%、协同进化达 87.5%（Top-3 100%）。`
-                  : `Strict zero-leakage ablation across 5 tasks on Huawei Ascend 910B2 (npu:0): white-box attribution diagnoses physical failure modes and co-evolves workflow fixes + NPU weights—crushing the ¹⁹F bottleneck (-5.1% → -41.8%), doubling ¹H/¹³C Top-1 zero-shot to 75%, and reaching 87.5% Top-1 / 100% Top-3.`}</p>
+                  ? `在华为昇腾 910B2 (npu:0) 上对 ${tasks.length} 项任务执行严格无泄露消融：白盒归因攻克仅调权重失效的 ¹⁹F 长程共轭难题（-5.1% → -41.8%）；在 32 分子复杂天然产物与多环药物同分异构体难库中，SpecRSI 流程+模型协同将 MRR 从 0.2707 拉升至 0.7500（+177.1%，Top-3 100%），让吲哚美辛 #29→#1、萘普生 #9→#1、槲皮素 #16→#2！`
+                  : `Strict zero-leakage ablation across ${tasks.length} tasks on Huawei Ascend 910B2 (npu:0): white-box attribution crushes the ¹⁹F bottleneck (-5.1% → -41.8%), and on a 32-molecule hard natural product & drug exact-isomer gallery, SpecRSI Co-Evolution lifts MRR from 0.2707 → 0.7500 (+177.1%, Top-3 100%), jumping Indomethacin #29→#1 and Naproxen #9→#1.`}</p>
               </div>
-              <span class="ms-exp-hw">Huawei Ascend 910B2 · 5 Tasks · ${totalSec}s</span>
+              <span class="ms-exp-hw">Huawei Ascend 910B2 · ${tasks.length} Tasks · ${totalSec}s</span>
             </div>
 
             <div class="ms-exp-tabs" role="tablist">
