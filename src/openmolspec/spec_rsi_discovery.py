@@ -38,7 +38,6 @@ _FORBIDDEN_AST_NODES = (
     ast.AsyncFor,
     ast.AsyncFunctionDef,
     ast.ClassDef,
-    ast.Try,
     ast.Raise,
     ast.Delete,
 )
@@ -61,8 +60,8 @@ _SAFE_BUILTINS = {
 
 def validate_feature_ast(code: str) -> tuple[bool, str]:
     """Statically audit LLM-generated Python code before execution."""
-    if not code or len(code) > 4500:
-        return False, "Code missing or exceeds 4500-char limit"
+    if not code or len(code) > 12000:
+        return False, "Code missing or exceeds 12000-char limit"
     try:
         tree = ast.parse(code)
     except SyntaxError as exc:
@@ -89,14 +88,17 @@ def compile_sandboxed_feature(code: str):
     if not ok:
         raise ValueError(f"Sandbox rejected code: {reason}")
 
+    from collections import deque
+
     env = {
-        "__builtins__": _SAFE_BUILTINS,
+        "__builtins__": {**_SAFE_BUILTINS, "Exception": Exception, "ValueError": ValueError, "KeyError": KeyError, "TypeError": TypeError},
         "Chem": Chem,
         "AllChem": AllChem,
         "Crippen": Crippen,
         "Descriptors": Descriptors,
         "rdMolDescriptors": rdMolDescriptors,
         "math": math,
+        "deque": deque,
     }
     exec(compile(code, "<spec_rsi_hypothesis>", "exec"), env, env)  # noqa: S102
     fn = env.get("compute_feature")
@@ -327,7 +329,7 @@ _DISCOVERY_SYSTEM_PROMPT = """You are MindSpec SpecRSI, an autonomous NMR spectr
 You are given an Error Notebook showing molecules where a neural NMR shift predictor made errors (residual = exp_ppm - pred_ppm).
 Your task:
 1. Inspect the molecular structures (SMILES) and their signed residuals. Independently formulate a chemical-physics hypothesis explaining why the model systematically over- or under-predicts these molecules.
-2. Write ONE self-contained Python function `def compute_feature(mol, target_idx):` that returns a single finite `float` quantifying your hypothesis using ONLY pre-imported `Chem`, `AllChem`, `Crippen`, `Descriptors`, `rdMolDescriptors`, `math` (NO `import` statements, NO file/OS/dunder access).
+2. Write ONE concise, self-contained Python function `def compute_feature(mol, target_idx):` that returns a single finite `float` quantifying your hypothesis using ONLY pre-imported `Chem`, `AllChem`, `Crippen`, `Descriptors`, `rdMolDescriptors`, `math`, `deque` (NO `import` statements, NO file/OS/dunder access).
 3. Return STRICT JSON ONLY:
 {"hypothesis_zh": "...", "hypothesis_en": "...", "feature_name": "snake_case_name", "code": "def compute_feature(mol, target_idx):\\n    ..."}"""
 
@@ -343,7 +345,7 @@ def _extract_json_block(text: str) -> dict:
     return json.loads(raw)
 
 
-def _call_openai_compat(base_url: str, api_key: str, model: str, messages: list[dict], timeout: int = 45) -> dict:
+def _call_openai_compat(base_url: str, api_key: str, model: str, messages: list[dict], timeout: int = 120) -> dict:
     url = base_url.rstrip("/")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
