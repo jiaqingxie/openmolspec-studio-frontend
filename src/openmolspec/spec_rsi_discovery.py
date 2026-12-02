@@ -324,10 +324,10 @@ def blind_universal_discovery(
 
 # ==================== 3. LLM AGENT HARNESS AUTONOMOUS HYPOTHESIS -> CODE DISCOVERY ====================
 _DISCOVERY_SYSTEM_PROMPT = """You are MindSpec SpecRSI, an autonomous NMR spectroscopy scientist.
-You are given an Error Notebook showing molecules where a neural NMR shift predictor made errors (signed_err = exp_ppm - pred_ppm).
+You are given an Error Notebook showing molecules where a neural NMR shift predictor made errors (residual = exp_ppm - pred_ppm).
 Your task:
-1. Inspect the molecular structures (SMILES) and their signed errors. Independently discover the underlying chemical-physics cause (e.g., conjugated para/ortho electronic shielding, inductive effect, heteroatom lone-pair/oxidation state, hybridization, ring currents, steric hindrance).
-2. Write ONE self-contained Python function `def compute_feature(mol, target_idx):` that returns a single finite `float` capturing that physical mechanism using ONLY pre-imported `Chem`, `AllChem`, `Crippen`, `Descriptors`, `rdMolDescriptors`, `math` (NO `import` statements, NO file/OS/dunder access).
+1. Inspect the molecular structures (SMILES) and their signed residuals. Independently formulate a chemical-physics hypothesis explaining why the model systematically over- or under-predicts these molecules.
+2. Write ONE self-contained Python function `def compute_feature(mol, target_idx):` that returns a single finite `float` quantifying your hypothesis using ONLY pre-imported `Chem`, `AllChem`, `Crippen`, `Descriptors`, `rdMolDescriptors`, `math` (NO `import` statements, NO file/OS/dunder access).
 3. Return STRICT JSON ONLY:
 {"hypothesis_zh": "...", "hypothesis_en": "...", "feature_name": "snake_case_name", "code": "def compute_feature(mol, target_idx):\\n    ..."}"""
 
