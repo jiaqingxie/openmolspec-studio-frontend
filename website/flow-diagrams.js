@@ -491,12 +491,13 @@
                     <option value="31P">³¹P 磷谱错题本</option>
                     <option value="29Si">²⁹Si 硅谱错题本</option>
                   </select>
-                  <button type="button" id="ms-disc-blind-btn" class="ms-chat-hdr-btn">${zh ? '运行 210+ 通用 RDKit 盲筛（免 Key）' : 'Run 210+ Blind RDKit (No Key)'}</button>
-                  <button type="button" id="ms-disc-llm-btn" class="ms-chat-send" style="padding:7px 14px;font-size:12.5px;">${zh ? '用 DeepSeek Key 自主写代码发现' : 'Run DeepSeek Code Discovery'}</button>
+                  <button type="button" id="ms-disc-blind-btn" class="ms-chat-hdr-btn">${zh ? '210+ 通用 RDKit 盲筛' : '210+ Blind RDKit'}</button>
+                  <button type="button" id="ms-disc-llm-btn" class="ms-chat-send" style="padding:7px 14px;font-size:12.5px;">${zh ? '一键 DeepSeek 自主写代码发现' : 'Run Live DeepSeek Discovery'}</button>
+                  <button type="button" id="ms-disc-cfg-btn" class="ms-chat-hdr-btn">${zh ? '⚙ 自定义 Key/模型' : '⚙ Custom Key'}</button>
                 </div>
               </div>
               <div id="ms-disc-key-row" class="ms-disc-key-row" hidden>
-                <input id="ms-disc-key" type="password" placeholder="${zh ? '粘贴 DeepSeek API Key (sk-...，仅本次请求透传，不落盘)' : 'Paste DeepSeek API Key (sk-..., ephemeral only)'}">
+                <input id="ms-disc-key" type="password" placeholder="${zh ? '留空即用后端已配官方 DeepSeek Key，也可填自定义 sk-...' : 'Leave blank to use server DeepSeek key, or paste custom sk-...'}">
                 <input id="ms-disc-base" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1">
                 <input id="ms-disc-model" type="text" value="deepseek-chat" placeholder="deepseek-chat / deepseek-reasoner">
                 <button type="button" id="ms-disc-llm-go" class="ms-chat-send" style="padding:7px 14px;font-size:12.5px;">${zh ? '开始 3 轮自主反思' : 'Start 3-Round Loop'}</button>
@@ -524,6 +525,7 @@
   async function wireDiscoveryLab(zh) {
     const blindBtn = document.getElementById('ms-disc-blind-btn');
     const llmBtn = document.getElementById('ms-disc-llm-btn');
+    const cfgBtn = document.getElementById('ms-disc-cfg-btn');
     const llmGo = document.getElementById('ms-disc-llm-go');
     const keyRow = document.getElementById('ms-disc-key-row');
     const keyEl = document.getElementById('ms-disc-key');
@@ -595,18 +597,23 @@
       }
     }
 
-    blindBtn.addEventListener('click', () => callDiscover({ mode: 'blind_rdkit', nucleus: nucEl.value }));
-    llmBtn.addEventListener('click', () => {
-      if (keyRow) keyRow.hidden = !keyRow.hidden;
+    const runLlm = () => callDiscover({
+      mode: 'llm_deepseek',
+      nucleus: nucEl.value,
+      api_key: keyEl ? keyEl.value.trim() : '',
+      api_base: baseEl ? baseEl.value.trim() : 'https://api.deepseek.com/v1',
+      model: modelEl ? modelEl.value.trim() : 'deepseek-chat',
     });
+
+    blindBtn.addEventListener('click', () => callDiscover({ mode: 'blind_rdkit', nucleus: nucEl.value }));
+    llmBtn.addEventListener('click', runLlm);
+    if (cfgBtn) {
+      cfgBtn.addEventListener('click', () => {
+        if (keyRow) keyRow.hidden = !keyRow.hidden;
+      });
+    }
     if (llmGo) {
-      llmGo.addEventListener('click', () => callDiscover({
-        mode: 'llm_deepseek',
-        nucleus: nucEl.value,
-        api_key: keyEl ? keyEl.value.trim() : '',
-        api_base: baseEl ? baseEl.value.trim() : 'https://api.deepseek.com/v1',
-        model: modelEl ? modelEl.value.trim() : 'deepseek-chat',
-      }));
+      llmGo.addEventListener('click', runLlm);
     }
   }
 

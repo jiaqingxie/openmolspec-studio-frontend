@@ -1512,23 +1512,28 @@ def handler(service):
                     if not isinstance(payload, dict):
                         raise ValueError('JSON object required')
                     mode = str(payload.get('mode') or 'blind_rdkit').strip().lower()
+                    disc_payload = dict(payload)
                     if mode == 'llm_deepseek':
-                        base_url = str(payload.get('api_base') or 'https://api.deepseek.com/v1').strip()
+                        base_url = str(disc_payload.get('api_base') or service.args.base_url or 'https://api.deepseek.com/v1').strip()
                         parsed_u = urllib.parse.urlparse(base_url)
                         host = (parsed_u.hostname or '').lower()
                         blocked = ('127.', '10.', '192.168.', '169.254.', '0.', '172.16.', '172.17.', '172.18.', '172.19.', '172.2', '172.30.', '172.31.')
                         if parsed_u.scheme not in ('https', 'http') or not host or host in ('localhost', '::1', '0.0.0.0') or host.startswith(blocked) or host.endswith(('.local', '.internal', '.svc')):
                             raise ValueError('Provider api_base cannot target local or private network addresses')
-                        if not str(payload.get('api_key') or '').strip():
+                        eff_key = str(disc_payload.get('api_key') or '').strip() or (service.key or '')
+                        if not eff_key:
                             raise ValueError('Please provide your DeepSeek / OpenAI API key')
+                        disc_payload['api_key'] = eff_key
+                        disc_payload['api_base'] = base_url
+                        disc_payload['model'] = str(disc_payload.get('model') or service.args.model or 'deepseek-chat').strip()[:128]
                     py_bin = service.args.solution_python or sys.executable
                     nb_path = str(ROOT / 'website/assets/error-notebooks.json')
                     env = dict(os.environ)
                     env['PYTHONPATH'] = str(ROOT / 'src') + (':' + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
                     proc = subprocess.run(
                         [py_bin, '-m', 'openmolspec.spec_rsi_discovery', '--stdin', '--notebooks', nb_path],
-                        input=json.dumps(payload, ensure_ascii=False),
-                        text=True, capture_output=True, timeout=90, env=env,
+                        input=json.dumps(disc_payload, ensure_ascii=False),
+                        text=True, capture_output=True, timeout=180, env=env,
                     )
                     if proc.returncode != 0:
                         err_msg = (proc.stderr or proc.stdout or 'Discovery worker failed').strip().splitlines()[-1]
