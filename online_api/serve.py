@@ -1016,10 +1016,10 @@ class Service:
         asks_assign_kw = ('指认' in text or '归属' in text or 'assign' in lower)
         wants_assign = asks_assign_kw and bool(peaks_ppm)
         wants_verify = ('rsi' in lower or '闭环' in text or '验证' in text or 'verify' in lower) and bool(peaks_ppm)
-        wants_1h = bool(re.search(r'(?:1h|¹h|氢谱|质子谱|(?<![a-z0-9])h\s*谱|积分|integral)', lower))
-        wants_13c = bool(re.search(r'(?:13c|¹³c|碳谱|(?<![a-z0-9])c\s*谱)', lower))
-        wants_31p = bool(re.search(r'(?:31p|³¹p|磷谱|(?<![a-z0-9])p\s*谱)', lower))
-        wants_19f = bool(re.search(r'(?:19f|¹⁹f|氟谱|(?<![a-z0-9])f\s*谱)', lower))
+        wants_1h = bool(re.search(r'(?:1h|¹h|氢谱|氢峰|质子谱|(?<![a-z0-9])h\s*(?:谱|峰)|积分|integral)', lower))
+        wants_13c = bool(re.search(r'(?:13c|¹³c|碳谱|碳峰|(?<![a-z0-9])c\s*(?:谱|峰))', lower))
+        wants_31p = bool(re.search(r'(?:31p|³¹p|磷谱|磷峰|(?<![a-z0-9])p\s*(?:谱|峰))', lower))
+        wants_19f = bool(re.search(r'(?:19f|¹⁹f|氟谱|氟峰|(?<![a-z0-9])f\s*(?:谱|峰))', lower))
         wants_11b = bool(re.search(r'(?:11b|¹¹b|硼谱)', lower))
         wants_29si = bool(re.search(r'(?:29si|²⁹si|硅谱)', lower))
         wants_any_spec = any([wants_hsqc, asks_assign_kw, wants_verify, wants_1h, wants_13c, wants_31p, wants_19f, wants_11b, wants_29si, 'nmr' in lower, '核磁' in text, '峰位' in text, '谱峰' in text, '预测' in text, 'predict' in lower])
@@ -1033,7 +1033,7 @@ class Service:
                     h_in['hsqc_peaks'] = embedded['hsqc_peaks']
                 planned.append(('nmr.hsqc.transpeaknet', h_in))
             if wants_assign:
-                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|¹h|h谱|氢谱|质子)', lower) else '13C')
+                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|¹h|h\s*(?:谱|峰)|氢谱|氢峰|质子)', lower) else '13C')
                 planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
             wants_explicit_predict = ('预测' in text or '模拟' in text or 'predict' in lower)
             if wants_1h and (not wants_assign or wants_explicit_predict):
