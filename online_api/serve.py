@@ -418,7 +418,7 @@ SYSTEM = """You are MindSpec (书生·析微), an expert molecular spectroscopy 
 Follow this clear 3-step Harness protocol:
 1. Input & Molecule Recognition: Identify the molecule (resolve Chinese/English/IUPAC names to exact canonical SMILES) and/or experimental spectral peaks (¹H, ¹³C, HSQC, MS/MS, IR/Raman, solvent). Never guess a partial substructure (e.g. never treat terephthalic acid as benzene).
 2. Task Recognition & Routing:
-   - For spectrum prediction, assignment, HSQC, solvent transfer, or RSI closed-loop verification: call the appropriate MCP tool(s). If the user requests multiple spectra (e.g. "C谱和H谱" / "1H and 13C"), invoke ALL requested tasks in the same workflow.
+   - For spectrum prediction, peak assignment ('峰归属'/'峰位指认'), HSQC, solvent transfer, or RSI closed-loop verification: ALWAYS call the appropriate MCP tool(s). If experimental peaks are given, call `nmr.assignment`; if only a molecule/SMILES is given for peak assignment ('xxx的峰归属'), ALWAYS call `nmr.forward.1H` and/or `nmr.forward.13C` and ground the atomic peak assignment table in the returned `sites` (`atom_indices`, `shift_ppm`, `integral`, `multiplicity`). Never answer peak assignment from memory without calling tools!
    - For general chemistry questions (reaction mechanisms, physical properties, explaining chemical shifts, comparing functional groups, spectroscopic principles, or interpreting results): answer thoroughly, accurately, and naturally without forcing unnecessary tool calls.
 3. Scientific Output:
    - Never invent numerical ppm shifts when a prediction tool is available; always ground predicted numbers in `spectra_predict` tool outputs.
@@ -1007,12 +1007,12 @@ class Service:
             'summary': in_summary,
         })
 
-        # Stage 2: Task Recognition & Planning
-        planned = []
+        # Stage 2: Task Recognition & Planning (preserve any retrieval tasks already planned above)
         base_in = {'smiles': smiles, **({'solvent': solvent} if solvent else {})} if smiles else {}
 
         wants_hsqc = 'hsqc' in lower
-        wants_assign = ('指认' in text or 'assign' in lower) and bool(peaks_ppm)
+        asks_assign_kw = ('指认' in text or '归属' in text or 'assign' in lower)
+        wants_assign = asks_assign_kw and bool(peaks_ppm)
         wants_verify = ('rsi' in lower or '闭环' in text or '验证' in text or 'verify' in lower) and bool(peaks_ppm)
         wants_1h = bool(re.search(r'(?:1h|¹h|氢谱|质子谱|(?<![a-z0-9])h\s*谱|积分|integral)', lower))
         wants_13c = bool(re.search(r'(?:13c|¹³c|碳谱|(?<![a-z0-9])c\s*谱)', lower))
@@ -1020,7 +1020,7 @@ class Service:
         wants_19f = bool(re.search(r'(?:19f|¹⁹f|氟谱|(?<![a-z0-9])f\s*谱)', lower))
         wants_11b = bool(re.search(r'(?:11b|¹¹b|硼谱)', lower))
         wants_29si = bool(re.search(r'(?:29si|²⁹si|硅谱)', lower))
-        wants_any_spec = any([wants_hsqc, wants_assign, wants_verify, wants_1h, wants_13c, wants_31p, wants_19f, wants_11b, wants_29si, 'nmr' in lower, '核磁' in text, '预测' in text, 'predict' in lower])
+        wants_any_spec = any([wants_hsqc, asks_assign_kw, wants_verify, wants_1h, wants_13c, wants_31p, wants_19f, wants_11b, wants_29si, 'nmr' in lower, '核磁' in text, '峰位' in text, '谱峰' in text, '预测' in text, 'predict' in lower])
 
         if smiles:
             if wants_verify:
