@@ -559,12 +559,312 @@
       }
     } catch (_) {}
 
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function buildMarkdownReport(res) {
+      const isLlm = res.mode === 'llm_deepseek';
+      const lines = [
+        `# MindSpec SpecRSI 自主物理发现完整实验流程报告`,
+        ``,
+        `- **模式**: ${isLlm ? `DeepSeek 零提示科学假说 + AST 安全沙箱代码生成 (${res.model})` : '210+ 通用 RDKit 描述符盲筛 (Nested LOOCV)'}`,
+        `- **目标核素**: \`${res.nucleus} NMR\``,
+        `- **耗时**: ${(res.wall_ms / 1000).toFixed(2)} s`,
+        `- **门禁结论**: ${res.gate_promoted ? '✅ PROMOTED（严格未见留出集误差下降，允许上线）' : '🛡️ HELD（门禁保底，未替换基线模型）'}`,
+        `- **严格未见留出集 MAE**: **${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm** (${res.gate_promoted ? `-${res.heldout_reduction_pct}%` : '0.0%'})`,
+        ``,
+        `## Step 1 · 错题集输入（仅训练集，留出集全程隔离）`,
+        ``,
+        `| 分子 | SMILES | 实验值 (ppm) | 基线预测 (ppm) | 残差 Δ (ppm) |`,
+        `| :--- | :--- | :---: | :---: | :---: |`,
+        ...(res.adapt_notebook || []).map(r => `| ${r.name} | \`${r.smiles}\` | ${r.exp_ppm} | ${r.base_pred_ppm} | ${r.residual_ppm >= 0 ? '+' : ''}${r.residual_ppm} |`),
+        ``,
+      ];
+      if (isLlm) {
+        lines.push(`## Step 2 & 3 · DeepSeek 逐轮科学假说、AST 沙箱校验与适应集 LOOCV`);
+        lines.push(``);
+        (res.rounds || []).forEach(rd => {
+          lines.push(`### Round ${rd.round} — \`${rd.feature_name || 'candidate'}\` (\`${rd.status}\`)`);
+          if (rd.pearson_r != null) {
+            lines.push(`- **相关性**: \`r = ${rd.pearson_r}\` (\`|r| = ${Math.abs(rd.pearson_r)}\`) · **适应集 LOOCV MAE**: \`${rd.baseline_adapt_mae_ppm} → ${rd.loocv_mae_ppm} ppm\` (\`-${rd.loocv_reduction_pct}%\`)`);
+          }
+          if (rd.hypothesis_zh || rd.hypothesis_en) {
+            lines.push(`- **物理假说**: ${rd.hypothesis_zh || rd.hypothesis_en}`);
+          }
+          if (rd.error) lines.push(`- **沙箱/执行反馈**: ${rd.error}`);
+          if (rd.code) {
+            lines.push(``, '```python', rd.code, '```', ``);
+          }
+        });
+      } else {
+        lines.push(`## Step 2 & 3 · 210+ RDKit 通用描述符盲筛与嵌套 LOOCV`);
+        lines.push(`- 筛查维度: ${res.screened_descriptor_count} 维`);
+        lines.push(`- 自动选中描述符: ${(res.selected_descriptors || []).join(', ') || '无（Nested LOOCV 防过拟合拒选）'}`);
+        lines.push(`- Top 相关物理量: ${(res.top_correlated_descriptors || []).slice(0, 5).map(d => `${d.descriptor} (r=${d.pearson_r})`).join(', ')}`);
+        lines.push(``);
+      }
+      lines.push(`## Step 4 · 严格未见留出集门禁（逐分子前后对比）`);
+      lines.push(``);
+      lines.push(`| 留出分子 | SMILES | 实验值 (ppm) | 基线预测 (Δ) | 发现后预测 (Δ) | 误差变化 |`);
+      lines.push(`| :--- | :--- | :---: | :---: | :---: | :---: |`);
+      (res.heldout_records || []).forEach(r => {
+        const diff = +(r.new_err_ppm - r.base_err_ppm).toFixed(2);
+        lines.push(`| ${r.name} | \`${r.smiles || ''}\` | ${r.exp_ppm} | ${r.base_pred_ppm} (Δ${r.base_err_ppm}) | ${r.new_pred_ppm} (Δ${r.new_err_ppm}) | ${diff <= 0 ? diff : '+' + diff} ppm |`);
+      });
+      lines.push(``, `## Step 5 · 接回 SpecRSI 流程+模型协同闭环`);
+      lines.push(`通过严格留出集门禁后，该物理特征算子进入外层残差修正工作流，并与华为昇腾 910B2 内层残差加权 L2 防遗忘微调协同迭代，同时沉淀至跨核物理记忆库。`);
+      return lines.join('\n');
+    }
+
+    function buildRunnablePython(res) {
+      const code = res.best_code || ((res.rounds || []).find(r => r.code)?.code) || '';
+      return [
+        `#!/usr/bin/env python3`,
+        `"""Auto-synthesized MindSpec SpecRSI Physics Feature (${res.nucleus} NMR, ${res.model || res.mode}).`,
+        `Held-out MAE: ${res.heldout_before_mae_ppm} -> ${res.heldout_after_mae_ppm} ppm (gate_promoted=${res.gate_promoted}).`,
+        `Hypothesis: ${res.best_hypothesis_zh || res.best_hypothesis_en || 'Blind RDKit selection'}`,
+        `"""`,
+        `import math`,
+        `from collections import deque`,
+        `from rdkit import Chem`,
+        `from rdkit.Chem import AllChem, Descriptors, rdMolDescriptors`,
+        ``,
+        code || `# Selected blind RDKit descriptors: ${(res.selected_descriptors || []).join(', ')}`,
+        ``,
+        `if __name__ == "__main__":`,
+        `    for row in ${JSON.stringify((res.heldout_records || []).slice(0, 4), null, 4)}:`,
+        `        mol = Chem.MolFromSmiles(row["smiles"])`,
+        `        if mol is not None and "compute_feature" in globals():`,
+        `            sym = "${res.nucleus.replace(/[0-9]/g, '')}"`,
+        `            idxs = [a.GetIdx() for a in mol.GetAtoms() if a.GetSymbol() == sym]`,
+        `            val = compute_feature(mol, idxs[0]) if idxs else 0.0`,
+        `            print(f"{row['name']}: feat={val:.4f} | exp={row['exp_ppm']} | base={row['base_pred_ppm']} -> new={row['new_pred_ppm']}")`,
+      ].join('\n');
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderFullDiscoveryPipeline(res) {
+      const isLlm = res.mode === 'llm_deepseek';
+      const adaptRows = res.adapt_notebook || [];
+      const hoRows = res.heldout_records || [];
+      const bestRd = (res.rounds || []).find(r => r.status === 'accepted') || (res.rounds || [])[0] || null;
+      const sandboxPassCnt = (res.rounds || []).filter(r => r.status !== 'sandbox_rejected' && r.status !== 'parse_error').length;
+      const bestCorr = res.best_pearson_r != null ? `|r|=${Math.abs(res.best_pearson_r)}` : (res.top_correlated_descriptors?.[0] ? `|r|=${Math.abs(res.top_correlated_descriptors[0].pearson_r)}` : '—');
+      const bestLoocv = res.best_loocv_mae_ppm != null ? `${res.best_loocv_mae_ppm} ppm` : (res.nested_loocv_by_k ? `${Math.min(...Object.values(res.nested_loocv_by_k))} ppm` : '—');
+
+      const stepperHtml = `
+        <div class="ms-disc-stepper">
+          <div class="ms-disc-step is-done">
+            <span class="ms-disc-step-num">STEP 01</span>
+            <strong>${zh ? '读入训练错题本' : 'Error Notebook'}</strong>
+            <small>${adaptRows.length} ${zh ? '个训练错题 · 留出集全程隔离' : 'adapt mols · held-out hidden'}</small>
+          </div>
+          <div class="ms-disc-step is-done">
+            <span class="ms-disc-step-num">STEP 02</span>
+            <strong>${isLlm ? (zh ? '零提示假说 & 写代码' : 'Hypothesis & Code') : (zh ? '210+ 通用盲筛' : '210+ Blind Screen')}</strong>
+            <small>${isLlm ? `${res.rounds_executed} ${zh ? '轮反思' : 'rounds'} · ${escHtml(res.model)}` : `${res.screened_descriptor_count} ${zh ? '维零人工描述符' : 'RDKit dims'}`}</small>
+          </div>
+          <div class="ms-disc-step is-done">
+            <span class="ms-disc-step-num">STEP 03</span>
+            <strong>${isLlm ? (zh ? 'AST 安全沙箱执行' : 'AST Sandbox Run') : (zh ? '物理相关排序' : 'Residual Ranking')}</strong>
+            <small>${isLlm ? `${sandboxPassCnt}/${res.rounds_executed} ${zh ? '通过沙箱 · 禁 import/IO' : 'passed · zero import/IO'}` : `${zh ? '最强相关' : 'Top'} ${bestCorr}`}</small>
+          </div>
+          <div class="ms-disc-step is-done">
+            <span class="ms-disc-step-num">STEP 04</span>
+            <strong>${zh ? '适应集 LOOCV 选优' : 'Adapt LOOCV Fit'}</strong>
+            <small>${zh ? '最优' : 'Best'} ${bestCorr} · LOOCV ${bestLoocv}</small>
+          </div>
+          <div class="ms-disc-step is-done">
+            <span class="ms-disc-step-num">STEP 05</span>
+            <strong>${zh ? '未见留出集门禁' : 'Held-Out Gate'}</strong>
+            <small>${res.gate_promoted ? (zh ? `✓ 放行 (-${res.heldout_reduction_pct}%)` : `✓ Promoted (-${res.heldout_reduction_pct}%)`) : (zh ? '🛡 保底拦回防过拟合' : '🛡 Gate Protected')}</small>
+          </div>
+        </div>
+      `;
+
+      const adaptTableHtml = adaptRows.length ? `
+        <div class="ms-disc-section">
+          <details class="ms-disc-details">
+            <summary>① ${zh ? `送给 AI 的训练错题本（${adaptRows.length} 个适应集分子，基线 MAE ${res.baseline_adapt_mae_ppm} ppm · 留出集不可见）` : `Adaptation Error Notebook (${adaptRows.length} molecules, baseline MAE ${res.baseline_adapt_mae_ppm} ppm · held-out strictly hidden)`}</summary>
+            <table class="ms-disc-tbl">
+              <thead><tr><th>${zh ? '分子' : 'Molecule'}</th><th>SMILES</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '基线预测' : 'Base Pred'}</th><th>${zh ? '残差 Δ' : 'Residual'}</th></tr></thead>
+              <tbody>
+                ${adaptRows.map(r => `
+                  <tr>
+                    <td><strong>${escHtml(r.name)}</strong></td>
+                    <td><code>${escHtml(r.smiles)}</code></td>
+                    <td>${r.exp_ppm}</td>
+                    <td>${r.base_pred_ppm}</td>
+                    <td style="color:${Math.abs(r.residual_ppm) >= 3 ? '#b91c1c' : '#475569'};font-weight:600;">${r.residual_ppm >= 0 ? '+' : ''}${r.residual_ppm} ppm</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </details>
+        </div>
+      ` : '';
+
+      let middleHtml = '';
+      if (isLlm) {
+        const roundsHtml = (res.rounds || []).map(rd => {
+          const isOk = rd.status === 'accepted';
+          const badgeCls = isOk ? 'is-ok' : (rd.status === 'weak_hypothesis_retry' ? 'is-warn' : 'is-err');
+          const statusLbl = isOk ? (zh ? '✓ 通过 LOOCV 采纳' : '✓ Accepted') : (rd.status === 'weak_hypothesis_retry' ? (zh ? '↻ 增益偏弱继续反思' : '↻ Retry') : rd.status);
+          return `
+            <div class="ms-disc-round ${isOk ? 'is-accepted' : ''}">
+              <div class="ms-disc-round-head">
+                <div>
+                  <strong>Round ${rd.round}</strong> · <code>${escHtml(rd.feature_name || 'feature')}</code>
+                  <span class="ms-disc-badge ${badgeCls}">${escHtml(statusLbl)}</span>
+                </div>
+                <div style="font-size:11.8px;color:#475569;">
+                  ${rd.pearson_r != null ? `r = <strong>${rd.pearson_r}</strong> · LOOCV: <strong>${rd.baseline_adapt_mae_ppm} → ${rd.loocv_mae_ppm} ppm</strong> (${rd.loocv_reduction_pct >= 0 ? '-' + rd.loocv_reduction_pct : '+' + Math.abs(rd.loocv_reduction_pct)}%)` : (zh ? 'AST 沙箱已拦截/待修正' : 'Sandbox feedback')}
+                </div>
+              </div>
+              <p><strong>${zh ? '物理假说' : 'Hypothesis'}：</strong>${escHtml(zh ? (rd.hypothesis_zh || rd.hypothesis_en || rd.error || '') : (rd.hypothesis_en || rd.hypothesis_zh || rd.error || ''))}</p>
+              ${rd.reasoning ? `<details class="ms-disc-details" style="margin-bottom:6px;"><summary style="font-size:11.8px;color:#64748b;">${zh ? '查看模型原始推导过程 (Reasoning Trace)' : 'View Model Reasoning Trace'}</summary><pre style="white-space:pre-wrap;color:#cbd5e1;">${escHtml(rd.reasoning)}</pre></details>` : ''}
+              ${rd.code ? `<div style="font-size:11px;color:#0f766e;font-weight:600;">${zh ? 'AI 自主编写并经 AST 沙箱校验的 RDKit 特征代码：' : 'AI-synthesized RDKit feature code (AST sandbox verified):'}</div><pre><code>${escHtml(rd.code)}</code></pre>` : ''}
+            </div>
+          `;
+        }).join('');
+        middleHtml = `
+          <div class="ms-disc-section">
+            <div class="ms-disc-section-title">
+              <span>② & ③ ${zh ? 'DeepSeek 零提示自主提出物理假说 → 手写 RDKit 代码 → AST 沙箱与 LOOCV 逐轮验证' : 'DeepSeek Zero-Hint Hypothesis → RDKit Code Synthesis → AST Sandbox & LOOCV'}</span>
+              <span class="ms-disc-badge is-ok">${zh ? '无任何化学提示词 · 纯 AST 沙箱' : 'Zero Chemistry Hints · AST Sandboxed'}</span>
+            </div>
+            ${roundsHtml}
+          </div>
+        `;
+      } else {
+        const topList = (res.top_correlated_descriptors || []).slice(0, 6).map(d => `<tr><td><code>${escHtml(d.descriptor)}</code></td><td><strong>${d.pearson_r}</strong></td><td>${Math.abs(d.pearson_r).toFixed(3)}</td></tr>`).join('');
+        const picked = (res.selected_descriptors || []).length ? res.selected_descriptors.join(', ') : (zh ? '无（嵌套 LOOCV 判定不加残差防过拟合）' : 'None (Nested LOOCV protected)');
+        middleHtml = `
+          <div class="ms-disc-section">
+            <div class="ms-disc-section-title">
+              <span>② & ③ ${zh ? `210+ 通用 RDKit 描述符全量盲筛（${res.screened_descriptor_count} 维）与嵌套 LOOCV 选优` : `Universal RDKit Blind Screening (${res.screened_descriptor_count} dims) & Nested LOOCV`}</span>
+              <span class="ms-disc-badge is-ok">${zh ? '自动选中' : 'Selected'}: ${escHtml(picked)}</span>
+            </div>
+            <table class="ms-disc-tbl">
+              <thead><tr><th>${zh ? '盲筛 Top 物理描述符' : 'Top Screened Descriptor'}</th><th>Pearson r</th><th>|r|</th></tr></thead>
+              <tbody>${topList}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const hoTableHtml = hoRows.length ? `
+        <div class="ms-disc-section">
+          <div class="ms-disc-section-title">
+            <span>④ ${zh ? `严格未见留出集门禁验证（${hoRows.length} 个未参与发现与拟合的全新分子）` : `Strictly Unseen Held-Out Gate (${hoRows.length} molecules)`}</span>
+            <span class="ms-disc-badge ${res.gate_promoted ? 'is-ok' : 'is-warn'}">${res.gate_promoted ? (zh ? `✓ 门禁放行：${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm (-${res.heldout_reduction_pct}%)` : `✓ Promoted: ${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm`) : (zh ? '🛡 门禁保底未替换' : '🛡 Gate Protected')}</span>
+          </div>
+          <table class="ms-disc-tbl">
+            <thead><tr><th>${zh ? '留出分子' : 'Held-Out Molecule'}</th><th>${zh ? '实验值' : 'Exp'}</th><th>${zh ? '基线预测 (误差)' : 'Base Pred (Err)'}</th><th>${zh ? '发现后预测 (误差)' : 'New Pred (Err)'}</th><th>${zh ? '单分子误差变化' : 'Error Δ'}</th></tr></thead>
+            <tbody>
+              ${hoRows.map(r => {
+                const delta = +(r.new_err_ppm - r.base_err_ppm).toFixed(2);
+                const clr = delta < -0.05 ? '#0f766e' : (delta > 0.05 ? '#b91c1c' : '#64748b');
+                return `
+                  <tr>
+                    <td><strong>${escHtml(r.name)}</strong>${r.smiles ? `<br><code style="font-size:10.5px;">${escHtml(r.smiles)}</code>` : ''}</td>
+                    <td>${r.exp_ppm}</td>
+                    <td>${r.base_pred_ppm} <small>(Δ${r.base_err_ppm})</small></td>
+                    <td><strong>${r.new_pred_ppm}</strong> <small>(Δ${r.new_err_ppm})</small></td>
+                    <td style="color:${clr};font-weight:700;">${delta <= 0 ? delta : '+' + delta} ppm</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '';
+
+      const nextLoopHtml = `
+        <div class="ms-disc-next">
+          <strong>⑤ ${zh ? '下一步闭环衔接（如何进入完整 SpecRSI 进化）' : 'Step 5 · SpecRSI Closed-Loop Handoff'}：</strong>
+          ${zh
+            ? `该次自主发现验证了外层物理规律的真实泛化增益；门禁放行后，新算子 <code>${escHtml(res.best_feature_name || (res.selected_descriptors || []).join('+') || 'baseline')}</code> 会直接注册为 SpecRSI 外层残差头，并在下一轮联动华为昇腾 910B2 执行内层残差加权 L2 防遗忘微调，同时写入跨核物理记忆库供其他原子核迁移。点击上方「复制完整流程报告」或「下载可复现 .py」即可直接发给同学汇报与复现。`
+            : `Once promoted by the held-out gate, the synthesized operator <code>${escHtml(res.best_feature_name || (res.selected_descriptors || []).join('+') || 'baseline')}</code> plugs directly into the outer SpecRSI workflow and co-evolves with inner Ascend 910B2 residual-weighted NPU tuning. Use the buttons above to copy the full Markdown report or download runnable Python code for your labmates.`}
+        </div>
+      `;
+
+      outEl.innerHTML = `
+        <div class="ms-disc-res">
+          <div class="ms-disc-banner">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;color:#0f172a;">
+                ${isLlm ? (zh ? 'DeepSeek 自主物理发现全流程完成' : 'DeepSeek End-to-End Discovery Complete') : (zh ? '210+ 通用 RDKit 盲筛全流程完成' : 'Blind RDKit Discovery Complete')}
+                <span style="font-weight:500;color:#475569;font-size:12px;">（${escHtml(res.nucleus)} · ${isLlm ? `${escHtml(res.model)} · ${res.rounds_executed} ${zh ? '轮' : 'rounds'}` : `${res.screened_descriptor_count} dims`} · ${(res.wall_ms / 1000).toFixed(2)}s）</span>
+              </div>
+              <div style="margin-top:3px;font-size:12.8px;">
+                ${zh ? '严格留出 MAE' : 'Held-Out MAE'}: <strong>${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm</strong>
+                ${res.gate_promoted ? `<span class="ms-delta-pos">-${res.heldout_reduction_pct}% · ${zh ? '门禁通过' : 'Promoted'}</span>` : `<span class="ms-disc-badge is-warn">${zh ? '门禁保底未替换' : 'Gate Protected'}</span>`}
+              </div>
+            </div>
+            <div class="ms-disc-actions">
+              <button type="button" id="ms-disc-copy-md" class="ms-disc-act-btn is-primary">${zh ? '📋 复制完整流程报告 (Markdown)' : '📋 Copy Full Report (MD)'}</button>
+              <button type="button" id="ms-disc-dl-py" class="ms-disc-act-btn">${zh ? '⬇ 下载可复现代码 (.py)' : '⬇ Download Code (.py)'}</button>
+              <button type="button" id="ms-disc-dl-json" class="ms-disc-act-btn">${zh ? '⬇ 导出轨迹 (.json)' : '⬇ Export Trace (.json)'}</button>
+            </div>
+          </div>
+          ${stepperHtml}
+          ${adaptTableHtml}
+          ${middleHtml}
+          ${hoTableHtml}
+          ${nextLoopHtml}
+        </div>
+      `;
+
+      const copyBtn = document.getElementById('ms-disc-copy-md');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const md = buildMarkdownReport(res);
+          try {
+            await navigator.clipboard.writeText(md);
+            copyBtn.textContent = zh ? '✓ 已复制，可直接发给同学！' : '✓ Copied to clipboard!';
+            setTimeout(() => { copyBtn.textContent = zh ? '📋 复制完整流程报告 (Markdown)' : '📋 Copy Full Report (MD)'; }, 2600);
+          } catch (_) {
+            triggerDownload(`mindspec_specrsi_${res.nucleus}_report.md`, md, 'text/markdown;charset=utf-8');
+          }
+        });
+      }
+      const pyBtn = document.getElementById('ms-disc-dl-py');
+      if (pyBtn) {
+        pyBtn.addEventListener('click', () => {
+          triggerDownload(`mindspec_specrsi_${res.nucleus}_feature.py`, buildRunnablePython(res), 'text/x-python;charset=utf-8');
+        });
+      }
+      const jsonBtn = document.getElementById('ms-disc-dl-json');
+      if (jsonBtn) {
+        jsonBtn.addEventListener('click', () => {
+          triggerDownload(`mindspec_specrsi_${res.nucleus}_trace.json`, JSON.stringify(res, null, 2), 'application/json;charset=utf-8');
+        });
+      }
+    }
+
     async function callDiscover(payload) {
       if (!apiBase) {
         outEl.innerHTML = `<span style="color:#b91c1c;">${zh ? '未检测到在线推理服务地址' : 'Online API unavailable'}</span>`;
         return;
       }
-      outEl.innerHTML = `<span style="color:#0f766e;font-weight:600;">${payload.mode === 'llm_deepseek' ? (zh ? '● DeepSeek 正在阅读错题本、提出物理假设并在 AST 沙盒验证代码…（约 5–20 秒）' : '● DeepSeek analyzing Error Notebook & verifying code in AST sandbox…') : (zh ? '● 正在盲筛 210+ 通用 RDKit 描述符并执行嵌套 LOOCV…' : '● Blind-screening 210+ RDKit descriptors with Nested LOOCV…')}</span>`;
+      outEl.innerHTML = `
+        <div style="color:#0f766e;font-weight:600;margin-bottom:8px;">
+          ${payload.mode === 'llm_deepseek'
+            ? (zh ? '● 正在执行 5 步 SpecRSI 自主发现闭环：读入错题本 → DeepSeek 零提示提假说写代码 → AST 沙箱校验 → 适应集 LOOCV → 未见留出集门禁…（约 5–20 秒）' : '● Running 5-step SpecRSI Discovery Pipeline: Error Notebook → DeepSeek Hypothesis & Code → AST Sandbox → Adapt LOOCV → Held-Out Gate…')
+            : (zh ? '● 正在执行 5 步盲筛闭环：读入错题本 → 210+ 通用 RDKit 描述符全量计算 → 嵌套 LOOCV 选优 → 未见留出集门禁…' : '● Running 5-step Blind RDKit Pipeline with Nested LOOCV & Held-Out Gate…')}
+        </div>
+      `;
       try {
         const resp = await fetch(apiBase + '/api/rsi/discover', {
           method: 'POST',
@@ -573,34 +873,9 @@
         });
         const res = await resp.json();
         if (!resp.ok) throw new Error(res.error || 'Discovery failed');
-        if (res.mode === 'blind_rdkit') {
-          const topList = (res.top_correlated_descriptors || []).slice(0, 4).map(d => `<code>${d.descriptor} (r=${d.pearson_r})</code>`).join(' · ');
-          const picked = (res.selected_descriptors || []).length ? res.selected_descriptors.join(', ') : (zh ? '无（嵌套 LOOCV 判定不加残差防过拟合）' : 'None (Nested LOOCV protected)');
-          outEl.innerHTML = `
-            <div class="ms-disc-res">
-              <div><strong>${zh ? '210+ 通用 RDKit 盲筛完成' : 'Blind 210+ RDKit Screening Done'}</strong>（${res.nucleus} · ${zh ? '筛查' : 'screened'} ${res.screened_descriptor_count} ${zh ? '维' : 'dims'} · ${res.wall_ms} ms）</div>
-              <div>${zh ? '自动选中描述符' : 'Auto-selected'}: <code>${picked}</code> · ${zh ? '严格留出 MAE' : 'Held-out MAE'}: <strong>${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm</strong> (${res.gate_promoted ? `<span class="ms-delta-pos">-${res.heldout_reduction_pct}%</span>` : (zh ? '门禁保底未上线' : 'Gate held')})</div>
-              <div style="margin-top:4px;font-size:12px;color:#475569;">${zh ? '盲筛 Top 相关物理量' : 'Top correlated'}: ${topList}</div>
-            </div>
-          `;
-        } else {
-          const roundsHtml = (res.rounds || []).map(rd => `
-            <div class="ms-disc-round">
-              <div><strong>Round ${rd.round}</strong> · <code>${rd.status}</code> ${rd.pearson_r != null ? `· |r|=${Math.abs(rd.pearson_r)} · LOOCV ${rd.loocv_mae_ppm} ppm` : ''}</div>
-              <p>${zh ? (rd.hypothesis_zh || rd.hypothesis_en || rd.error || '') : (rd.hypothesis_en || rd.hypothesis_zh || rd.error || '')}</p>
-              ${rd.code ? `<pre><code>${String(rd.code).replace(/</g, '&lt;')}</code></pre>` : ''}
-            </div>
-          `).join('');
-          outEl.innerHTML = `
-            <div class="ms-disc-res">
-              <div><strong>${zh ? 'DeepSeek 自主物理发现完成' : 'DeepSeek Autonomous Discovery Done'}</strong>（${res.model} · ${res.nucleus} · ${res.rounds_executed} ${zh ? '轮' : 'rounds'} · ${(res.wall_ms/1000).toFixed(1)}s）</div>
-              <div>${zh ? '严格留出 MAE' : 'Held-out MAE'}: <strong>${res.heldout_before_mae_ppm} → ${res.heldout_after_mae_ppm} ppm</strong> (${res.gate_promoted ? `<span class="ms-delta-pos">-${res.heldout_reduction_pct}% · 门禁通过</span>` : (zh ? '门禁保底未替换' : 'Gate protected')})</div>
-              ${roundsHtml}
-            </div>
-          `;
-        }
+        renderFullDiscoveryPipeline(res);
       } catch (err) {
-        outEl.innerHTML = `<span style="color:#b91c1c;">${String(err.message || err)}</span>`;
+        outEl.innerHTML = `<span style="color:#b91c1c;">${escHtml(String(err.message || err))}</span>`;
       }
     }
 

@@ -513,6 +513,17 @@ def run_discovery_request(payload: dict[str, Any], notebooks_path: str) -> dict[
     heldout = nb["heldout"]
     mode = str(payload.get("mode") or "blind_rdkit").strip().lower()
 
+    adapt_rows = [
+        {
+            "name": r["name"],
+            "smiles": r["smiles"],
+            "exp_ppm": round(float(r["exp_ppm"]), 2),
+            "base_pred_ppm": round(float(r["pred_ppm"]), 2),
+            "residual_ppm": round(float(r["exp_ppm"]) - float(r["pred_ppm"]), 2),
+        }
+        for r in adapt
+    ]
+    base_adapt_mae = round(float(np.mean([abs(x["residual_ppm"]) for x in adapt_rows])), 3)
     ho_smi = [r["smiles"] for r in heldout]
     ho_exp = np.array([float(r["exp_ppm"]) for r in heldout], dtype=np.float64)
     ho_raw = np.array([float(r["pred_ppm"]) for r in heldout], dtype=np.float64)
@@ -536,7 +547,7 @@ def run_discovery_request(payload: dict[str, Any], notebooks_path: str) -> dict[
             red = 0.0
         ho_rows = [
             {
-                "name": r["name"], "exp_ppm": r["exp_ppm"],
+                "name": r["name"], "smiles": r["smiles"], "exp_ppm": round(float(r["exp_ppm"]), 2),
                 "base_pred_ppm": round(float(ho_raw[i]), 2),
                 "new_pred_ppm": round(float(ho_new[i]), 2),
                 "base_err_ppm": round(abs(float(ho_raw[i]) - float(ho_exp[i])), 2),
@@ -548,6 +559,10 @@ def run_discovery_request(payload: dict[str, Any], notebooks_path: str) -> dict[
             "mode": "blind_rdkit",
             "nucleus": nucleus,
             "wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+            "baseline_adapt_mae_ppm": base_adapt_mae,
+            "adapt_count": len(adapt_rows),
+            "heldout_count": len(ho_rows),
+            "adapt_notebook": adapt_rows,
             "screened_descriptor_count": disc["screened_descriptor_count"],
             "selected_descriptors": disc["selected_descriptors"],
             "nested_loocv_by_k": disc["nested_loocv_by_k"],
@@ -583,7 +598,7 @@ def run_discovery_request(payload: dict[str, Any], notebooks_path: str) -> dict[
         red = round((base_ho_mae - new_ho_mae) / max(base_ho_mae, 1e-6) * 100, 1)
         ho_rows = [
             {
-                "name": r["name"], "exp_ppm": r["exp_ppm"],
+                "name": r["name"], "smiles": r["smiles"], "exp_ppm": round(float(r["exp_ppm"]), 2),
                 "base_pred_ppm": round(float(ho_raw[i]), 2),
                 "new_pred_ppm": round(float(ho_new[i]), 2),
                 "base_err_ppm": round(abs(float(ho_raw[i]) - float(ho_exp[i])), 2),
@@ -597,6 +612,15 @@ def run_discovery_request(payload: dict[str, Any], notebooks_path: str) -> dict[
             "nucleus": nucleus,
             "wall_ms": round((time.perf_counter() - t0) * 1000, 1),
             "baseline_adapt_mae_ppm": res["baseline_adapt_mae_ppm"],
+            "adapt_count": len(adapt_rows),
+            "heldout_count": len(ho_rows),
+            "adapt_notebook": adapt_rows,
+            "best_feature_name": best.get("feature_name") if best else None,
+            "best_pearson_r": best.get("pearson_r") if best else None,
+            "best_loocv_mae_ppm": best.get("loocv_mae_ppm") if best else None,
+            "best_hypothesis_zh": best.get("hypothesis_zh") if best else None,
+            "best_hypothesis_en": best.get("hypothesis_en") if best else None,
+            "best_code": best.get("code") if best else None,
             "rounds_executed": res["rounds_executed"],
             "accepted": res["accepted"],
             "gate_promoted": gate_promoted,

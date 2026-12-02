@@ -418,7 +418,10 @@ SYSTEM = """You are MindSpec (书生·析微), an expert molecular spectroscopy 
 Follow this clear 3-step Harness protocol:
 1. Input & Molecule Recognition: Identify the molecule (resolve Chinese/English/IUPAC names to exact canonical SMILES) and/or experimental spectral peaks (¹H, ¹³C, HSQC, MS/MS, IR/Raman, solvent). Never guess a partial substructure (e.g. never treat terephthalic acid as benzene).
 2. Task Recognition & Routing:
-   - For peak assignment ('峰归属'/'峰位指认'): ALWAYS pair BOTH `nmr.forward.13C` + `nmr.assignment(nucleus='13C')` for C-peak assignment, `nmr.forward.1H` + `nmr.assignment(nucleus='1H')` for H-peak assignment, and all four for C+H peak assignment! If the user gave experimental peaks, pass them as `peaks_ppm` to `nmr.assignment`; if the user gave only a SMILES/molecule without experimental peaks, first call `nmr.forward.13C` (and/or `nmr.forward.1H`) and then pass the predicted `prediction_ppm` into `nmr.assignment` so both tools run and return verified atom-to-peak assignments + interactive spectra. Never answer peak assignment without calling tools!
+   - For peak assignment ('峰归属'/'峰位指认'), strictly distinguish two workflows:
+     (a) User PROVIDED experimental peak list (`detected_peaks_ppm` non-empty): call ONLY `nmr.assignment` (nucleus='13C' for C peaks, '1H' for H peaks, or both `nmr.assignment(1H)` + `nmr.assignment(13C)` with split H/C peaks for C+H). Do NOT call `nmr.forward.*` redundantly.
+     (b) User gave ONLY a molecule/SMILES WITHOUT experimental peaks (`detected_peaks_ppm` empty): FIRST call `nmr.forward.13C` (and/or `nmr.forward.1H`) to predict the peak list, and THEN pass the predicted `shift_ppm` / `prediction_ppm` values as `peaks_ppm` into `nmr.assignment(nucleus=...)` so the workflow runs forward prediction -> peak assignment.
+     Never answer peak assignment purely from memory without calling tools!
    - For general chemistry questions (reaction mechanisms, physical properties, explaining chemical shifts, comparing functional groups, spectroscopic principles, or interpreting results): answer thoroughly, accurately, and naturally without forcing unnecessary tool calls.
 3. Scientific Output:
    - Never invent numerical ppm shifts when a prediction tool is available; always ground predicted numbers in `spectra_predict` tool outputs.
@@ -1033,18 +1036,17 @@ class Service:
                     h_in['hsqc_peaks'] = embedded['hsqc_peaks']
                 planned.append(('nmr.hsqc.transpeaknet', h_in))
             if wants_assign:
+                # Case B: User supplied experimental peaks -> direct nmr.assignment ONLY (no redundant forward)
                 if wants_1h and wants_13c:
-                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '1H', 'peaks_ppm': peaks_ppm}))
-                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '13C', 'peaks_ppm': peaks_ppm}))
-                    planned.append(('nmr.forward.1H', dict(base_in)))
-                    planned.append(('nmr.forward.13C', dict(base_in)))
+                    h_pks = [p for p in peaks_ppm if p <= 16.0]
+                    c_pks = [p for p in peaks_ppm if p > 16.0]
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '1H', 'peaks_ppm': h_pks or peaks_ppm}))
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '13C', 'peaks_ppm': c_pks or peaks_ppm}))
                 elif wants_1h:
                     planned.append(('nmr.assignment', {**base_in, 'nucleus': '1H', 'peaks_ppm': peaks_ppm}))
-                    planned.append(('nmr.forward.1H', dict(base_in)))
                 else:
                     nuc = (embedded or {}).get('nucleus') or '13C'
                     planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
-                    planned.append((f'nmr.forward.{nuc}', dict(base_in)))
             else:
                 if wants_1h:
                     planned.append(('nmr.forward.1H', dict(base_in)))
@@ -1094,6 +1096,7 @@ class Service:
             'summary': plan_summary,
         })
 
+        chain_assign = bool(asks_assign_kw and not peaks_ppm)
         return {
             'text': text,
             'is_zh': is_zh,
@@ -1104,6 +1107,8 @@ class Service:
             'peaks_ppm': peaks_ppm,
             'plan': unique_plan,
             'mode': mode,
+            'asks_assign': asks_assign_kw,
+            'chain_assign': chain_assign,
         }
 
     async def _direct_harness_fallback(self, session, run_id, prompt):
@@ -1207,6 +1212,29 @@ class Service:
                     all_lines.append(f"- 实测 **{r['observed_ppm']:.2f} ppm** → 预测 {r['predicted_ppm']:.2f} ppm (原子 `{r['atom_indices']}`)")
             else:
                 all_lines.append(f"已完成 `{task}` 推理，详见下方谱图与工具调用轨迹。")
+            # Case A auto-chain in direct mode: forward predicted peaks -> nmr.assignment
+            if info.get('chain_assign') and task in ('nmr.forward.1H', 'nmr.forward.13C') and isinstance(val, dict):
+                nuc_c = '1H' if task.endswith('.1H') else '13C'
+                recs_c = val.get('records') or []
+                pred_pks = [float(pk['shift_ppm']) for pk in (recs_c[0].get('peaks') or []) if isinstance(pk, dict) and 'shift_ppm' in pk] if recs_c else []
+                if not pred_pks and isinstance(val.get('prediction_ppm'), list):
+                    pred_pks = [float(x) for x in val['prediction_ppm']]
+                if pred_pks:
+                    try:
+                        a_in = {'smiles': smiles, 'nucleus': nuc_c, 'peaks_ppm': pred_pks, **({'solvent': solvent} if solvent else {})}
+                        a_res = await self.tool(session, run_id, {'task': 'nmr.assignment', 'inputs': public_inputs(a_in)})
+                        a_val = a_res.get('result') if isinstance(a_res, dict) and 'result' in a_res else a_res
+                        all_results.append(a_val)
+                        a_rows = a_val.get('assignments', []) if isinstance(a_val, dict) else []
+                        all_lines.append(
+                            f"**{header_mol} · {nuc_c} 预测峰位自动归属**（由 `{task}` 串联 `nmr.assignment`，匹配 {len(a_rows)} 峰）："
+                            if is_zh else
+                            f"**{header_mol} · {nuc_c} Auto-Assignment** (chained `{task}` → `nmr.assignment`, {len(a_rows)} matched):"
+                        )
+                        for r in a_rows[:20]:
+                            all_lines.append(f"- 预测峰 **{r['observed_ppm']:.2f} ppm** → 位点预测 {r['predicted_ppm']:.2f} ppm (原子 `{r['atom_indices']}`)")
+                    except Exception:
+                        pass
             all_lines.append("")
 
         answer_text = '\n'.join(all_lines).strip()
@@ -1253,12 +1281,16 @@ class Service:
             'detected_peaks_ppm': info['peaks_ppm'],
             'suggested_tasks': [t for t, _ in info['plan']],
             'suggested_calls': [{'task': t, 'inputs': inp} for t, inp in info['plan']],
-            'chain_assignment_after_forward': bool(('归属' in info['text'] or '指认' in info['text'] or 'assign' in info['text'].lower()) and not info['peaks_ppm']),
+            'assignment_workflow': (
+                'predict_then_assign' if info.get('chain_assign')
+                else ('direct_assignment_only' if (info.get('asks_assign') and info['peaks_ppm']) else 'standard')
+            ),
+            'chain_assignment_after_forward': bool(info.get('chain_assign')),
             'mode': info['mode'],
         }
         messages = [
             {'role': 'system', 'content': SYSTEM},
-            {'role': 'system', 'content': 'Pre-Harness analysis (prefer calling these exact suggested_calls via spectra_predict when applicable, especially nmr.assignment when peaks_ppm are detected): ' + json.dumps(pre_hint, ensure_ascii=False)},
+            {'role': 'system', 'content': 'Pre-Harness analysis: follow assignment_workflow strictly — if direct_assignment_only, call ONLY nmr.assignment (do NOT call nmr.forward.*); if predict_then_assign, call nmr.forward.* FIRST then pass predicted peaks into nmr.assignment: ' + json.dumps(pre_hint, ensure_ascii=False)},
             {'role': 'system', 'content': 'Currently available MCP tasks: ' + json.dumps(self._cached_catalog, ensure_ascii=False)},
         ]
         for turn in payload.get('history') or []:
