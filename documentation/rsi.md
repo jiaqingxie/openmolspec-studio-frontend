@@ -114,3 +114,19 @@ Reproducible script: `scripts/run_spec_rsi_ablation_ascend.py` · Artifact: `web
 | **¹¹B NMR Forward** | `HETEROATOM_OXIDATION_BIAS`<br>Residual-Weighted NPU × Physics Residual Head | `0.734 ppm` | `0.188 ppm` (`-74.4%`) | **`0.250 ppm` (`-65.9%`)**<br>Reward `0.9372` → **`0.9771`** | `3.05 s` |
 | **²⁹Si NMR Forward** | `HIGH_LEVERAGE_SUBCLASS_ERROR`<br>Residual-Weighted NPU × Physics Residual Head | `3.422 ppm` | `1.164 ppm` (`-66.0%`) | **`1.378 ppm` (`-59.7%`)**<br>Reward `0.7785` → **`0.8954`** | `4.07 s` |
 | **¹H+¹³C Retrieval** | `CROSS_MODAL_ISOMER_COLLISION`<br>InfoNCE NPU × Forward ¹³C Cycle Re-Rank | MRR `0.5501`<br>Top-1 `37.5%` | MRR `0.9375`<br>Top-1 `87.5%` | **Zero-Shot Cycle**: MRR **`0.8333`** (`75.0%`)<br>**Bi-Level**: MRR **`0.9375`** (`+70.4%`, Top-3 `100%`) | `1.84 s` |
+| **¹H+¹³C Hard Isomers**<br>*(32-mol gallery · zero-leakage)* | `EXACT_ISOMER_COLLISION`<br>Ascend InfoNCE × Symmetry-Aware ¹³C+¹H Cycle | MRR `0.2707`<br>Top-1 `12.5%` | MRR `0.5833`<br>Top-1 `25.0%` | **Zero-Shot Cycle**: MRR **`0.5996`** (`50.0%`)<br>**Co-Evolution**: MRR **`0.7500`** (**`+177.1%`**, Top-3 `100%`) | `1.85 s` |
+
+### Hard Complex Natural Product & Exact-Formula Isomer Breakthrough (32-Mol Gallery · Ascend 910B2)
+
+In `scripts/run_hard_hc_specrsi_ascend.py`, 8 poly-functional natural products & multi-ring drugs (MW 194–368 Da) are evaluated inside a **32-molecule gallery packed with exact-formula positional isomers** (Quercetin vs Morin `C15H10O7`, Scopoletin vs Isoscopoletin `C10H8O4`, Naproxen vs 1-naphthyl isomer `C14H14O3`, Diclofenac vs 2,4-/3,5-dichloro isomers `C14H11Cl2NO2`, Indomethacin vs 3-Cl/2-Cl isomers `C19H16ClNO4`, Resveratrol vs 2,4',5-trihydroxystilbene `C14H12O3`, Caffeine vs 1,3,9-trimethylxanthine `C8H10N4O2`, Curcumin keto-enol `C21H20O6`) under a **strict zero-leakage protocol** (fixed 12 epochs, adapt-calibrated cycle weight, RDKit `CanonicalRankAtoms` symmetry averaging, zero formula shortcuts):
+
+| Complex Drug / Natural Product | Baseline Spec2Struct | Workflow-Only (Zero-Shot Cycle) | Model-Only (Ascend InfoNCE) | **SpecRSI (Co-Evolution)** | Cycle MAE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Indomethacin** (`C19H16ClNO4`, 358 Da) | `#29 / 32` | `#29 / 32` | `#2 / 32` | **`#1 / 32` (+28 ranks!)** | `¹³C 1.64 / ¹H 0.11 ppm` |
+| **Naproxen** (`C14H14O3`, 230 Da) | `#9 / 32` | `#2 / 32` | `#2 / 32` | **`#1 / 32` (beats exact isomer!)** | `¹³C 1.00 / ¹H 0.06 ppm` |
+| **Quercetin** (`C15H10O7`, 302 Da) | `#16 / 32` | `#16 / 32` | `#3 / 32` | **`#2 / 32` (+14 ranks!)** | `¹³C 1.19 / ¹H 0.31 ppm` |
+| **Diclofenac** (`C14H11Cl2NO2`, 296 Da) | `#11 / 32` | `#5 / 32` | `#2 / 32` | **`#2 / 32` (+9 ranks!)** | `¹³C 1.19 / ¹H 0.22 ppm` |
+| **Scopoletin** (`C10H8O4`) | `#6 / 32` | **`#1 / 32`** | `#2 / 32` | **`#2 / 32`** | `¹³C 1.15 / ¹H 0.07 ppm` |
+| **Caffeine** (`C8H10N4O2`) | `#2 / 32` | **`#1 / 32`** | **`#1 / 32`** | **`#1 / 32`** | `¹³C 1.19 / ¹H 0.38 ppm` |
+
+> **Key Takeaway**: For both **Indomethacin** (`#29 → #1`) and **Naproxen** (`#9 → #1`), **neither** Workflow-Only (`#29`, `#2`) **nor** Model-Only (`#2`, `#2`) alone achieves Top-1; **only** SpecRSI Workflow × Model Co-Evolution cracks the exact-formula positional isomers and lifts overall MRR to **`0.7500`** (**`+177.1%`** over Baseline `0.2707`).

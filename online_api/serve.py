@@ -418,7 +418,7 @@ SYSTEM = """You are MindSpec (书生·析微), an expert molecular spectroscopy 
 Follow this clear 3-step Harness protocol:
 1. Input & Molecule Recognition: Identify the molecule (resolve Chinese/English/IUPAC names to exact canonical SMILES) and/or experimental spectral peaks (¹H, ¹³C, HSQC, MS/MS, IR/Raman, solvent). Never guess a partial substructure (e.g. never treat terephthalic acid as benzene).
 2. Task Recognition & Routing:
-   - For spectrum prediction, peak assignment ('峰归属'/'峰位指认'), HSQC, solvent transfer, or RSI closed-loop verification: ALWAYS call the appropriate MCP tool(s). If experimental peaks are given, call `nmr.assignment`; if only a molecule/SMILES is given for peak assignment ('xxx的峰归属'), ALWAYS call `nmr.forward.1H` and/or `nmr.forward.13C` and ground the atomic peak assignment table in the returned `sites` (`atom_indices`, `shift_ppm`, `integral`, `multiplicity`). Never answer peak assignment from memory without calling tools!
+   - For peak assignment ('峰归属'/'峰位指认'): ALWAYS pair BOTH `nmr.forward.13C` + `nmr.assignment(nucleus='13C')` for C-peak assignment, `nmr.forward.1H` + `nmr.assignment(nucleus='1H')` for H-peak assignment, and all four for C+H peak assignment! If the user gave experimental peaks, pass them as `peaks_ppm` to `nmr.assignment`; if the user gave only a SMILES/molecule without experimental peaks, first call `nmr.forward.13C` (and/or `nmr.forward.1H`) and then pass the predicted `prediction_ppm` into `nmr.assignment` so both tools run and return verified atom-to-peak assignments + interactive spectra. Never answer peak assignment without calling tools!
    - For general chemistry questions (reaction mechanisms, physical properties, explaining chemical shifts, comparing functional groups, spectroscopic principles, or interpreting results): answer thoroughly, accurately, and naturally without forcing unnecessary tool calls.
 3. Scientific Output:
    - Never invent numerical ppm shifts when a prediction tool is available; always ground predicted numbers in `spectra_predict` tool outputs.
@@ -1033,13 +1033,23 @@ class Service:
                     h_in['hsqc_peaks'] = embedded['hsqc_peaks']
                 planned.append(('nmr.hsqc.transpeaknet', h_in))
             if wants_assign:
-                nuc = (embedded or {}).get('nucleus') or ('1H' if re.search(r'(?:1h|¹h|h\s*(?:谱|峰)|氢谱|氢峰|质子)', lower) else '13C')
-                planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
-            wants_explicit_predict = ('预测' in text or '模拟' in text or 'predict' in lower)
-            if wants_1h and (not wants_assign or wants_explicit_predict):
-                planned.append(('nmr.forward.1H', dict(base_in)))
-            if wants_13c and (not wants_assign or wants_explicit_predict):
-                planned.append(('nmr.forward.13C', dict(base_in)))
+                if wants_1h and wants_13c:
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '1H', 'peaks_ppm': peaks_ppm}))
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '13C', 'peaks_ppm': peaks_ppm}))
+                    planned.append(('nmr.forward.1H', dict(base_in)))
+                    planned.append(('nmr.forward.13C', dict(base_in)))
+                elif wants_1h:
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': '1H', 'peaks_ppm': peaks_ppm}))
+                    planned.append(('nmr.forward.1H', dict(base_in)))
+                else:
+                    nuc = (embedded or {}).get('nucleus') or '13C'
+                    planned.append(('nmr.assignment', {**base_in, 'nucleus': nuc, 'peaks_ppm': peaks_ppm}))
+                    planned.append((f'nmr.forward.{nuc}', dict(base_in)))
+            else:
+                if wants_1h:
+                    planned.append(('nmr.forward.1H', dict(base_in)))
+                if wants_13c:
+                    planned.append(('nmr.forward.13C', dict(base_in)))
             if wants_31p:
                 planned.append(('nmr.forward.31P', dict(base_in)))
             if wants_19f:
@@ -1055,8 +1065,9 @@ class Service:
         seen = set()
         unique_plan = []
         for item in planned:
-            if item[0] not in seen:
-                seen.add(item[0])
+            key = (item[0], item[1].get('nucleus') if isinstance(item[1], dict) else None)
+            if key not in seen:
+                seen.add(key)
                 unique_plan.append(item)
 
         task_names = [t for t, _ in unique_plan]
@@ -1242,6 +1253,7 @@ class Service:
             'detected_peaks_ppm': info['peaks_ppm'],
             'suggested_tasks': [t for t, _ in info['plan']],
             'suggested_calls': [{'task': t, 'inputs': inp} for t, inp in info['plan']],
+            'chain_assignment_after_forward': bool(('归属' in info['text'] or '指认' in info['text'] or 'assign' in info['text'].lower()) and not info['peaks_ppm']),
             'mode': info['mode'],
         }
         messages = [

@@ -234,7 +234,7 @@
             <small>${retTask ? `MRR ${retTask.heldout_delta?.mrr_before} → ${retTask.heldout_delta?.mrr_after} · 零分子式作弊` : ''}</small>
           </div>
           <div class="ms-exp-kpi">
-            <span>${zh ? '昇腾 910B2 5 任务总耗时' : 'Total Ascend 910B2 Time'}</span>
+            <span>${zh ? `昇腾 910B2 ${tasks.length} 任务总耗时` : `Total Ascend 910B2 Time (${tasks.length} Tasks)`}</span>
             <strong><em>${totalSec} s</em></strong>
             <small>${zh ? `跨核物理记忆 ${memEntries.length} 条 · ${data.device_used}` : `${memEntries.length} physics memory priors · ${data.device_used}`}</small>
           </div>
@@ -317,11 +317,13 @@
     const heldRows = task.post_rsi?.heldout?.records || [];
     const baseRows = task.baseline?.heldout?.records || [];
 
+    const galSz = task.post_rsi?.heldout?.gallery_size || task.gallery_size || 24;
+    const woRows = task.weight_only?.heldout?.records || [];
     const kpisHtml = isRet ? `
       <div class="ms-exp-kpi">
-        <span>${zh ? '24 分子异构体库 MRR' : 'Held-Out MRR (24-mol)'}</span>
+        <span>${zh ? `${galSz} 分子异构体库 MRR` : `Held-Out MRR (${galSz}-mol)`}</span>
         <strong>${d.mrr_before} → <em>${d.mrr_after}</em></strong>
-        <small>${zh ? `提升 +${d.mrr_gain_pct}% · 零样本闭环重排 MRR ${ab.zero_shot_cycle_mrr ?? '—'}` : `+${d.mrr_gain_pct}% · Zero-shot cycle MRR ${ab.zero_shot_cycle_mrr ?? '—'}`}</small>
+        <small>${zh ? `提升 +${d.mrr_gain_pct}% · 零样本闭环 MRR ${ab.zero_shot_cycle_mrr ?? '—'} · 仅调权重 ${ab.weight_only_rsi_mrr ?? '—'}` : `+${d.mrr_gain_pct}% · Zero-shot ${ab.zero_shot_cycle_mrr ?? '—'} · Weight-only ${ab.weight_only_rsi_mrr ?? '—'}`}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? 'Top-1 / Top-3 命中率' : 'Top-1 / Top-3 Accuracy'}</span>
@@ -331,7 +333,7 @@
       <div class="ms-exp-kpi">
         <span>${zh ? '留出集 RSI 物理奖励' : 'Held-Out RSI Reward'}</span>
         <strong>${d.reward_before} → <em>${d.reward_after}</em></strong>
-        <small>${zh ? '正向 ¹³C 峰匹配重排（无分子式作弊）' : 'Forward ¹³C cycle re-rank (spectrum-only)'}</small>
+        <small>${zh ? '正向 ¹³C+¹H 对称等价闭环重排（无分子式作弊）' : 'Forward ¹³C+¹H symmetry-aware cycle re-rank'}</small>
       </div>
       <div class="ms-exp-kpi">
         <span>${zh ? '昇腾 NPU 微调耗时' : 'NPU Finetune Time'}</span>
@@ -362,17 +364,22 @@
     `;
 
     const tableHtml = isRet ? `
-      <div class="ms-exp-sub">${zh ? `${heldRows.length} 个未见药物/异构体在 24 分子候选库中的检索排序对比` : `${heldRows.length} Unseen Drugs/Isomers Ranked in 24-Molecule Gallery`}</div>
+      <div class="ms-exp-sub">${zh ? `${heldRows.length} 个未见药物/天然产物在 ${galSz} 分子异构体库中的检索排序对比` : `${heldRows.length} Unseen Drugs/Natural Products Ranked in ${galSz}-Molecule Isomer Gallery`}</div>
       <table class="ms-exp-table">
-        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '基线排名' : 'Base Rank'}</th><th>${zh ? 'SpecRSI 排名' : 'SpecRSI Rank'}</th><th>${zh ? '正向 ¹³C 闭环 MAE' : 'Cycle ¹³C MAE'}</th></tr></thead>
+        <thead><tr><th>${zh ? '目标分子' : 'Target'}</th><th>${zh ? '基线排名' : 'Base Rank'}</th><th>${zh ? 'SpecRSI 排名' : 'SpecRSI Rank'}</th><th>${zh ? '正向闭环 MAE' : 'Cycle MAE'}</th></tr></thead>
         <tbody>
           ${heldRows.map((r, i) => {
             const b = baseRows[i] || {};
+            const wo = woRows[i];
+            const woNote = wo && wo.rank != null ? ` <small>(仅权重 #${wo.rank})</small>` : '';
+            const maeStr = r.cycle_13c_mae_ppm != null
+              ? (r.cycle_1h_mae_ppm != null ? `¹³C ${r.cycle_13c_mae_ppm} / ¹H ${r.cycle_1h_mae_ppm} ppm` : `${r.cycle_13c_mae_ppm} ppm`)
+              : r.cosine_sim;
             return `<tr>
               <td>${r.name}</td>
               <td>#${b.rank ?? '—'} <small>(cos ${b.cosine_sim})</small></td>
-              <td><strong style="color:#0f766e;">#${r.rank}</strong></td>
-              <td>${r.cycle_13c_mae_ppm != null ? r.cycle_13c_mae_ppm + ' ppm' : r.cosine_sim}</td>
+              <td><strong style="color:#0f766e;">#${r.rank}</strong>${woNote}</td>
+              <td>${maeStr}</td>
             </tr>`;
           }).join('')}
         </tbody>
