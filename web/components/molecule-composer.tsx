@@ -10,6 +10,11 @@ import {
 } from "@phosphor-icons/react";
 import "ketcher-react/dist/index.css";
 import { api, errorMessage } from "@/lib/api";
+import { assetUrl } from "@/lib/base-path";
+import {
+  buildMoleculeFromKetcher,
+  resolveMoleculeNameOrSmiles,
+} from "@/lib/chemistry-client";
 import { setEditorMolecule } from "@/lib/editor";
 import type { Attachment } from "@/lib/types";
 import { Dialog } from "./dialog";
@@ -18,13 +23,12 @@ export default function MoleculeComposer({
   initialSmiles,
   onInsert,
   onAttach,
-  signedIn,
   onClose,
 }: {
   initialSmiles: string;
   onInsert: (smiles: string) => void;
   onAttach: (attachment: Attachment) => void;
-  signedIn: boolean;
+  signedIn?: boolean;
   onClose: () => void;
 }) {
   const editor = useRef<Ketcher | null>(null);
@@ -40,7 +44,9 @@ export default function MoleculeComposer({
     setBusy("load");
     setError(null);
     try {
-      await setEditorMolecule(editor.current, smiles.trim());
+      const resolved = resolveMoleculeNameOrSmiles(smiles);
+      await setEditorMolecule(editor.current, resolved);
+      setSmiles(resolved);
       setDirty(false);
     } catch (problem) {
       setError(errorMessage(problem));
@@ -48,24 +54,40 @@ export default function MoleculeComposer({
       setBusy(null);
     }
   }
+
   async function apply(action: "insert" | "attach") {
     if (!editor.current || !ready || busy) return;
     setBusy(action);
     setError(null);
     try {
-      // A typed SMILES is applied before export, so stale canvas content cannot be sent.
-      if (dirty) {
-        if (!smiles.trim())
-          throw new Error("请先输入 SMILES 或在画布中绘制分子");
-        await setEditorMolecule(editor.current, smiles.trim());
+      if (dirty && smiles.trim()) {
+        const resolved = resolveMoleculeNameOrSmiles(smiles);
+        await setEditorMolecule(editor.current, resolved);
+        setSmiles(resolved);
         setDirty(false);
       }
-      const value = await editor.current.getSmiles();
-      if (!value.trim()) throw new Error("请先在画布中绘制一个分子");
-      if (action === "insert") onInsert(value.trim());
-      else {
-        const molecule = await api.resolveMolecule({ smiles: value });
-        onAttach(await api.attachMolecule(molecule.id));
+      const value = (await editor.current.getSmiles()).trim();
+      if (!value) throw new Error("请先在画布中绘制一个分子，或输入 SMILES / 分子名");
+      if (action === "insert") {
+        onInsert(value);
+      } else {
+        const molblock = await editor.current.getMolfile("v2000").catch(() => "");
+        let svg = "";
+        try {
+          const blob = await editor.current.generateImage(molblock || value, {
+            outputFormat: "svg",
+            backgroundColor: "#fbfcf8",
+          });
+          svg = await blob.text();
+        } catch {
+          svg = "";
+        }
+        const molecule = buildMoleculeFromKetcher({
+          smiles: value,
+          molblock,
+          svg,
+        });
+        onAttach(api.createMoleculeAttachment(molecule));
       }
       onClose();
     } catch (problem) {
@@ -74,10 +96,11 @@ export default function MoleculeComposer({
       setBusy(null);
     }
   }
+
   return (
     <Dialog
       title="分子编辑器"
-      subtitle="画下你的分子，或从一段 SMILES 开始。"
+      subtitle="画下你的分子，或输入 SMILES / 常见中文分子名（如：阿司匹林、咖啡因、槲皮素）。"
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -90,11 +113,11 @@ export default function MoleculeComposer({
           void load();
         }}
       >
-        <label htmlFor="editor-smiles">SMILES</label>
+        <label htmlFor="editor-smiles">SMILES / 名称</label>
         <input
           id="editor-smiles"
-          aria-label="分子 SMILES"
-          placeholder="例如 CCO"
+          aria-label="分子 SMILES 或名称"
+          placeholder="例如 CCO、阿司匹林、aspirin"
           value={smiles}
           disabled={!ready || !!busy}
           onChange={(event) => {
@@ -113,17 +136,23 @@ export default function MoleculeComposer({
       <div className="ketcher-host">
         <Editor
           disableMacromoleculesEditor
-          staticResourcesUrl="/"
+          staticResourcesUrl={assetUrl("/")}
           structServiceProvider={provider}
           errorHandler={(message: string) => setError(message)}
           onInit={(ketcher) => {
             editor.current = ketcher;
-            if (initialSmiles.trim())
-              void setEditorMolecule(ketcher, initialSmiles)
-                .then(() => setDirty(false))
+            if (initialSmiles.trim()) {
+              const resolved = resolveMoleculeNameOrSmiles(initialSmiles);
+              void setEditorMolecule(ketcher, resolved)
+                .then(() => {
+                  setSmiles(resolved);
+                  setDirty(false);
+                })
                 .catch((problem: unknown) => setError(errorMessage(problem)))
                 .finally(() => setReady(true));
-            else setReady(true);
+            } else {
+              setReady(true);
+            }
           }}
         />
       </div>
@@ -138,6 +167,7 @@ export default function MoleculeComposer({
         </span>
         <div>
           <button
+            type="button"
             className="button"
             disabled={!ready || !!busy}
             onClick={() => void apply("insert")}
@@ -146,8 +176,9 @@ export default function MoleculeComposer({
             插入 SMILES
           </button>
           <button
+            type="button"
             className="button button-primary"
-            disabled={!signedIn || !ready || !!busy}
+            disabled={!ready || !!busy}
             onClick={() => void apply("attach")}
           >
             {busy === "attach" ? (
@@ -155,11 +186,7 @@ export default function MoleculeComposer({
             ) : (
               <PaperclipIcon size={16} />
             )}
-            {busy === "attach"
-              ? "正在保存…"
-              : signedIn
-                ? "添加为附件"
-                : "登录后可保存附件"}
+            {busy === "attach" ? "正在生成附件…" : "添加为附件"}
           </button>
         </div>
       </div>

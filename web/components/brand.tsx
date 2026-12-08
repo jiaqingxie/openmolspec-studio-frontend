@@ -1,3 +1,5 @@
+import { assetUrl } from "@/lib/base-path";
+
 export function MolspecMark({
   className = "",
   size = 48,
@@ -8,7 +10,7 @@ export function MolspecMark({
   return (
     <img
       className={`molspec-mark ${className}`}
-      src="/molspec-mark.svg"
+      src={assetUrl("/molspec-mark.svg")}
       alt=""
       width={size}
       height={size}

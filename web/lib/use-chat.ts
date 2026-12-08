@@ -1,300 +1,540 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, errorMessage } from "./api";
-import { applyRunEvent, initialRunState, type RunState } from "./chat-state";
-import { readRunEvents } from "./sse";
-import type { ConversationSummary, MessageInput } from "./types";
+import { api, errorMessage, type LiveRunResponse } from "./api";
+import { summarizeAttachmentsForPrompt } from "./chemistry-client";
+import { formatToolName } from "./science";
+import type {
+  Conversation,
+  ConversationSummary,
+  Message,
+  MessageInput,
+  ToolRecord,
+} from "./types";
 
-function rememberConversation(userId: string | undefined, id: string | null) {
-  if (!userId) return;
-  const storageKey = `openmolspec.conversation.${userId}`;
-  try {
-    if (id) localStorage.setItem(storageKey, id);
-    else localStorage.removeItem(storageKey);
-  } catch {
-    /* Storage can be disabled; server persistence still works. */
-  }
-  const url = new URL(window.location.href);
-  if (url.pathname !== "/") return;
-  if (id) url.searchParams.set("conversation", id);
-  else url.searchParams.delete("conversation");
-  const state = window.history.state;
-  const path = url.pathname + url.search + url.hash;
-  window.history.replaceState(
-    state?.__N ? { ...state, as: path, url: path } : state,
-    "",
-    url,
-  );
+const STORAGE_KEY = "mindspec.app.conversations.v1";
+const ACTIVE_KEY = "mindspec.app.active_conversation.v1";
+
+export interface LiveChatState {
+  messages: Message[];
+  runId: string | null;
+  assistantId: string | null;
+  tools: ToolRecord[];
+  reasoning: string;
+  stage: string;
+  error: string | null;
+  terminal: boolean;
 }
-function wait(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
+
+function emptyRunState(messages: Message[] = []): LiveChatState {
+  return {
+    messages,
+    runId: null,
+    assistantId: null,
+    tools: [],
+    reasoning: "",
+    stage: "",
+    error: null,
+    terminal: false,
+  };
+}
+
+function loadStoredConversations(): Conversation[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistConversations(list: Conversation[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    // Strip heavy inline spectrum arrays before saving to localStorage to stay under quota
+    const trimmed = list.slice(0, 30).map((conv) => ({
+      ...conv,
+      messages: conv.messages.map((msg) => ({
+        ...msg,
+        attachments: (msg.attachments || []).map((att) => ({
+          ...att,
+          spectrum:
+            att.spectrum && att.spectrum.wavenumber.length > 2500
+              ? undefined
+              : att.spectrum,
+        })),
+      })),
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+function titleFromPrompt(text: string): string {
+  const firstLine = text.trim().split(/\r?\n/)[0] || "新的探索";
+  const cleaned = firstLine.replace(/\{[\s\S]*\}/g, "").trim() || firstLine;
+  return cleaned.length > 26 ? `${cleaned.slice(0, 26)}…` : cleaned;
+}
+
+function parseEventsToTools(events: LiveRunResponse["events"]): ToolRecord[] {
+  const map = new Map<string, ToolRecord>();
+  for (const ev of events || []) {
+    const data = ev.data || {};
+    if (ev.type === "tool_start") {
+      const id = String(data.id || `tool_${map.size + 1}`);
+      map.set(id, {
+        id,
+        name: String(data.name || "tool"),
+        args:
+          data.args && typeof data.args === "object"
+            ? (data.args as Record<string, unknown>)
+            : {},
+        status: "running",
+      });
+    } else if (ev.type === "tool_end") {
+      const id = String(data.id || "");
+      const existing = map.get(id);
+      map.set(id || `tool_${map.size + 1}`, {
+        id: id || `tool_${map.size + 1}`,
+        name: String(data.name || existing?.name || "tool"),
+        args: existing?.args || {},
+        status: "completed",
+        elapsed_seconds:
+          typeof data.elapsed_seconds === "number"
+            ? data.elapsed_seconds
+            : undefined,
+        cache_hit: Boolean(data.cache_hit),
+        result:
+          data.result && typeof data.result === "object"
+            ? (data.result as Record<string, unknown>)
+            : undefined,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+function stageLabelFromRun(run: LiveRunResponse, elapsedSec: number): string {
+  if (run.status === "queued") return `正在排队等待推理引擎… (${elapsedSec}s)`;
+  const evs = run.events || [];
+  const latestTool = [...evs]
+    .reverse()
+    .find((e) => e.type === "tool_start" || e.type === "status");
+  if (run.live_stream?.content) {
+    return `${run.live_stream.model || "MindSpec"} 正在生成回答…`;
+  }
+  if (run.live_stream?.reasoning) {
+    return `${run.live_stream.model || "DeepSeek"} 正在深度思考… (${elapsedSec}s)`;
+  }
+  if (latestTool?.type === "tool_start" && latestTool.data?.name) {
+    return `正在调用 ${formatToolName(String(latestTool.data.name))}…`;
+  }
+  if (latestTool?.type === "status" && latestTool.data?.label) {
+    return String(latestTool.data.label);
+  }
+  return `正在运行 MindSpec 智能体… (${elapsedSec}s)`;
+}
+
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      signal.removeEventListener("abort", abort);
+      signal.removeEventListener("abort", onAbort);
       resolve();
     }, ms);
-    function abort() {
+    function onAbort() {
       clearTimeout(timer);
       reject(new DOMException("Aborted", "AbortError"));
     }
-    if (signal.aborted) abort();
-    else signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) onAbort();
+    else signal.addEventListener("abort", onAbort, { once: true });
   });
 }
 
-export function useChat(userId: string | undefined) {
-  const [history, setHistory] = useState<ConversationSummary[]>([]);
+export function useChat() {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [state, setState] = useState<RunState>(() => initialRunState());
-  const [loading, setLoading] = useState(!!userId);
+  const [state, setState] = useState<LiveChatState>(() => emptyRunState());
+  const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [connection, setConnection] = useState<
     "idle" | "connected" | "reconnecting" | "disconnected"
   >("idle");
   const [error, setError] = useState<string | null>(null);
-  const current = useRef(state);
-  const selected = useRef<string | null>(null);
-  const active = useRef(false);
-  const controller = useRef<AbortController | null>(null);
-  const generation = useRef(0);
-  const updateState = useCallback((next: RunState) => {
-    current.current = next;
-    setState(next);
+
+  const conversationsRef = useRef<Conversation[]>([]);
+  const controllerRef = useRef<AbortController | null>(null);
+  const generationRef = useRef(0);
+
+  const commitConversations = useCallback((next: Conversation[]) => {
+    conversationsRef.current = next;
+    setConversations(next);
+    persistConversations(next);
   }, []);
-  const refreshHistory = useCallback(async () => {
-    if (!userId) return;
+
+  useEffect(() => {
+    const stored = loadStoredConversations();
+    conversationsRef.current = stored;
+    setConversations(stored);
     try {
-      setHistory(await api.conversations());
-    } catch (problem) {
-      setError(errorMessage(problem));
+      const urlId = new URL(window.location.href).searchParams.get("conversation");
+      const savedId = urlId || localStorage.getItem(ACTIVE_KEY);
+      const found = stored.find((c) => c.id === savedId);
+      if (found) {
+        setConversationId(found.id);
+        setState(emptyRunState(found.messages));
+      }
+    } catch {
+      /* ignore URL/storage errors */
     }
-  }, [userId]);
+  }, []);
 
-  const monitor = useCallback(
-    async (
-      first: Response | null,
-      id: string,
-      signal: AbortSignal,
-      version: number,
-    ) => {
-      let response = first;
-      let failures = 0;
-      while (!signal.aborted && version === generation.current) {
-        try {
-          if (!response) {
-            if (!current.current.runId) {
-              const stored = await api.conversation(id);
-              if (signal.aborted || version !== generation.current) return;
-              if (!stored.active_run_id) {
-                updateState(initialRunState(stored.messages));
-                active.current = false;
-                setBusy(false);
-                setConnection("idle");
-                await refreshHistory();
-                return;
-              }
-              current.current = {
-                ...current.current,
-                runId: stored.active_run_id,
-              };
-            }
-            response = await api.runEvents(
-              current.current.runId!,
-              current.current.lastEventId,
-              signal,
-            );
-          }
-          if (signal.aborted || version !== generation.current) return;
-          setConnection("connected");
-          for await (const event of readRunEvents(response)) {
-            if (signal.aborted || version !== generation.current) return;
-            const next = applyRunEvent(current.current, event);
-            updateState(next);
-            failures = 0;
-            if (next.terminal) {
-              active.current = false;
-              setBusy(false);
-              setConnection("idle");
-              await refreshHistory();
-              return;
-            }
-          }
-          response = null;
-          throw new Error("事件流已断开");
-        } catch (problem) {
-          if (signal.aborted || version !== generation.current) return;
-          response = null;
-          failures++;
-          if (failures >= 5) {
-            setConnection("disconnected");
-            setError(
-              `${errorMessage(problem)}。服务器中的任务会继续运行，可重新连接查看。`,
-            );
-            return;
-          }
-          setConnection("reconnecting");
-          try {
-            await wait(Math.min(1000 * 2 ** (failures - 1), 8000), signal);
-          } catch {
-            return;
-          }
-        }
-      }
-    },
-    [refreshHistory, updateState],
+  const history: ConversationSummary[] = conversations.map(
+    ({ id, title, created_at, updated_at }) => ({
+      id,
+      title,
+      created_at,
+      updated_at,
+    }),
   );
 
-  const openConversation = useCallback(
-    async (id: string) => {
-      controller.current?.abort();
-      const version = ++generation.current;
-      const abort = new AbortController();
-      controller.current = abort;
-      selected.current = id;
-      setConversationId(id);
-      rememberConversation(userId, id);
-      setLoading(true);
-      setError(null);
-      setConnection("idle");
-      active.current = false;
-      setBusy(false);
-      updateState(initialRunState());
-      try {
-        const conversation = await api.conversation(id);
-        if (abort.signal.aborted || version !== generation.current) return;
-        const next = initialRunState(conversation.messages);
-        next.runId = conversation.active_run_id;
-        updateState(next);
-        if (conversation.active_run_id) {
-          active.current = true;
-          setBusy(true);
-          void monitor(null, id, abort.signal, version);
-        }
-      } catch (problem) {
-        if (!abort.signal.aborted) {
-          if (problem instanceof ApiError && problem.status === 404) {
-            selected.current = null;
-            setConversationId(null);
-            rememberConversation(userId, null);
-          }
-          setError(errorMessage(problem));
-        }
-      } finally {
-        if (version === generation.current) setLoading(false);
-      }
-    },
-    [monitor, updateState, userId],
-  );
+  const refreshHistory = useCallback(async () => {
+    const stored = loadStoredConversations();
+    conversationsRef.current = stored;
+    setConversations(stored);
+  }, []);
 
-  const newConversation = useCallback(() => {
-    controller.current?.abort();
-    ++generation.current;
-    selected.current = null;
-    active.current = false;
-    setConversationId(null);
+  const openConversation = useCallback((id: string) => {
+    controllerRef.current?.abort();
+    ++generationRef.current;
+    const found = conversationsRef.current.find((c) => c.id === id);
+    if (!found) return;
+    setConversationId(found.id);
     setBusy(false);
-    setLoading(false);
+    setCancelling(false);
     setConnection("idle");
     setError(null);
-    updateState(initialRunState());
-    rememberConversation(userId, null);
-  }, [updateState, userId]);
+    setLoading(false);
+    setState(emptyRunState(found.messages));
+    try {
+      localStorage.setItem(ACTIVE_KEY, found.id);
+    } catch {}
+  }, []);
+
+  const newConversation = useCallback(() => {
+    controllerRef.current?.abort();
+    ++generationRef.current;
+    setConversationId(null);
+    setBusy(false);
+    setCancelling(false);
+    setConnection("idle");
+    setError(null);
+    setLoading(false);
+    setState(emptyRunState());
+    try {
+      localStorage.removeItem(ACTIVE_KEY);
+    } catch {}
+  }, []);
+
+  const deleteConversation = useCallback(
+    (id: string) => {
+      if (id === conversationId && busy) return;
+      const next = conversationsRef.current.filter((c) => c.id !== id);
+      commitConversations(next);
+      if (id === conversationId) {
+        setConversationId(null);
+        setState(emptyRunState());
+        try {
+          localStorage.removeItem(ACTIVE_KEY);
+        } catch {}
+      }
+    },
+    [busy, commitConversations, conversationId],
+  );
 
   const send = useCallback(
-    async (input: MessageInput) => {
-      if (active.current) return false;
-      active.current = true;
+    async (input: MessageInput): Promise<boolean> => {
+      if (busy) return false;
+      const now = new Date().toISOString();
+      const userMessage: Message = {
+        id: `msg_${crypto.randomUUID().slice(0, 12)}`,
+        role: "user",
+        content: input.content,
+        created_at: now,
+        status: "completed",
+        attachments: input.attachments || [],
+        tool_calls: [],
+        context: input.context,
+      };
+      const assistantId = `msg_${crypto.randomUUID().slice(0, 12)}`;
+      const assistantPlaceholder: Message = {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+        created_at: now,
+        status: "running",
+        attachments: [],
+        tool_calls: [],
+      };
+
+      let targetId = conversationId;
+      let previousMessages: Message[] = [];
+      if (!targetId) {
+        targetId = `conv_${crypto.randomUUID().slice(0, 12)}`;
+        const created: Conversation = {
+          id: targetId,
+          title: titleFromPrompt(input.content),
+          created_at: now,
+          updated_at: now,
+          messages: [userMessage, assistantPlaceholder],
+          active_run_id: null,
+        };
+        commitConversations([created, ...conversationsRef.current]);
+        setConversationId(targetId);
+        try {
+          localStorage.setItem(ACTIVE_KEY, targetId);
+        } catch {}
+      } else {
+        const existing = conversationsRef.current.find((c) => c.id === targetId);
+        previousMessages = existing?.messages || [];
+        const updatedList = conversationsRef.current.map((c) =>
+          c.id === targetId
+            ? {
+                ...c,
+                updated_at: now,
+                messages: [...c.messages, userMessage, assistantPlaceholder],
+              }
+            : c,
+        );
+        commitConversations(updatedList);
+      }
+
+      const initialMessages = [
+        ...previousMessages,
+        userMessage,
+        assistantPlaceholder,
+      ];
+
+      controllerRef.current?.abort();
+      const abort = new AbortController();
+      controllerRef.current = abort;
+      const version = ++generationRef.current;
+
       setBusy(true);
       setError(null);
-      controller.current?.abort();
-      const abort = new AbortController();
-      controller.current = abort;
-      const version = ++generation.current;
+      setConnection("connected");
+      setState({
+        messages: initialMessages,
+        runId: null,
+        assistantId,
+        tools: [],
+        reasoning: "",
+        stage: "正在提交至 MindSpec 智能体…",
+        error: null,
+        terminal: false,
+      });
+
+      const started = performance.now();
+      const attachmentContext = summarizeAttachmentsForPrompt(
+        input.attachments || [],
+      );
+      const effectivePrompt = attachmentContext
+        ? `${input.content}\n\n${attachmentContext}`
+        : input.content;
+
+      const llmHistory = previousMessages
+        .filter((m) => m.status === "completed" && m.content.trim())
+        .slice(-8)
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      const updateAssistant = (patch: Partial<Message>) => {
+        setState((prev) => ({
+          ...prev,
+          messages: prev.messages.map((m) =>
+            m.id === assistantId ? { ...m, ...patch } : m,
+          ),
+        }));
+      };
+
+      const saveFinalAssistant = (finalMsg: Message) => {
+        const nextList = conversationsRef.current.map((c) =>
+          c.id === targetId
+            ? {
+                ...c,
+                updated_at: new Date().toISOString(),
+                messages: c.messages.map((m) =>
+                  m.id === assistantId ? finalMsg : m,
+                ),
+              }
+            : c,
+        );
+        commitConversations(nextList);
+      };
+
       try {
-        let id = selected.current;
-        if (!id) {
-          const conversation = await api.createConversation();
-          if (abort.signal.aborted || version !== generation.current)
+        const submitted = await api.submitAgentRun(
+          effectivePrompt,
+          llmHistory,
+          abort.signal,
+        );
+        if (abort.signal.aborted || version !== generationRef.current)
+          return false;
+
+        const runId = submitted.id;
+        setState((prev) => ({ ...prev, runId }));
+
+        let consecutiveErrors = 0;
+        let lastTools: ToolRecord[] = [];
+        let lastReasoning = "";
+
+        for (let tick = 0; tick < 900; tick++) {
+          if (abort.signal.aborted || version !== generationRef.current)
             return false;
-          id = conversation.id;
-          selected.current = id;
-          setConversationId(id);
-          rememberConversation(userId, id);
-          setHistory((previous) => [conversation, ...previous]);
+
+          let job: LiveRunResponse;
+          try {
+            job = await api.getRun(runId, abort.signal);
+            consecutiveErrors = 0;
+            setConnection("connected");
+          } catch (problem) {
+            if (abort.signal.aborted || version !== generationRef.current)
+              return false;
+            consecutiveErrors++;
+            if (consecutiveErrors >= 6) throw problem;
+            setConnection("reconnecting");
+            await sleep(
+              Math.min(800 * 2 ** (consecutiveErrors - 1), 6000),
+              abort.signal,
+            );
+            continue;
+          }
+
+          const tools = parseEventsToTools(job.events);
+          if (tools.length) lastTools = tools;
+          const live = job.live_stream;
+          if (live?.reasoning) lastReasoning = live.reasoning;
+          const elapsedSec = Math.round((performance.now() - started) / 1000);
+
+          if (job.status === "completed") {
+            const res = job.result || {};
+            const multiResults =
+              Array.isArray(res.results) && res.results.length
+                ? res.results.filter(Boolean)
+                : res.result
+                  ? [res.result]
+                  : [];
+            const finalReasoning = res.reasoning || lastReasoning || undefined;
+            const finalMsg: Message = {
+              id: assistantId,
+              role: "assistant",
+              content: res.answer || "已完成分析。",
+              reasoning: finalReasoning,
+              created_at: now,
+              status: "completed",
+              attachments: [],
+              tool_calls: lastTools,
+              results: multiResults,
+              meta: {
+                model: res.model || live?.model || "MindSpec Harness",
+                elapsed_s: Number(((performance.now() - started) / 1000).toFixed(1)),
+                transport: res.transport || "MCP stdio + Warm Worker",
+                tasks: res.tasks,
+              },
+            };
+            saveFinalAssistant(finalMsg);
+            setState((prev) => ({
+              ...prev,
+              tools: lastTools,
+              reasoning: finalReasoning || "",
+              stage: "",
+              terminal: true,
+              messages: prev.messages.map((m) =>
+                m.id === assistantId ? finalMsg : m,
+              ),
+            }));
+            setBusy(false);
+            setConnection("idle");
+            return true;
+          }
+
+          if (job.status === "failed") {
+            throw new Error(job.error || "智能体执行失败，请稍后重试。");
+          }
+
+          setState((prev) => ({
+            ...prev,
+            tools: lastTools,
+            reasoning: lastReasoning,
+            stage: stageLabelFromRun(job, elapsedSec),
+            messages: prev.messages.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    content: live?.content || m.content,
+                    reasoning: lastReasoning || m.reasoning,
+                    tool_calls: lastTools,
+                  }
+                : m,
+            ),
+          }));
+
+          await sleep(tick < 20 ? 200 : 350, abort.signal);
         }
-        updateState(initialRunState(current.current.messages));
-        const request = {
-          ...input,
-          request_id: input.request_id ?? crypto.randomUUID(),
-        };
-        const response = await api.sendMessage(id, request, abort.signal);
-        if (abort.signal.aborted || version !== generation.current)
-          return false;
-        const runId = response.headers.get("X-Run-Id");
-        if (runId) updateState({ ...current.current, runId });
-        void monitor(response, id, abort.signal, version);
-        return true;
+
+        throw new Error("计算等待超时，请稍后重试。");
       } catch (problem) {
-        if (abort.signal.aborted || version !== generation.current)
+        if (abort.signal.aborted) {
+          const stoppedMsg: Message = {
+            id: assistantId,
+            role: "assistant",
+            content: "已停止本次对话输出。",
+            created_at: now,
+            status: "failed",
+            attachments: [],
+            tool_calls: [],
+          };
+          saveFinalAssistant(stoppedMsg);
+          updateAssistant(stoppedMsg);
+          setBusy(false);
+          setCancelling(false);
+          setConnection("idle");
           return false;
-        active.current = false;
+        }
+        const msg = errorMessage(problem);
+        const failedMsg: Message = {
+          id: assistantId,
+          role: "assistant",
+          content: "",
+          created_at: now,
+          status: "failed",
+          attachments: [],
+          tool_calls: [],
+        };
+        saveFinalAssistant(failedMsg);
+        setState((prev) => ({
+          ...prev,
+          error: msg,
+          stage: "",
+          terminal: true,
+          messages: prev.messages.map((m) =>
+            m.id === assistantId ? failedMsg : m,
+          ),
+        }));
+        setError(msg);
         setBusy(false);
-        setError(errorMessage(problem));
+        setConnection("disconnected");
         return false;
       }
     },
-    [monitor, updateState, userId],
+    [busy, commitConversations, conversationId],
   );
 
   const cancelRun = useCallback(async () => {
-    const id = current.current.runId;
-    if (!id || !active.current || cancelling) return;
-    const version = generation.current;
     setCancelling(true);
-    try {
-      await api.cancelRun(id);
-      if (version === generation.current && selected.current)
-        await openConversation(selected.current);
-    } catch (problem) {
-      if (version === generation.current) setError(errorMessage(problem));
-    } finally {
-      setCancelling(false);
-    }
-  }, [cancelling, openConversation]);
-
-  const deleteConversation = useCallback(
-    async (id: string) => {
-      try {
-        await api.deleteConversation(id);
-        setHistory((previous) => previous.filter((item) => item.id !== id));
-        if (selected.current === id) newConversation();
-      } catch (problem) {
-        setError(errorMessage(problem));
-      }
-    },
-    [newConversation],
-  );
-
-  useEffect(() => {
-    if (!userId) return;
-    const url = new URL(window.location.href);
-    let id = url.pathname === "/" ? url.searchParams.get("conversation") : null;
-    if (!id) {
-      try {
-        id = localStorage.getItem(`openmolspec.conversation.${userId}`);
-      } catch {
-        /* optional */
-      }
-    }
-    void refreshHistory();
-    if (id) void openConversation(id);
-    else setLoading(false);
-    return () => {
-      controller.current?.abort();
-      ++generation.current;
-    };
-  }, [openConversation, refreshHistory, userId]);
+    controllerRef.current?.abort();
+  }, []);
 
   return {
     history,
@@ -303,14 +543,14 @@ export function useChat(userId: string | undefined) {
     loading,
     busy,
     cancelling,
-    cancelRun,
     connection,
     error,
     setError,
+    refreshHistory,
     openConversation,
     newConversation,
-    send,
     deleteConversation,
-    refreshHistory,
+    send,
+    cancelRun,
   };
 }

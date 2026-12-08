@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { errorMessage } from "@/lib/api";
 import { loadAttachment, type AttachmentContent } from "@/lib/attachments";
+import { modalityLabels } from "@/lib/science";
 import type { Attachment } from "@/lib/types";
 import { Dialog } from "./dialog";
 import { MoleculeViewer } from "./molecule-viewer";
@@ -45,7 +46,7 @@ export function AttachmentPreview({
       subtitle={
         attachment.kind === "molecule"
           ? "分子结构附件"
-          : `${attachment.modality === "raman" ? "Raman" : "IR"} 光谱附件`
+          : `${attachment.modality ? modalityLabels[attachment.modality] : "光谱"}附件`
       }
       onClose={onClose}
     >

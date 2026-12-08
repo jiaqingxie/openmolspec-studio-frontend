@@ -94,18 +94,19 @@ function harness() {
       errorMessage: (error) => error.message,
     },
     "@/lib/composer": composerHelpers,
-    "@/lib/science": { toolLabels: {} },
+    "@/lib/science": { toolLabels: {}, formatToolName: (x) => x },
+    "@/lib/chemistry-client": {
+      parseSpectrumFile: () => ({ id: "spec-A", name: "research-A.csv", modality: "ir", wavenumber: [500, 1000], intensity: [0.2, 0.9] }),
+      parseXyzMolecule: () => ({ id: "mol-A", smiles: "", formula: "H2O", molecular_weight: 18, atom_count: 3, inchi_key: "", molblock: "", xyz: "", svg: "" }),
+    },
     "@phosphor-icons/react": {},
     "react-markdown": {},
     "remark-gfm": {},
     "./attachment-card": { AttachmentCard: "AttachmentCard" },
     "./attachment-preview": { AttachmentPreview: "AttachmentPreview" },
-    "./calculation-results": { CalculationResults: "CalculationResults" },
+    "./mindspec-result": { MindSpecResultCard: "MindSpecResultCard" },
     "./spectrum-upload": { SpectrumUpload: "SpectrumUpload" },
-    "./spectrum-chart": { SpectrumChart: "SpectrumChart" },
     "./status-dialog": { StatusDialog: "StatusDialog" },
-    "./dialog": { Dialog: "Dialog" },
-    "./account-session": { useAccount: () => ({}) },
     "./sidebar-account": { SidebarAccount: "SidebarAccount" },
     "./brand": { MolspecMark: "MolspecMark" },
   };
@@ -185,11 +186,15 @@ for (const destination of ["new", "other"])
   test(`late upload cannot enter a ${destination} conversation`, async () => {
     const h = harness();
     let t = h.render();
+    let resolveText;
     h.find(
       t,
       (n) => n.type === "input" && n.props.type === "file",
     ).props.onChange({
-      target: { files: [{ name: "research-A.csv", size: 1 }], value: "file" },
+      target: {
+        files: [{ name: "research-A.csv", size: 1, text: () => new Promise((r) => { resolveText = r; }) }],
+        value: "file",
+      },
     });
     t = h.render();
     h.find(t, (n) => n.type === "SpectrumUpload").props.onSubmit({
@@ -205,7 +210,7 @@ for (const destination of ["new", "other"])
         n.props.className ===
         (destination === "new" ? "new-chat" : "history-link"),
     ).props.onClick();
-    h.resolveUpload();
+    resolveText("500,0.2\n1000,0.9");
     await tick();
     t = h.render();
     assert.equal(h.chat.conversationId, destination === "new" ? null : "B");
@@ -223,16 +228,16 @@ test("the four scientific presets edit the draft without submitting a message", 
   assert.deepEqual(
     buttons.map((button) => button.props.children),
     [
-      "预测分子光谱",
-      "根据光谱检索分子",
-      "根据光谱推测结构",
-      "根据光谱估算能隙",
+      "预测 ¹H 氢谱与积分",
+      "预测 2D HSQC 交叉峰",
+      "实测峰位原子指认",
+      "预测 IR / Raman 或 MS/MS",
     ],
   );
   buttons[1].props.onClick();
   t = h.render();
   const textarea = h.find(t, (n) => n.type === "textarea");
-  assert.match(textarea.props.value, /检索候选分子/);
+  assert.match(textarea.props.value, /HSQC/);
   textarea.props.onChange({ target: { value: "我的自定义问题" } });
   assert.equal(
     h.find(h.render(), (n) => n.type === "textarea").props.value,

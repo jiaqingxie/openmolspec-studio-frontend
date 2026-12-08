@@ -1,83 +1,67 @@
+"use client";
 import Link from "next/link";
-import { CaretUpIcon, PlugsConnectedIcon } from "@phosphor-icons/react";
-import { api } from "@/lib/api";
+import {
+  HouseIcon,
+  PlugsConnectedIcon,
+  SlidersHorizontalIcon,
+} from "@phosphor-icons/react";
+import { loadProviderSettings } from "@/lib/api";
+import { portalHomeUrl } from "@/lib/base-path";
+import type { ServiceStatus } from "@/lib/types";
 import { MolspecMark } from "./brand";
-import { useAccount } from "./account-session";
 
-export function SidebarAccount() {
-  const { account, error, refresh, busy, openPanel, changeSession } =
-    useAccount();
-  const accountLabel = (
-    <>
-      <span className="workspace-avatar">
-        <MolspecMark size={29} />
-      </span>
-      <span className="account-trigger-copy">
-        <strong>
-          {account?.user?.nickname ??
-            (account ? "访客" : error ? "账户不可用" : "正在读取账户…")}
-        </strong>
-        <span>
-          {account?.authenticated
-            ? account.credits
-              ? `${account.credits.available} 免费 Credits`
-              : "额度暂不可用"
-            : account
-              ? "使用公司账号登录"
-              : error
-                ? "展开重试"
-                : "请稍候"}
-        </span>
-      </span>
-    </>
-  );
+export function SidebarAccount({
+  status,
+  onOpenSettings,
+}: {
+  status: ServiceStatus | null;
+  onOpenSettings: () => void;
+}) {
+  const byok = loadProviderSettings();
+  const hasByok = Boolean(byok.api_key?.trim());
+  const toolCount = status?.tools?.length ?? 0;
+
+  const statusHeadline = status?.connected
+    ? hasByok
+      ? `BYOK · ${byok.model || "已配置"}`
+      : status.server_llm_configured
+        ? `${status.agent.model || "DeepSeek"} 在线`
+        : "直连谱学工具在线"
+    : "连接 MindSpec 服务…";
+
+  const statusDetail = status?.connected
+    ? `${toolCount || 28} 项 MCP 能力 · API 设置`
+    : "点击查看状态或配置 API";
 
   return (
     <div className="sidebar-bottom account-nav">
+      <a className="integration-link" href={portalHomeUrl()}>
+        <HouseIcon size={17} />
+        返回 MindSpec 官网
+      </a>
       <Link className="integration-link" href="/integrations/mcp">
-        <PlugsConnectedIcon size={18} />
+        <PlugsConnectedIcon size={17} />
         连接外部 Agent
       </Link>
-      <details
-        className="account-menu"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && event.currentTarget.open) {
-            event.currentTarget.open = false;
-            event.currentTarget.querySelector("summary")?.focus();
-          }
-        }}
+      <button
+        type="button"
+        className="workspace-label account-trigger"
+        onClick={onOpenSettings}
       >
-        <summary className="workspace-label account-trigger">
-          {accountLabel}
-          <CaretUpIcon size={15} aria-hidden />
-        </summary>
-        <div className="account-menu-actions">
-          {error && (
-            <p role="alert" className="error-text">
-              {error}
-            </p>
-          )}
-          {account?.authenticated ? (
-            <>
-              <button onClick={() => openPanel("usage")}>额度与用量</button>
-              <button onClick={() => openPanel("tokens")}>访问令牌</button>
-              <button onClick={() => openPanel("settings")}>账户设置</button>
-              <button
-                disabled={busy}
-                onClick={() => void changeSession(api.logout)}
-              >
-                退出登录
-              </button>
-            </>
-          ) : account ? (
-            <button type="button" onClick={() => openPanel("login")}>去登录</button>
-          ) : error ? (
-            <button onClick={() => void refresh()}>重试</button>
-          ) : (
-            <p role="status">正在读取账户…</p>
-          )}
-        </div>
-      </details>
+        <span className="workspace-avatar">
+          <MolspecMark size={28} />
+        </span>
+        <span className="account-trigger-copy">
+          <strong>
+            <span
+              className={`ms-status-dot ${status?.connected ? "is-online" : ""}`}
+            />
+            {statusHeadline}
+          </strong>
+          <span>{statusDetail}</span>
+        </span>
+        <SlidersHorizontalIcon size={15} aria-hidden />
+      </button>
     </div>
   );
 }

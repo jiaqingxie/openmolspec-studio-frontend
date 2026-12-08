@@ -12,6 +12,12 @@ export function MoleculeViewer({ molecule }: { molecule: Molecule }) {
     let disposed = false;
     let cleanup: (() => void) | undefined;
     setError(null);
+    const data = molecule.molblock?.trim() || molecule.xyz?.trim();
+    const format = molecule.molblock?.trim() ? "sdf" : "xyz";
+    if (!data) {
+      setError("当前结构暂无 3D/坐标数据，可切换到 2D 视图查看。");
+      return;
+    }
     void import("3dmol")
       .then((module) => {
         if (disposed || !container.current) return;
@@ -19,7 +25,7 @@ export function MoleculeViewer({ molecule }: { molecule: Molecule }) {
           backgroundColor: "#fafaf7",
           antialias: true,
         });
-        viewer.addModel(molecule.xyz, "xyz");
+        viewer.addModel(data, format);
         viewer.setStyle(
           {},
           { stick: { radius: 0.13 }, sphere: { scale: 0.27 } },
@@ -62,6 +68,7 @@ export function MoleculeViewer({ molecule }: { molecule: Molecule }) {
         拖动旋转 · 滚轮缩放
       </div>
       <button
+        type="button"
         className="icon-button viewer-reset"
         onClick={() => reset.current?.()}
         aria-label="重置三维视角"
@@ -70,7 +77,7 @@ export function MoleculeViewer({ molecule }: { molecule: Molecule }) {
       </button>
       {error && (
         <p className="viewer-error" role="alert">
-          三维视图不可用：{error}
+          三维视图提示：{error}
         </p>
       )}
     </div>

@@ -10,6 +10,7 @@ export interface SpectrumReference {
   name: string;
   modality: Modality;
 }
+
 export interface PendingUpload {
   id: string;
   file: File;
@@ -72,7 +73,7 @@ export function createMessageInput(
 ): MessageInput | null {
   if (!draft.trim() && !attachments.length && !spectra.length) return null;
   return {
-    content: draft.trim() || "请查看这些附件，帮我分析其中的分子或光谱信息。",
+    content: draft.trim() || "请查看这些附件，帮我分析其中的分子或波谱信息。",
     mode: "deep",
     ...(spectra.length && {
       context: Object.fromEntries(
@@ -80,22 +81,26 @@ export function createMessageInput(
       ),
     }),
     attachment_ids: attachments.map((attachment) => attachment.id),
+    attachments,
   };
 }
 
 export const promptPresets = [
-  { label: "预测分子光谱", text: "请预测这个分子的理论 IR 和 Raman 光谱：\n" },
   {
-    label: "根据光谱检索分子",
-    text: "请根据这份光谱检索候选分子，并说明匹配依据。",
+    label: "预测 ¹H 氢谱与积分",
+    text: "请预测阿司匹林 (CC(=O)Oc1ccccc1C(=O)O) 在 CDCl3 中的 ¹H NMR 化学位移、质子积分和裂分。",
   },
   {
-    label: "根据光谱推测结构",
-    text: "请根据这份光谱推测可能的分子结构，并说明候选结构的局限。",
+    label: "预测 2D HSQC 交叉峰",
+    text: "请预测丁腈 (CCCC#N) 在 CDCl3 中的 ¹H–¹³C 2D HSQC 交叉峰与碳原子编号。",
   },
   {
-    label: "根据光谱估算能隙",
-    text: "请根据这份光谱估算 HOMO–LUMO 能隙，并说明模型的适用范围。",
+    label: "实测峰位原子指认",
+    text: '请指认槲皮素在 CD3OD 中的 14 个实测 ¹³C 峰位：{"smiles":"O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12","nucleus":"13C","solvent":"CD3OD","peaks_ppm":[94.5,98.2,103,115,115.6,121.9,124.5,135.7,145,147.8,156.1,160.7,163.9,176.8]}',
+  },
+  {
+    label: "预测 IR / Raman 或 MS/MS",
+    text: "请预测乙醇 (CCO) 的理论红外 (IR) 与拉曼 (Raman) 光谱。",
   },
 ] as const;
 
@@ -107,7 +112,7 @@ export function agentReadiness(agent?: {
   configured: boolean;
   verified?: boolean;
 }) {
-  if (!agent) return "服务状态未知";
-  if (!agent.configured) return "模型未配置";
-  return agent.verified ? "模型已验证" : "模型已配置 · 尚未验证";
+  if (!agent) return "正在连接 MindSpec 服务…";
+  if (!agent.configured) return "直连工具模式在线（可配置自定义 API）";
+  return agent.verified ? "智能体与 MCP 在线" : "智能体在线";
 }

@@ -10,6 +10,7 @@ import {
   YAxis,
   Brush,
 } from "recharts";
+import { modalityLabels } from "@/lib/science";
 import type { Spectrum } from "@/lib/types";
 
 export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
@@ -26,9 +27,13 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
       ? "波数 / cm⁻¹"
       : axisUnit === "nm"
         ? "波长 / nm"
-        : axisUnit === "index"
-          ? "采样序号"
-          : "横轴 / 单位未知";
+        : axisUnit === "ppm"
+          ? "化学位移 / ppm"
+          : axisUnit === "m/z"
+            ? "质荷比 / m/z"
+            : axisUnit === "index"
+              ? "采样序号"
+              : "横轴 / 单位未知";
   const intensityLabel =
     !intensityUnit || intensityUnit === "unknown"
       ? "强度 / 单位未知"
@@ -40,10 +45,14 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
       .map((value, i) => ({ x: axis?.[i] ?? i + 1, intensity: value }))
       .sort((a, b) => a.x - b.x);
   }, [raw, spectrum]);
+  const reversed =
+    (spectrum.modality === "ir" && axisUnit === "cm^-1") ||
+    axisUnit === "ppm";
+
   return (
     <div className="spectrum-chart">
       <div className="chart-caption">
-        <strong>{spectrum.modality === "ir" ? "红外 IR" : "拉曼 Raman"}</strong>
+        <strong>{modalityLabels[spectrum.modality] ?? spectrum.modality}</strong>
         <span>{points.length} 个点 · 拖动底部范围缩放</span>
         {spectrum.raw && (
           <button
@@ -76,7 +85,7 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
               dataKey="x"
               type="number"
               domain={["dataMin", "dataMax"]}
-              reversed={spectrum.modality === "ir" && axisUnit === "cm^-1"}
+              reversed={reversed}
               tick={{ fontSize: 10, fill: "#858993" }}
               axisLine={false}
               tickLine={false}
@@ -100,7 +109,7 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
                 fontSize: 12,
               }}
               labelFormatter={(label) =>
-                `${axisLabel} · ${Number(label).toPrecision(6)}`
+                `${axisLabel} · ${Number(label).toPrecision(5)}`
               }
               formatter={(value) => [
                 typeof value === "number"
@@ -114,17 +123,23 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
               dataKey="intensity"
               stroke="#5e8865"
               strokeWidth={1.5}
-              dot={false}
+              dot={points.length <= 40}
               isAnimationActive={false}
             />
-            <Brush
-              dataKey="x"
-              height={18}
-              stroke="#c5d5b8"
-              fill="#fafcf5"
-              travellerWidth={6}
-              tickFormatter={(value: number) => Math.round(value).toString()}
-            />
+            {points.length > 10 && (
+              <Brush
+                dataKey="x"
+                height={18}
+                stroke="#c5d5b8"
+                fill="#fafcf5"
+                travellerWidth={6}
+                tickFormatter={(value: number) =>
+                  axisUnit === "ppm"
+                    ? value.toFixed(1)
+                    : Math.round(value).toString()
+                }
+              />
+            )}
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -139,15 +154,13 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
             : spectrum.domain === "experimental"
               ? "实验测量"
               : "未知"}
-          {spectrum.provenance?.job_id
-            ? ` · 计算任务 ${spectrum.provenance.job_id}`
-            : ""}
+          {spectrum.provenance?.source ? ` · ${spectrum.provenance.source}` : ""}
         </p>
         {spectrum.quality && (
           <p>
             {spectrum.quality.model_eligible
-              ? "满足模型光谱输入要求"
-              : "仅供预览，当前光谱不满足模型输入要求"}
+              ? "已解析并就绪，发送对话后将自动附带光谱特征给 MindSpec 智能体"
+              : "已解析用于预览；发送对话时仍可结合文字说明进行分析"}
           </p>
         )}
         {!!spectrum.quality?.reasons.length && (

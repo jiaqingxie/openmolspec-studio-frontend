@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
-// API transport lives in pages/api so the upstream address is read at runtime,
-// including in standalone builds and containers.
-const config: NextConfig = { output: "standalone" };
+const staticExport = process.env.NEXT_STATIC_EXPORT === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+const config: NextConfig = {
+  output: staticExport ? "export" : "standalone",
+  ...(staticExport ? { trailingSlash: true } : {}),
+  ...(basePath ? { basePath } : {}),
+  images: { unoptimized: true },
+};
+
 export default config;

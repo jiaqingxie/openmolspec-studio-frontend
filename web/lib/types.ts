@@ -3,20 +3,54 @@ export type Operation =
   | "retrieve"
   | "predict_gap"
   | "generate";
-export type Modality = "ir" | "raman";
+
+export type Modality = "ir" | "raman" | "nmr_1h" | "nmr_13c" | "hsqc";
 export type Mode = "quick" | "deep";
+
+export interface ProviderSettings {
+  base_url: string;
+  model: string;
+  api_key: string;
+  api_base_override?: string;
+}
+
+export interface RsiSummary {
+  enabled: boolean;
+  verifier_version?: string;
+  reward_formula?: string;
+  pass_threshold?: number;
+  online_runs_completed?: number;
+  closed_loop_verifications?: number;
+  verified_passed?: number;
+  mean_reward?: number;
+  ascend_npu_target?: string;
+}
+
 export interface Capabilities {
   device: string;
   root: string;
-  domain: "theoretical";
+  domain: "theoretical" | "hybrid";
   capabilities: Record<Operation, { available: boolean; detail: string }>;
 }
+
 export interface ServiceStatus {
+  service?: string;
+  brand?: string;
+  connected: boolean;
+  version: string;
+  transport?: string;
+  tools: string[];
+  default_base_url?: string;
+  default_model?: string;
+  server_llm_configured?: boolean;
+  cache_entries?: number;
+  api_base?: string;
+  rsi?: RsiSummary;
   chemistry: Capabilities | null;
   chemistry_error?: string | { code?: string; message?: string };
   agent: { configured: boolean; verified?: boolean; model: string | null };
-  version: string;
 }
+
 export interface Attachment {
   id: string;
   name: string;
@@ -27,27 +61,53 @@ export interface Attachment {
   smiles?: string;
   formula?: string;
   size: number;
+  molecule?: Molecule;
+  spectrum?: Spectrum;
 }
+
+export interface ToolRecord {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+  status: "running" | "completed";
+  elapsed_seconds?: number;
+  cache_hit?: boolean;
+  result?: Record<string, unknown>;
+}
+
+export interface MessageMeta {
+  model?: string;
+  elapsed_s?: number;
+  transport?: string;
+  tasks?: string[];
+}
+
 export interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  reasoning?: string;
   created_at: string;
   status: "completed" | "running" | "failed";
   attachments: Attachment[];
-  tool_calls: Record<string, unknown>[];
+  tool_calls: ToolRecord[];
+  results?: Record<string, unknown>[];
+  meta?: MessageMeta;
   context?: ContextReferences;
 }
+
 export interface ConversationSummary {
   id: string;
   title: string;
   created_at: string;
   updated_at: string;
 }
+
 export interface Conversation extends ConversationSummary {
   messages: Message[];
   active_run_id: string | null;
 }
+
 export interface Molecule {
   id: string;
   smiles: string;
@@ -64,19 +124,23 @@ export interface Molecule {
   };
   svg: string;
 }
+
 export interface SpectrumMetadata {
-  axis_unit: "cm^-1" | "nm" | "unknown";
+  axis_unit: "cm^-1" | "nm" | "ppm" | "m/z" | "unknown";
   intensity_unit: string;
   domain: "theoretical" | "experimental" | "unknown";
   axis_mode: "explicit" | "model_grid";
 }
-export interface Spectrum extends Partial<Omit<SpectrumMetadata, "axis_unit">> {
+
+export interface Spectrum
+  extends Partial<Omit<SpectrumMetadata, "axis_unit">> {
   axis_unit?: SpectrumMetadata["axis_unit"] | "index";
   id: string;
   name: string;
   modality: Modality;
   wavenumber: number[];
   intensity: number[];
+  hsqc_pairs?: [number, number][];
   raw?: {
     wavenumber: number[] | null;
     intensity: number[];
@@ -87,9 +151,11 @@ export interface Spectrum extends Partial<Omit<SpectrumMetadata, "axis_unit">> {
   processing?: { steps: string[] };
   provenance?: { source?: string; job_id?: string; molecule_id?: string };
 }
+
 export interface Job {
   id: string;
   operation: Operation;
+  task?: string;
   status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
   inputs: Record<string, unknown>;
   created_at: string;
@@ -97,6 +163,7 @@ export interface Job {
   result: Record<string, unknown> | null;
   error: { code: string; message: string } | null;
 }
+
 export interface ContextReferences {
   molecule_id?: string;
   smiles?: string;
@@ -105,13 +172,16 @@ export interface ContextReferences {
   nmr_h?: number[];
   nmr_c?: number[];
 }
+
 export interface MessageInput {
   request_id?: string;
   content: string;
   mode: Mode;
   attachment_ids?: string[];
+  attachments?: Attachment[];
   context?: ContextReferences;
 }
+
 export type RunEvent =
   | {
       event: "run";
@@ -129,4 +199,5 @@ export type RunEvent =
   | { event: "delta"; data: { content: string } }
   | { event: "done"; data: { message: Message; job_ids: string[] } }
   | { event: "error"; data: { code: string; message: string } };
+
 export type PersistedRunEvent = RunEvent & { id: number };

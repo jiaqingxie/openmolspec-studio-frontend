@@ -1,141 +1,155 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeftIcon, PlugsConnectedIcon } from "@phosphor-icons/react";
 import { MolspecMark } from "@/components/brand";
 import { CopyButton } from "@/components/copy-button";
-import { useAccount } from "@/components/account-session";
-import { api, errorMessage } from "@/lib/api";
-import type { McpEndpoints } from "@/lib/account";
-import type { Operation, ServiceStatus } from "@/lib/types";
-import { operationLabels } from "@/lib/science";
-import { clientVerification, mcpClients } from "@/lib/mcp-guide";
+import { api } from "@/lib/api";
+import { assetUrl, portalHomeUrl } from "@/lib/base-path";
+import { groupMindSpecTools } from "@/lib/science";
+import type { ServiceStatus } from "@/lib/types";
+
+const mcpClients = [
+  {
+    id: "claude",
+    name: "Claude Code",
+    docs: "https://code.claude.com/docs/en/mcp",
+    steps: [
+      "在本地安装 MindSpec（openmolspec）Python 环境，确认 python -m openmolspec.mcp 可正常运行。",
+      "将下方配置合并到项目根目录 .mcp.json 的 mcpServers 字段中。",
+      "重启 Claude Code，运行 /mcp 确认 mindspec 工具列表（spectra_tasks / spectra_predict / spectra_verify_closed_loop）可见。",
+    ],
+    config: [
+      {
+        name: ".mcp.json",
+        value: JSON.stringify(
+          {
+            mcpServers: {
+              mindspec: {
+                command: "python",
+                args: ["-m", "openmolspec.mcp"],
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      },
+    ],
+  },
+  {
+    id: "codex",
+    name: "Codex CLI",
+    docs: "https://developers.openai.com/codex/mcp",
+    steps: [
+      "在本地配置好 MindSpec Python 环境。",
+      "将下方 TOML 段加入 ~/.codex/config.toml。",
+      "重启 Codex，运行 /mcp 或 codex mcp list 核对 MindSpec MCP 已就绪。",
+    ],
+    config: [
+      {
+        name: "config.toml",
+        value: `[mcp_servers.mindspec]\ncommand = "python"\nargs = ["-m", "openmolspec.mcp"]`,
+      },
+    ],
+  },
+  {
+    id: "python",
+    name: "Python MCP SDK",
+    docs: "https://modelcontextprotocol.io",
+    steps: [
+      "安装官方 mcp Python SDK：pip install mcp。",
+      "直接以 stdio 方式拉起 openmolspec.mcp，即可调用全部 MindSpec 波谱工具。",
+    ],
+    config: [
+      {
+        name: "connect_mindspec_mcp.py",
+        value: `import asyncio, sys
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+async def main():
+    params = StdioServerParameters(command=sys.executable, args=["-m", "openmolspec.mcp"])
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            print(await session.list_tools())
+            res = await session.call_tool("spectra_predict", {
+                "task": "nmr.forward.13C",
+                "inputs": {"smiles": "CCO"},
+            })
+            print(res)
+
+asyncio.run(main())`,
+      },
+    ],
+  },
+] as const;
 
 export default function McpGuide() {
-  const { account, openPanel } = useAccount();
-  const [endpoints, setEndpoints] = useState<McpEndpoints | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [science, setScience] = useState<ServiceStatus["chemistry"]>();
-  const [target, setTarget] = useState<keyof McpEndpoints>("local_url");
+  const [status, setStatus] = useState<ServiceStatus | null>(null);
   const [selected, setSelected] =
-    useState<(typeof mcpClients)[number]["id"]>("codex");
+    useState<(typeof mcpClients)[number]["id"]>("claude");
+
   const client =
     mcpClients.find((item) => item.id === selected) ?? mcpClients[0];
-  const url = endpoints?.[target];
-  const verified = clientVerification[client.id];
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      setEndpoints(await api.mcpEndpoints());
-    } catch (problem) {
-      setError(errorMessage(problem));
-    }
-  }, []);
+  const groups = groupMindSpecTools(status?.tools || []);
+
   useEffect(() => {
-    void load();
     void api
       .status()
-      .then((status) => setScience(status.chemistry))
-      .catch(() => setScience(null));
-  }, [load]);
+      .then((res) => setStatus(res))
+      .catch(() => setStatus(null));
+  }, []);
+
   return (
     <>
       <Head>
-        <title>连接外部 Agent · MolSpec</title>
+        <title>连接外部 Agent · 书生·析微 · MindSpec</title>
         <meta
           name="description"
-          content="在 Codex、Claude Code、DeepSeek Harness 和 WorkBuddy 中配置 MolSpec MCP。"
+          content="在 Claude Code、Codex 与 Python Agent 中接入书生·析微（MindSpec）MCP 分子波谱工具。"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/molspec-mark.svg" type="image/svg+xml" />
+        <link
+          rel="icon"
+          href={assetUrl("/molspec-mark.svg")}
+          type="image/svg+xml"
+        />
       </Head>
       <main className="mcp-guide">
         <nav aria-label="页面导航">
           <Link href="/">
             <ArrowLeftIcon size={17} />
-            返回聊天
+            返回对话空间
           </Link>
           <span>
             <MolspecMark size={26} />
-            molspec
+            MindSpec · 书生·析微
           </span>
         </nav>
         <header>
           <span className="mcp-eyebrow">
-            <PlugsConnectedIcon size={18} /> MCP 配置指南
+            <PlugsConnectedIcon size={18} /> MCP 接入指南
           </span>
-          <h1>连接外部 Agent</h1>
+          <h1>将 MindSpec 接入外部 Agent</h1>
           <p>
-            让你常用的 Agent 调用 MolSpec 的分子与光谱工具。每次实际开始的谱学计算消耗
-            1 Credit，额度每天北京时间 00:00 刷新。
+            让你常用的 AI Agent 通过标准 Model Context Protocol (MCP)
+            直接调用书生·析微（MindSpec）的 ¹H/¹³C/杂核 NMR、2D HSQC、IR/Raman、MS/MS
+            与 RSI 物理闭环验证工具。
           </p>
-          <button
-            className="button button-primary"
-            onClick={() =>
-              openPanel(account?.authenticated ? "tokens" : "login")
-            }
-          >
-            {account?.authenticated ? "管理访问令牌" : "登录以生成访问令牌"}
-          </button>
+          <a className="button button-primary" href={portalHomeUrl()}>
+            查看 MindSpec 官网与文档 ↗
+          </a>
         </header>
-        <section aria-labelledby="mcp-endpoint-title">
-          <h2 id="mcp-endpoint-title">选择服务地址</h2>
-          <p>
-            本地部署时，客户端需能访问启动配置公布的 MCP
-            地址。云端部署使用服务方配置的 HTTPS 入口。
-          </p>
-          <fieldset className="mcp-targets">
-            <legend>部署环境</legend>
-            <label>
-              <input
-                type="radio"
-                name="target"
-                checked={target === "local_url"}
-                onChange={() => setTarget("local_url")}
-              />
-              本地部署{" "}
-              <small>
-                {endpoints && (endpoints.local_url ? "已配置" : "未配置")}
-              </small>
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="target"
-                checked={target === "cloud_url"}
-                onChange={() => setTarget("cloud_url")}
-              />
-              云端服务{" "}
-              <small>
-                {endpoints && (endpoints.cloud_url ? "已配置" : "待开放")}
-              </small>
-            </label>
-          </fieldset>
-          {error ? (
-            <div role="alert">
-              <p>{error}</p>
-              <button className="button" onClick={() => void load()}>
-                重试
-              </button>
-            </div>
-          ) : !endpoints ? (
-            <p role="status">正在读取服务地址…</p>
-          ) : url ? (
-            <code className="mcp-url">{url}</code>
-          ) : (
-            <p>
-              {target === "cloud_url"
-                ? "云端服务待开放。"
-                : "本地 MCP 地址未配置。请在部署配置中设置客户端可访问的入口。"}
-            </p>
-          )}
-        </section>
+
         <section aria-labelledby="mcp-client-title">
           <h2 id="mcp-client-title">按客户端配置</h2>
           <div className="mcp-clients" aria-label="客户端">
             {mcpClients.map((item) => (
               <button
                 key={item.id}
+                type="button"
                 className="button"
                 aria-pressed={selected === item.id}
                 onClick={() => setSelected(item.id)}
@@ -147,95 +161,61 @@ export default function McpGuide() {
           <article key={client.id}>
             <h3>{client.name}</h3>
             <p>
-              {client.version} ·{" "}
               <a href={client.docs} target="_blank" rel="noreferrer">
-                官方文档
+                官方文档 ↗
               </a>
-            </p>
-            <p>
-              <strong>{verified?.status ?? "待验证"}</strong> ·{" "}
-              {verified?.detail ??
-                "官方文档核对于 2026-11-03。客户端实测日期暂无。"}
             </p>
             <ol>
               {client.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
-            {client
-              .config(url ?? "<部署配置中的 MCP 地址>")
-              .map(({ name, value }) => (
-                <div className="mcp-config" key={name}>
-                  <div>
-                    <strong>{name}</strong>
-                    {url && !error && (
-                      <CopyButton key={url} value={value} label="复制配置" />
-                    )}
-                  </div>
-                  <pre>
-                    <code>{value}</code>
-                  </pre>
+            {client.config.map(({ name, value }) => (
+              <div className="mcp-config" key={name}>
+                <div>
+                  <strong>{name}</strong>
+                  <CopyButton value={value} label="复制配置" />
                 </div>
-              ))}
-            <p>
-              认证使用 MolSpec 访问令牌，通过 Authorization Bearer 请求头发送。
-            </p>
-            <h4>连接验证</h4>
-            <p>
-              客户端列出 MolSpec 工具后，试问「请调用 MolSpec 的
-              inspect_molecule
-              检查乙醇（CCO），并报告分子式。」工具返回结构信息后，再用
-              get_capabilities 查看该部署可用的科学能力。
-            </p>
-            <p>
-              请让 Agent 为每次计费任务生成一个
-              request_id。网络重试时沿用原值，主动重新计算时生成新的值。
-            </p>
-            <h4>常见错误</h4>
-            <ul>
-              <li>{client.troubleshooting}</li>
-              <li>
-                401 表示需要检查令牌是否已注入、过期或撤销。请使用 MolSpec
-                账户生成的令牌。
-              </li>
-              <li>
-                无法连接时，检查客户端能否访问当前部署的
-                URL。缺少模型或数据时，服务会返回相应错误。
-              </li>
-            </ul>
+                <pre>
+                  <code>{value}</code>
+                </pre>
+              </div>
+            ))}
           </article>
         </section>
-        <section aria-labelledby="mcp-science-title">
-          <h2 id="mcp-science-title">当前网页部署的科学能力</h2>
-          {science === undefined ? (
-            <p role="status">正在查询计算服务…</p>
-          ) : science ? (
-            <ul>
-              {(Object.keys(operationLabels) as Operation[]).map(
-                (operation) => {
-                  const capability = science.capabilities[operation];
-                  return (
-                    <li key={operation}>
-                      {operationLabels[operation]} ·{" "}
-                      {capability?.available ? "可用" : "缺少资源"}
-                      {!capability?.available && capability?.detail && (
-                        <details>
-                          <summary>查看缺失项</summary>
-                          {capability.detail}
-                        </details>
-                      )}
-                    </li>
-                  );
-                },
-              )}
-            </ul>
+
+        <section aria-labelledby="mcp-tools-title">
+          <h2 id="mcp-tools-title">
+            当前在线 MindSpec MCP 工具
+            {status?.tools?.length ? `（${status.tools.length} 项）` : ""}
+          </h2>
+          {groups.length > 0 ? (
+            <div className="ms-tool-groups">
+              {groups.map((grp) => (
+                <div key={grp.group} className="ms-tool-group">
+                  <h4>{grp.group}</h4>
+                  <div className="ms-tool-pills">
+                    {grp.items.map((item) => (
+                      <span
+                        key={item.id}
+                        className="ms-tool-pill"
+                        title={item.id}
+                      >
+                        {item.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
-            <p>暂时无法查询计算服务。</p>
+            <p>
+              在线服务连接后将实时列出全部可用工具；本地通过{" "}
+              <code>python -m openmolspec.mcp</code>{" "}
+              启动后可调用完整的波谱预测、指认、检索、生成与闭环验证工具集。
+            </p>
           )}
         </section>
-        <p className="mcp-footnote">
-          复制配置只代表内容已写入剪贴板。连接状态在客户端确认，科学能力以服务查询结果为准。
-        </p>
       </main>
     </>
   );

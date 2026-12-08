@@ -58,7 +58,9 @@ test("tracks tool progress and atomically replaces the assistant with the final 
     id: "a1",
     role: "assistant",
     content: "A stored answer",
-    tool_calls: [{ id: "t1" }],
+    tool_calls: [
+      { id: "t1", name: "inspect_molecule", args: { smiles: "CCO" }, status: "completed" },
+    ],
   };
   state = applyRunEvent(state, {
     id: 4,

@@ -1,10 +1,20 @@
-import type { Operation, Spectrum } from "./types.ts";
+import type { Modality, Operation, Spectrum } from "./types.ts";
+
 export const operationLabels: Record<Operation, string> = {
   predict_spectra: "结构 → 光谱",
   retrieve: "光谱 → 分子检索",
   predict_gap: "HOMO–LUMO 能隙",
   generate: "光谱 → 分子生成",
 };
+
+export const modalityLabels: Record<Modality, string> = {
+  ir: "红外 IR",
+  raman: "拉曼 Raman",
+  nmr_1h: "¹H NMR 氢谱",
+  nmr_13c: "¹³C NMR 碳谱",
+  hsqc: "2D HSQC",
+};
+
 export const jobStatusLabels = {
   queued: "排队中",
   running: "计算中",
@@ -12,7 +22,43 @@ export const jobStatusLabels = {
   failed: "失败",
   cancelled: "已取消",
 };
+
 export const toolLabels: Record<string, string> = {
+  // MindSpec live MCP tools (28 live endpoints)
+  "nmr.forward.1H": "预测 ¹H 氢谱与质子积分",
+  "nmr.forward.13C": "预测 ¹³C 碳谱化学位移",
+  "nmr.forward.19F": "预测 ¹⁹F 氟谱化学位移",
+  "nmr.forward.31P": "预测 ³¹P 磷谱化学位移",
+  "nmr.forward.11B": "预测 ¹¹B 硼谱化学位移",
+  "nmr.forward.29Si": "预测 ²⁹Si 硅谱化学位移",
+  "nmr.hsqc.transpeaknet": "预测 / 指认 2D HSQC 交叉峰",
+  "nmr.assignment": "实测 NMR 峰位原子指认",
+  "nmr.solvent_transfer": "跨溶剂化学位移迁移",
+  "nmr.verify.closed_loop": "RSI 物理闭环验证打分",
+  "nmr.retrieval.h.s2m": "¹H 氢谱 → 候选结构检索",
+  "nmr.retrieval.c.s2m": "¹³C 碳谱 → 候选结构检索",
+  "nmr.retrieval.hc.s2m": "¹H + ¹³C 联合结构检索",
+  "nmr.generation.hc": "¹H + ¹³C 核磁结构解析生成",
+  "vibrational.forward": "预测理论 IR 与 Raman 光谱",
+  "vibrational.gap.ir": "由 IR 估算 HOMO–LUMO 能隙",
+  "vibrational.gap.raman": "由 Raman 估算 HOMO–LUMO 能隙",
+  "vibrational.gap.ir_raman": "由 IR + Raman 估算能隙",
+  "vibrational.gap.ir_raman_hc": "由四模态光谱估算能隙",
+  "vibrational.retrieval": "IR + Raman 结构检索",
+  "vibrational.retrieval.ir": "IR 单谱结构检索",
+  "vibrational.retrieval.raman": "Raman 单谱结构检索",
+  "vibrational.retrieval.hc": "四模态联合结构检索",
+  "vibrational.generation.hc": "四模态联合结构生成",
+  "spectroscopy.reranking": "IR + Raman 候选重排",
+  "spectroscopy.reranking.hc": "四模态候选结构重排",
+  "ms.forward.glacier": "预测 MS/MS 质谱（GLACIER）",
+  "ms.forward.iceberg": "预测 MS/MS 质谱（ICEBERG）",
+  // MCP wrapper tools
+  spectra_tasks: "查询可用 MCP 谱学工具",
+  spectra_validate: "校验分子与谱图输入",
+  spectra_predict: "调用 MindSpec 谱学模型",
+  spectra_verify_closed_loop: "执行 RSI 物理闭环验证",
+  // Compatibility aliases
   get_capabilities: "检查计算能力",
   inspect_molecule: "解析分子结构",
   predict_spectra: "预测理论光谱",
@@ -21,6 +67,43 @@ export const toolLabels: Record<string, string> = {
   generate_candidates: "生成候选分子",
   get_calculation: "读取计算结果",
 };
+
+export function formatToolName(name: string): string {
+  return toolLabels[name] ?? name;
+}
+
+export function groupMindSpecTools(tools: string[]): {
+  group: string;
+  items: { id: string; label: string }[];
+}[] {
+  const safeTools = tools.filter(
+    (id) => !id.toLowerCase().includes("mechfrag"),
+  );
+  const groups: Record<string, { id: string; label: string }[]> = {
+    "核磁共振 (1D / 2D NMR)": [],
+    "振动光谱 (IR / Raman)": [],
+    "串联质谱 (MS/MS)": [],
+    "多模态检索与物理验证": [],
+  };
+  for (const id of safeTools) {
+    const entry = { id, label: formatToolName(id) };
+    if (id === "nmr.verify.closed_loop" || id.startsWith("spectroscopy.")) {
+      groups["多模态检索与物理验证"].push(entry);
+    } else if (id.startsWith("nmr.")) {
+      groups["核磁共振 (1D / 2D NMR)"].push(entry);
+    } else if (id.startsWith("vibrational.")) {
+      groups["振动光谱 (IR / Raman)"].push(entry);
+    } else if (id.startsWith("ms.")) {
+      groups["串联质谱 (MS/MS)"].push(entry);
+    } else {
+      groups["多模态检索与物理验证"].push(entry);
+    }
+  }
+  return Object.entries(groups)
+    .filter(([, items]) => items.length > 0)
+    .map(([group, items]) => ({ group, items }));
+}
+
 export function parseShifts(text: string): number[] {
   if (!text.trim()) return [];
   const tokens = text
@@ -36,6 +119,7 @@ export function parseShifts(text: string): number[] {
     throw new Error("NMR 位移必须为有限数值，以逗号或空格分隔");
   return shifts;
 }
+
 export function buildJobInputs(
   operation: Operation,
   input: {
@@ -67,6 +151,7 @@ export function buildJobInputs(
   }
   return result;
 }
+
 function finiteArray(value: unknown): value is number[] {
   return (
     Array.isArray(value) &&
@@ -74,6 +159,7 @@ function finiteArray(value: unknown): value is number[] {
     value.every((item) => typeof item === "number" && Number.isFinite(item))
   );
 }
+
 export function resultSpectra(result: Record<string, unknown>): Spectrum[] {
   if (!finiteArray(result.wavenumber)) return [];
   const x = result.wavenumber;
@@ -94,6 +180,7 @@ export function resultSpectra(result: Record<string, unknown>): Spectrum[] {
     ];
   });
 }
+
 export function downloadJson(value: unknown, name: string) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),

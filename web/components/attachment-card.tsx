@@ -7,6 +7,7 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
+import { modalityLabels } from "@/lib/science";
 import type { Attachment } from "@/lib/types";
 
 export function AttachmentCard({
@@ -18,9 +19,15 @@ export function AttachmentCard({
   onOpen: () => void;
   onRemove?: () => void;
 }) {
-  const [svg, setSvg] = useState<string | null>(null);
+  const [svg, setSvg] = useState<string | null>(
+    attachment.molecule?.svg || null,
+  );
   useEffect(() => {
     let active = true;
+    if (attachment.molecule?.svg) {
+      setSvg(attachment.molecule.svg);
+      return;
+    }
     setSvg(null);
     if (attachment.molecule_id)
       void api
@@ -29,12 +36,20 @@ export function AttachmentCard({
           if (active) setSvg(molecule.svg);
         })
         .catch(() => {
-          /* Preview remains openable and shows a useful error. */
+          /* Preview remains openable and shows a useful fallback. */
         });
     return () => {
       active = false;
     };
-  }, [attachment.molecule_id]);
+  }, [attachment.molecule?.svg, attachment.molecule_id]);
+
+  const kindLabel =
+    attachment.kind === "molecule"
+      ? "分子结构"
+      : attachment.modality
+        ? modalityLabels[attachment.modality]
+        : "光谱附件";
+
   return (
     <div className={`research-attachment ${attachment.kind}`}>
       <button
@@ -58,9 +73,7 @@ export function AttachmentCard({
         <span className="attachment-description">
           <strong>{attachment.formula || attachment.name}</strong>
           <small>
-            {attachment.kind === "molecule"
-              ? "分子结构"
-              : `${attachment.modality === "raman" ? "Raman" : "IR"} 光谱`}
+            {kindLabel}
             <span>点击查看</span>
           </small>
         </span>

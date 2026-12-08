@@ -5,7 +5,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   ArrowClockwiseIcon,
-  ArrowRightIcon,
   ArrowUpIcon,
   AtomIcon,
   CaretDownIcon,
@@ -25,37 +24,35 @@ import {
 } from "@phosphor-icons/react";
 import { api, errorMessage } from "@/lib/api";
 import {
+  parseSpectrumFile,
+  parseXyzMolecule,
+} from "@/lib/chemistry-client";
+import {
   createMessageInput,
   agentReadiness,
   appendPromptPreset,
   promptPresets,
-  type SpectrumReference,
   insertSmiles,
   settleSubmittedDraft,
   type ComposerDraft,
-  type PendingUpload,
 } from "@/lib/composer";
+import { formatToolName } from "@/lib/science";
 import { useChat } from "@/lib/use-chat";
-import { toolLabels } from "@/lib/science";
 import type {
   Attachment,
   Message,
   Modality,
   ServiceStatus,
-  Spectrum,
   SpectrumMetadata,
+  ToolRecord,
 } from "@/lib/types";
-import type { ToolProgress } from "@/lib/chat-state";
 import { AttachmentCard } from "./attachment-card";
 import { AttachmentPreview } from "./attachment-preview";
-import { CalculationResults } from "./calculation-results";
-import { SpectrumUpload } from "./spectrum-upload";
-import { SpectrumChart } from "./spectrum-chart";
-import { StatusDialog } from "./status-dialog";
-import { Dialog } from "./dialog";
 import { MolspecMark } from "./brand";
-import { useAccount } from "./account-session";
+import { MindSpecResultCard } from "./mindspec-result";
 import { SidebarAccount } from "./sidebar-account";
+import { SpectrumUpload } from "./spectrum-upload";
+import { StatusDialog } from "./status-dialog";
 
 const MoleculeComposer = dynamic(() => import("./molecule-composer"), {
   ssr: false,
@@ -67,23 +64,7 @@ const MoleculeComposer = dynamic(() => import("./molecule-composer"), {
   ),
 });
 
-function jobIdsFromCalls(calls: { result?: unknown }[]) {
-  return [
-    ...new Set(
-      calls.flatMap((call) => {
-        const result = call.result;
-        return result &&
-          typeof result === "object" &&
-          "job_id" in result &&
-          typeof result.job_id === "string"
-          ? [result.job_id]
-          : [];
-      }),
-    ),
-  ];
-}
-
-function ToolProgressView({ tools }: { tools: ToolProgress[] }) {
+function ToolProgressView({ tools }: { tools: ToolRecord[] }) {
   if (!tools.length) return null;
   return (
     <div className="tool-progress">
@@ -95,12 +76,18 @@ function ToolProgressView({ tools }: { tools: ToolProgress[] }) {
             ) : (
               <CheckIcon size={16} />
             )}
-            <span>{toolLabels[tool.name] ?? tool.name}</span>
-            <small>{tool.status === "running" ? "进行中" : "已返回"}</small>
+            <span>{formatToolName(tool.name)}</span>
+            <small>
+              {tool.status === "running"
+                ? "进行中"
+                : tool.elapsed_seconds != null
+                  ? `${tool.elapsed_seconds.toFixed(2)} s${tool.cache_hit ? " · 热缓存" : ""}`
+                  : "已返回"}
+            </small>
             <CaretDownIcon size={13} />
           </summary>
           <div className="tool-data">
-            <strong>输入</strong>
+            <strong>输入参数</strong>
             <pre>{JSON.stringify(tool.args, null, 2)}</pre>
             {tool.result && (
               <>
@@ -118,22 +105,24 @@ function ToolProgressView({ tools }: { tools: ToolProgress[] }) {
 function ChatMessage({
   message,
   tools,
+  reasoning,
   running,
   stage,
   onAttachment,
-  onResults,
-  onSpectrum,
+  onOpenMolecule,
 }: {
   message: Message;
-  tools?: ToolProgress[];
+  tools?: ToolRecord[];
+  reasoning?: string;
   running?: boolean;
   stage?: string;
   onAttachment: (attachment: Attachment) => void;
-  onResults: (ids: string[]) => void;
-  onSpectrum: (id: string) => void;
+  onOpenMolecule: (smiles: string) => void;
 }) {
   const user = message.role === "user";
-  const jobIds = jobIdsFromCalls(tools || message.tool_calls);
+  const activeTools = tools?.length ? tools : message.tool_calls || [];
+  const activeReasoning = reasoning || message.reasoning || "";
+
   return (
     <article
       className={`message ${user ? "message-user" : "message-assistant"}`}
@@ -141,7 +130,8 @@ function ChatMessage({
       {!user && (
         <div className="assistant-label">
           <MolspecMark size={30} />
-          <strong>molspec</strong>
+          <strong>MindSpec</strong>
+          <small className="ms-assistant-sub">书生·析微</small>
           {message.status === "failed" && (
             <span className="failed-label">本次回答已中断</span>
           )}
@@ -158,34 +148,18 @@ function ChatMessage({
           ))}
         </div>
       )}
-      {user &&
-        (["ir", "raman"] as const).map((modality) => {
-          const id = message.context?.[`${modality}_id`];
-          if (
-            !id ||
-            message.attachments?.some((item) => item.spectrum_id === id)
-          )
-            return null;
-          return (
-            <button
-              key={modality}
-              className="button"
-              onClick={() => onSpectrum(id)}
-            >
-              {modality === "ir" ? "IR" : "Raman"} 光谱
-            </button>
-          );
-        })}
-      {!user && tools && <ToolProgressView tools={tools} />}
-      {!user && !tools?.length && message.tool_calls?.length > 0 && (
-        <details className="stored-tools">
+      {!user && activeReasoning && (
+        <details className="ms-reasoning-box" open={running && !message.content}>
           <summary>
-            <FlaskIcon size={15} />
-            {message.tool_calls.length} 项分析记录
+            <FlaskIcon size={14} />
+            <span>思考过程</span>
             <CaretDownIcon size={13} />
           </summary>
-          <pre>{JSON.stringify(message.tool_calls, null, 2)}</pre>
+          <div className="ms-reasoning-body">{activeReasoning}</div>
         </details>
+      )}
+      {!user && activeTools.length > 0 && (
+        <ToolProgressView tools={activeTools} />
       )}
       {message.content && (
         <div className={`message-content ${user ? "" : "markdown"}`}>
@@ -207,6 +181,17 @@ function ChatMessage({
           )}
         </div>
       )}
+      {!user && message.results && message.results.length > 0 && (
+        <div className="ms-results-stack">
+          {message.results.map((item, idx) => (
+            <MindSpecResultCard
+              key={idx}
+              result={item}
+              onOpenMolecule={onOpenMolecule}
+            />
+          ))}
+        </div>
+      )}
       {running && (
         <div className="stream-status" role="status">
           <span className="thinking-dot" />
@@ -215,43 +200,37 @@ function ChatMessage({
       )}
       {!message.content && !running && message.status === "failed" && (
         <p className="error-text">
-          暂时无法完成回答，请稍后重试。你的问题与附件已保存。
+          暂时无法完成回答，请检查右下角服务状态或稍后重试。你的问题与附件已保留。
         </p>
       )}
-      {!user && jobIds.length > 0 && (
-        <button
-          className="view-calculations text-button"
-          onClick={() => onResults(jobIds)}
-        >
-          <FlaskIcon size={16} />
-          查看 {jobIds.length} 项计算结果
-          <ArrowRightIcon size={15} />
-        </button>
+      {!user && message.meta && message.status === "completed" && (
+        <div className="ms-message-meta">
+          {[
+            message.meta.model,
+            message.meta.elapsed_s != null ? `${message.meta.elapsed_s} s` : null,
+            message.meta.transport,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
       )}
     </article>
   );
 }
 
 export function Workspace({
-  userId,
   composer,
   setComposer,
 }: {
-  userId?: string;
   composer: ComposerDraft;
   setComposer: (draft: SetStateAction<ComposerDraft>) => void;
 }) {
-  const chat = useChat(userId);
-  const { account, openPanel, refresh } = useAccount();
+  const chat = useChat();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const {
-    text: draft,
-    attachments,
-    spectra = [],
-    pendingUploads = [],
-  } = composer;
+  const { text: draft, attachments } = composer;
   const composerVersion = useRef(0);
+
   function setDraft(text: string) {
     setComposer((previous) => ({ ...previous, text }));
   }
@@ -262,11 +241,12 @@ export function Workspace({
         typeof value === "function" ? value(previous.attachments) : value,
     }));
   }
+
   const [status, setStatus] = useState<ServiceStatus | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
   const [spectrumFile, setSpectrumFile] = useState<File | null>(null);
-  const [spectrumPreview, setSpectrumPreview] = useState<Spectrum | null>(null);
+
   async function refreshStatus() {
     try {
       setStatus(await api.status());
@@ -276,17 +256,17 @@ export function Workspace({
       setStatusError(errorMessage(problem));
     }
   }
+
   useEffect(() => {
     void refreshStatus();
-    const interval = setInterval(() => void refreshStatus(), 15000);
-    return () => clearInterval(interval);
+    const onProviderUpdate = () => void refreshStatus();
+    window.addEventListener("mindspec-provider-updated", onProviderUpdate);
+    const interval = setInterval(() => void refreshStatus(), 25000);
+    return () => {
+      window.removeEventListener("mindspec-provider-updated", onProviderUpdate);
+      clearInterval(interval);
+    };
   }, []);
-  useEffect(() => {
-    if (chat.state.terminal) {
-      void refreshStatus();
-      void refresh();
-    }
-  }, [chat.state.terminal, refresh]);
 
   const [uploading, setUploading] = useState(false);
   const [attachmentMenu, setAttachmentMenu] = useState(false);
@@ -296,7 +276,6 @@ export function Workspace({
   );
   const [editor, setEditor] = useState<{ smiles: string } | null>(null);
   const [preview, setPreview] = useState<Attachment | null>(null);
-  const [resultIds, setResultIds] = useState<string[] | null>(null);
   const insertionRange = useRef<{ start: number; end: number } | undefined>(
     undefined,
   );
@@ -306,14 +285,13 @@ export function Workspace({
   const nearBottom = useRef(true);
   const lastMessageId = useRef<string | undefined>(undefined);
   const attachmentPopover = useRef<HTMLDivElement>(null);
+
   const selectedConversation = chat.history.find(
     (item) => item.id === chat.conversationId,
   );
   const hasMessages = chat.state.messages.length > 0;
   const canSend =
-    (!!draft.trim() || attachments.length > 0 || spectra.length > 0) &&
-    (status?.agent.configured !== false || !userId) &&
-    !pendingUploads.length &&
+    (!!draft.trim() || attachments.length > 0) &&
     !chat.busy &&
     !chat.loading &&
     !uploading;
@@ -323,7 +301,13 @@ export function Workspace({
     if (latestId !== lastMessageId.current || nearBottom.current)
       bottom.current?.scrollIntoView({ behavior: "instant", block: "end" });
     lastMessageId.current = latestId;
-  }, [chat.state.messages, chat.state.tools, chat.state.stage]);
+  }, [
+    chat.state.messages,
+    chat.state.tools,
+    chat.state.stage,
+    chat.state.reasoning,
+  ]);
+
   useEffect(() => {
     if (!attachmentMenu) return;
     function close(event: PointerEvent) {
@@ -340,6 +324,7 @@ export function Workspace({
       document.removeEventListener("keydown", escape);
     };
   }, [attachmentMenu]);
+
   useEffect(() => {
     if (!sidebarOpen) return;
     function close(event: KeyboardEvent) {
@@ -349,28 +334,44 @@ export function Workspace({
     return () => document.removeEventListener("keydown", close);
   }, [sidebarOpen]);
 
+  // Support optional ?prompt=... or ?smiles=... URL parameters when jumped from MindSpec homepage
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const prefillPrompt = params.get("prompt");
+      const prefillSmiles = params.get("smiles");
+      if (prefillPrompt) {
+        setDraft(prefillPrompt);
+      } else if (prefillSmiles) {
+        setDraft(`请预测分子 SMILES: ${prefillSmiles} 的 ¹H 与 ¹³C NMR 化学位移。`);
+      }
+    } catch {
+      /* ignore URL parsing issues */
+    }
+  }, []);
+
   function newChat() {
     ++composerVersion.current;
     chat.newConversation();
     setComposer({ text: "", attachments: [] });
     setSpectrumFile(null);
-    setSpectrumPreview(null);
     setUploading(false);
     setSidebarOpen(false);
     setAttachmentMenu(false);
     textarea.current?.focus();
   }
+
   function openEditor(smiles = "") {
     const input = textarea.current;
     insertionRange.current = input
       ? { start: input.selectionStart, end: input.selectionEnd }
       : undefined;
     setPreview(null);
-    setResultIds(null);
     setAttachmentMenu(false);
     setSidebarOpen(false);
     setEditor({ smiles });
   }
+
   function addSmiles(smiles: string) {
     const insertion = insertSmiles(draft, smiles, insertionRange.current);
     setDraft(insertion.text);
@@ -379,6 +380,7 @@ export function Workspace({
       textarea.current?.setSelectionRange(insertion.caret, insertion.caret);
     });
   }
+
   function addAttachment(attachment: Attachment) {
     if (attachments.length >= 20) {
       chat.setError("一次最多添加 20 个附件");
@@ -387,25 +389,22 @@ export function Workspace({
     setAttachments((previous) => [...previous, attachment]);
     requestAnimationFrame(() => textarea.current?.focus());
   }
+
   async function send() {
     if (!canSend) return;
-    if (!userId) {
-      openPanel("login");
-      return;
-    }
     const version = composerVersion.current;
     const submitted = composer;
-    const input = createMessageInput(draft, attachments, spectra);
-    if (
-      input &&
-      (await chat.send(input)) &&
-      version === composerVersion.current
-    ) {
-      setComposer((current) => settleSubmittedDraft(current, submitted));
-      setAttachmentMenu(false);
-      nearBottom.current = true;
+    const input = createMessageInput(draft, attachments);
+    if (!input) return;
+    setComposer((current) => settleSubmittedDraft(current, submitted));
+    setAttachmentMenu(false);
+    nearBottom.current = true;
+    await chat.send(input);
+    if (version === composerVersion.current) {
+      void refreshStatus();
     }
   }
+
   function selectUpload(
     kind: "spectrum" | "molecule",
     modality: Modality = "ir",
@@ -415,57 +414,10 @@ export function Workspace({
     setAttachmentMenu(false);
     requestAnimationFrame(() => fileInput.current?.click());
   }
-  async function inspectSpectrum(id: string) {
-    const version = composerVersion.current;
-    try {
-      const spectrum = await api.spectrum(id);
-      if (version === composerVersion.current) setSpectrumPreview(spectrum);
-    } catch (problem) {
-      if (version === composerVersion.current)
-        chat.setError(errorMessage(problem));
-    }
-  }
-  function useSpectrum(reference: SpectrumReference) {
-    setComposer((previous) => ({
-      ...previous,
-      spectra: [
-        ...(previous.spectra ?? []).filter(
-          (item) => item.modality !== reference.modality,
-        ),
-        reference,
-      ],
-    }));
-    setResultIds(null);
-    requestAnimationFrame(() => textarea.current?.focus());
-  }
-  function removePendingUpload(id: string) {
-    setComposer((previous) => ({
-      ...previous,
-      pendingUploads: previous.pendingUploads?.filter((item) => item.id !== id),
-    }));
-  }
 
-  async function upload(
-    file: File,
-    metadata?: SpectrumMetadata,
-    pending?: PendingUpload,
-  ) {
-    if (!userId) {
-      if (pendingUploads.length >= 20) {
-        chat.setError("一次最多添加 20 个附件");
-        return;
-      }
-      const entry = {
-        id: crypto.randomUUID(),
-        file,
-        modality: uploadModality,
-        metadata,
-      };
-      setComposer((previous) => ({
-        ...previous,
-        pendingUploads: [...(previous.pendingUploads ?? []), entry],
-      }));
-      openPanel("login");
+  async function handleFileUpload(file: File, metadata?: SpectrumMetadata) {
+    if (file.size > 10 * 1024 * 1024) {
+      chat.setError("文件超过 10 MiB 上限");
       return;
     }
     if (attachments.length >= 20) {
@@ -476,18 +428,26 @@ export function Workspace({
     setUploading(true);
     chat.setError(null);
     try {
-      const attachment = await api.upload(
-        file,
-        pending?.modality ?? uploadModality,
-        metadata,
-      );
-      if (version === composerVersion.current) {
-        addAttachment(attachment);
-        if (pending) removePendingUpload(pending.id);
+      const content = await file.text();
+      if (version !== composerVersion.current) return;
+      if (uploadKind === "molecule") {
+        const molecule = parseXyzMolecule(content, file.name);
+        addAttachment(api.createMoleculeAttachment(molecule));
+      } else {
+        const spectrum = parseSpectrumFile(
+          content,
+          file.name,
+          uploadModality,
+          metadata,
+        );
+        addAttachment(
+          api.createSpectrumAttachment(spectrum, uploadModality, file.size),
+        );
       }
     } catch (problem) {
-      if (version === composerVersion.current)
+      if (version === composerVersion.current) {
         chat.setError(errorMessage(problem));
+      }
     } finally {
       if (version === composerVersion.current) setUploading(false);
     }
@@ -509,10 +469,14 @@ export function Workspace({
         aria-label="主导航"
       >
         <div className="sidebar-brand">
-          <button className="brand" onClick={newChat} aria-label="molspec 首页">
+          <button
+            className="brand"
+            onClick={newChat}
+            aria-label="书生·析微 · MindSpec 首页"
+          >
             <MolspecMark size={45} />
             <span>
-              molspec<small>你的分子研究伙伴</small>
+              MindSpec<small>书生·析微 · 分子波谱</small>
             </span>
           </button>
           <button
@@ -552,11 +516,10 @@ export function Workspace({
                   title={item.title}
                   onClick={() => {
                     ++composerVersion.current;
-                    void chat.openConversation(item.id);
+                    chat.openConversation(item.id);
                     setSidebarOpen(false);
                     setComposer({ text: "", attachments: [] });
                     setSpectrumFile(null);
-                    setSpectrumPreview(null);
                     setUploading(false);
                     setAttachmentMenu(false);
                   }}
@@ -569,7 +532,7 @@ export function Workspace({
                   title="删除对话"
                   aria-label={`删除对话 ${item.title}`}
                   disabled={chat.conversationId === item.id && chat.busy}
-                  onClick={() => void chat.deleteConversation(item.id)}
+                  onClick={() => chat.deleteConversation(item.id)}
                 >
                   <TrashIcon size={14} />
                 </button>
@@ -579,11 +542,14 @@ export function Workspace({
             <div className="history-empty">
               <ChatCircleIcon size={21} weight="light" />
               <p>一点好奇，一个新发现</p>
-              <span>对话会保存在这里</span>
+              <span>对话会自动保存在本地浏览器</span>
             </div>
           )}
         </div>
-        <SidebarAccount />
+        <SidebarAccount
+          status={status}
+          onOpenSettings={() => setStatusOpen(true)}
+        />
       </aside>
       <main className="main-canvas">
         <header className="main-topbar">
@@ -607,12 +573,13 @@ export function Workspace({
             )}
             <span className="workspace-breadcrumb">
               {hasMessages
-                ? (selectedConversation?.title ?? "新的探索")
-                : "分子与光谱，聊聊就好"}
+                ? (selectedConversation?.title ?? "新的波谱探索")
+                : "分子与波谱，聊聊就好"}
             </span>
           </div>
           <span className="topbar-wordmark">
-            molspec<span>●</span>
+            书生·析微 · MindSpec
+            <span className={status?.connected ? "is-online" : ""}>●</span>
           </span>
         </header>
         <div
@@ -621,18 +588,13 @@ export function Workspace({
           {!hasMessages && !chat.loading && (
             <section className="welcome">
               <div className="welcome-identity">
-                <MolspecMark size={106} />
-                <span>molspec</span>
+                <MolspecMark size={102} />
+                <span>MindSpec</span>
+                <small className="welcome-cn">书生·析微</small>
               </div>
               <h1>从一个分子，开始探索</h1>
-              <p>画下结构、上传光谱，或直接聊聊你的问题。</p>
+              <p>画下结构、上传光谱，或直接聊聊你的 NMR / IR / Raman / MS 问题。</p>
             </section>
-          )}
-          {chat.loading && (
-            <div className="conversation-loading" role="status">
-              <SpinnerGapIcon className="spin" size={23} />
-              <span>正在读取对话…</span>
-            </div>
           )}
           {hasMessages && (
             <div
@@ -662,6 +624,11 @@ export function Workspace({
                         ? chat.state.tools
                         : undefined
                     }
+                    reasoning={
+                      message.id === chat.state.assistantId
+                        ? chat.state.reasoning
+                        : undefined
+                    }
                     running={
                       message.id === chat.state.assistantId &&
                       chat.busy &&
@@ -669,8 +636,7 @@ export function Workspace({
                     }
                     stage={chat.state.stage}
                     onAttachment={setPreview}
-                    onResults={setResultIds}
-                    onSpectrum={(id) => void inspectSpectrum(id)}
+                    onOpenMolecule={openEditor}
                   />
                 ))}
                 <div ref={bottom} />
@@ -681,16 +647,6 @@ export function Workspace({
             {(chat.error || chat.state.error) && (
               <div className="chat-error" role="alert">
                 <span>{chat.error || chat.state.error}</span>
-                {chat.connection === "disconnected" && chat.conversationId && (
-                  <button
-                    className="text-button"
-                    onClick={() =>
-                      void chat.openConversation(chat.conversationId!)
-                    }
-                  >
-                    重新连接
-                  </button>
-                )}
                 {chat.error && (
                   <button
                     className="icon-button"
@@ -709,38 +665,8 @@ export function Workspace({
                 void send();
               }}
             >
-              {(attachments.length > 0 ||
-                spectra.length > 0 ||
-                pendingUploads.length > 0 ||
-                uploading) && (
+              {(attachments.length > 0 || uploading) && (
                 <div className="composer-attachments">
-                  {pendingUploads.map((item) => (
-                    <span className="attachment-chip" key={item.id}>
-                      <PaperclipIcon size={15} />
-                      <span>{item.file.name} · 待保存</span>
-                      <button
-                        type="button"
-                        className="text-button"
-                        disabled={uploading || chat.busy}
-                        onClick={() =>
-                          userId
-                            ? void upload(item.file, item.metadata, item)
-                            : openPanel("login")
-                        }
-                      >
-                        {userId ? "保存附件" : "登录后保存"}
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        disabled={uploading}
-                        aria-label={`移除 ${item.file.name}`}
-                        onClick={() => removePendingUpload(item.id)}
-                      >
-                        <XIcon size={14} />
-                      </button>
-                    </span>
-                  ))}
                   {attachments.map((attachment) => (
                     <AttachmentCard
                       key={attachment.id}
@@ -753,31 +679,6 @@ export function Workspace({
                       }
                     />
                   ))}
-                  {spectra.map((item) => (
-                    <span className="attachment-chip" key={item.id}>
-                      <button
-                        type="button"
-                        className="text-button"
-                        onClick={() => void inspectSpectrum(item.id)}
-                      >
-                        {item.name}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`移除 ${item.name}`}
-                        onClick={() =>
-                          setComposer((previous) => ({
-                            ...previous,
-                            spectra: previous.spectra?.filter(
-                              (reference) => reference.id !== item.id,
-                            ),
-                          }))
-                        }
-                      >
-                        <XIcon size={13} />
-                      </button>
-                    </span>
-                  ))}
                   {uploading && (
                     <span className="attachment-chip">
                       <SpinnerGapIcon className="spin" size={14} />
@@ -788,8 +689,8 @@ export function Workspace({
               )}
               <textarea
                 ref={textarea}
-                aria-label="输入光谱研究问题"
-                placeholder="想了解哪个分子？写下问题，或画一个给我…"
+                aria-label="输入波谱研究问题"
+                placeholder="想了解哪个分子？输入 SMILES、中文分子名、实验峰表，或点下方「画分子」…"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -814,14 +715,10 @@ export function Workspace({
                     <button
                       type="button"
                       className={`icon-button attach-button ${attachmentMenu ? "selected" : ""}`}
-                      aria-label="添加附件"
+                      aria-label="添加光谱或分子附件"
                       aria-expanded={attachmentMenu}
                       onClick={() => setAttachmentMenu(!attachmentMenu)}
-                      disabled={
-                        uploading ||
-                        chat.busy ||
-                        attachments.length + pendingUploads.length >= 20
-                      }
+                      disabled={uploading || chat.busy || attachments.length >= 20}
                     >
                       <PaperclipIcon size={21} />
                     </button>
@@ -830,24 +727,45 @@ export function Workspace({
                         <span>添加到这次对话</span>
                         <button
                           type="button"
+                          onClick={() => selectUpload("spectrum", "nmr_1h")}
+                        >
+                          <WaveformIcon size={17} />
+                          ¹H NMR 峰表<small>CSV / TXT</small>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectUpload("spectrum", "nmr_13c")}
+                        >
+                          <WaveformIcon size={17} />
+                          ¹³C NMR 峰表<small>CSV / TXT</small>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => selectUpload("spectrum", "hsqc")}
+                        >
+                          <WaveformIcon size={17} />
+                          2D HSQC 峰表<small>C, H CSV</small>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => selectUpload("spectrum", "ir")}
                         >
                           <WaveformIcon size={17} />
-                          IR 光谱<small>CSV / TXT</small>
+                          IR 红外光谱<small>CSV / TXT</small>
                         </button>
                         <button
                           type="button"
                           onClick={() => selectUpload("spectrum", "raman")}
                         >
                           <WaveformIcon size={17} />
-                          Raman 光谱<small>CSV / TXT</small>
+                          Raman 拉曼光谱<small>CSV / TXT</small>
                         </button>
                         <button
                           type="button"
                           onClick={() => selectUpload("molecule")}
                         >
                           <CubeIcon size={17} />
-                          分子结构文件<small>XYZ</small>
+                          分子三维坐标<small>XYZ</small>
                         </button>
                       </div>
                     )}
@@ -873,8 +791,8 @@ export function Workspace({
                       type="button"
                       className="send-button stop-button"
                       aria-label="停止对话分析"
-                      title="停止对话分析，已开始的科学计算会继续"
-                      disabled={!chat.state.runId || chat.cancelling}
+                      title="停止当前输出"
+                      disabled={chat.cancelling}
                       onClick={() => void chat.cancelRun()}
                     >
                       {chat.cancelling ? (
@@ -887,8 +805,8 @@ export function Workspace({
                     <button
                       type="submit"
                       className="send-button"
-                      aria-label={userId ? "发送消息" : "登录后发送消息"}
-                      title={userId ? "发送消息" : "登录后发送消息"}
+                      aria-label="发送消息"
+                      title="发送消息"
                       disabled={!canSend}
                     >
                       <ArrowUpIcon size={21} />
@@ -908,7 +826,7 @@ export function Workspace({
                 const file = event.target.files?.[0];
                 if (file) {
                   if (uploadKind === "spectrum") setSpectrumFile(file);
-                  else void upload(file);
+                  else void handleFileUpload(file);
                 }
                 event.target.value = "";
               }}
@@ -940,17 +858,11 @@ export function Workspace({
                     className="readiness-button"
                     onClick={() => setStatusOpen(true)}
                   >
-                    {agentReadiness(status?.agent)} · 查看计算能力
+                    {agentReadiness(status?.agent)}
+                    {status?.tools?.length
+                      ? ` · ${status.tools.length} 项 MCP 能力`
+                      : " · 查看服务与 API"}
                   </button>
-                  {account && !userId && (
-                    <button
-                      type="button"
-                      className="readiness-button"
-                      onClick={() => openPanel("login")}
-                    >
-                      登录后使用云端聊天和计算
-                    </button>
-                  )}
                   <span className="keyboard-hint">
                     Enter 发送 · Shift + Enter 换行
                   </span>
@@ -960,7 +872,7 @@ export function Workspace({
           </div>
         </div>
         <footer className="canvas-footer">
-          <span>molspec</span>
+          <span>书生·析微 · MindSpec</span>
           <span className="footer-dot">·</span>保持好奇，认真求证
         </footer>
       </main>
@@ -975,34 +887,20 @@ export function Workspace({
       {spectrumFile && (
         <SpectrumUpload
           file={spectrumFile}
+          modality={uploadModality}
           onClose={() => setSpectrumFile(null)}
           onSubmit={(metadata) => {
+            const target = spectrumFile;
             setSpectrumFile(null);
-            void upload(spectrumFile, metadata);
+            void handleFileUpload(target, metadata);
           }}
         />
-      )}
-      {spectrumPreview && (
-        <Dialog
-          title={spectrumPreview.name}
-          subtitle="已保存的光谱"
-          onClose={() => setSpectrumPreview(null)}
-          wide
-        >
-          <div className="attachment-preview-body">
-            <SpectrumChart
-              key={spectrumPreview.id}
-              spectrum={spectrumPreview}
-            />
-          </div>
-        </Dialog>
       )}
       {editor && (
         <MoleculeComposer
           initialSmiles={editor.smiles}
           onInsert={addSmiles}
           onAttach={addAttachment}
-          signedIn={!!userId}
           onClose={() => setEditor(null)}
         />
       )}
@@ -1012,14 +910,6 @@ export function Workspace({
           attachment={preview}
           onClose={() => setPreview(null)}
           onEdit={openEditor}
-        />
-      )}
-      {resultIds && (
-        <CalculationResults
-          ids={resultIds}
-          onClose={() => setResultIds(null)}
-          onMolecule={openEditor}
-          onUseSpectrum={useSpectrum}
         />
       )}
     </div>
