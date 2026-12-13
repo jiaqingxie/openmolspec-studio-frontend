@@ -8,13 +8,11 @@
   <link rel="canonical" href="https://jiaqingxie.github.io/MindSpec.github.io/">
   <link rel="icon" href="assets/brand/intern-mindspec-mark.svg" type="image/svg+xml">
   <meta name="theme-color" content="#ffffff">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="explore-lab.css">
   <link rel="stylesheet" href="mindspec-v2.css">
+  <link rel="stylesheet" href="spectrum-hub.css">
   <script src="language.js" defer></script>
   <script src="explore-lab.js" defer></script>
   <script src="site.js" defer></script>
@@ -22,6 +20,7 @@
   <script src="hsqc-figure.js" defer></script>
   <script src="studio-shell.js" defer></script>
   <script src="mass-lab.js" defer></script>
+  <script src="spectrum-hub.js" defer></script>
 </head>
 <body class="oms-portal">
   <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +35,7 @@
       </button>
       <nav id="nav" aria-label="Main navigation">
         <a id="ms-nav-app" class="nav-app" href="app/">在线应用</a>
-        <a href="#studio" data-raw id="ms-nav-lab">质谱实验台</a>
+        <a href="#studio" data-raw id="ms-nav-lab">谱学实验台</a>
         <a id="ms-nav-cap" href="#capabilities">核心能力</a>
         <a href="#dataset">Explore</a>
         <a href="docs/index.html" target="_blank" rel="noopener">Documentation <span aria-hidden="true">↗</span></a>
@@ -52,13 +51,13 @@
       <div class="portal-wrap hero-layout">
         <div class="hero-copy">
           <p class="modalities">MOLECULAR SPECTROSCOPY</p>
-          <h1 id="portal-title">从结构出发，<br><em>读懂每一峰。</em></h1>
-          <p class="hero-description">输入分子结构或实验谱图，预测波谱、指认原子，筛选可能的分子结构。</p>
+          <h1 id="portal-title">一个分子，<br><em>多种波谱。</em></h1>
+          <p class="hero-description">输入结构，预测核磁、红外、拉曼和质谱等数据。也可以上传实验谱图，指认峰位、筛选候选结构。</p>
           <div class="ms-hero-cta-row">
             <a id="ms-cta-workbench" class="ms-btn-primary" href="app/">打开工作台 →</a>
-            <a id="ms-cta-chat" class="ms-btn-outline" href="#studio">试用质谱模型</a>
+            <a id="ms-cta-chat" class="ms-btn-outline" href="#studio">选择谱种 ↓</a>
           </div>
-          <p class="hero-methods">NMR　 MS/MS　 IR　 Raman　 UV-Vis　 HPLC</p>
+
         </div>
         <div id="molecular-specimen" aria-label="Artemisinin · ¹³C NMR"></div>
       </div>
@@ -68,11 +67,30 @@
       <span id="tool"></span><span id="agent-demo"></span>
       <div class="portal-wrap">
         <div class="lab-heading">
-          <div><span class="overline">02 &nbsp; / &nbsp; TANDEM MS</span>
-            <h2 id="ms-launch-title" data-en="MS/MS laboratory">串联质谱实验台</h2></div>
+          <h2 id="ms-launch-title" data-en="Spectroscopy lab">谱学实验台</h2>
           <div class="lab-links"><span id="service-status" class="service-status" role="status">Connecting…</span>
-            <a href="#api" id="api-link" data-en="Use the API ↗">调用 API ↗</a></div>
+            <a href="#api" id="api-link" data-en="MS/MS API ↗">质谱 API ↗</a></div>
         </div>
+        <div id="spectrum-hub" aria-label="Spectroscopy">
+          <div id="methods" role="group" aria-label="Methods"></div>
+          <div id="spectrum-panel">
+            <form id="spectrum-input">
+              <div class="spec-row"><strong id="sample-name"></strong><button id="reset-example" type="button" data-en="Load example">载入示例</button></div>
+              <div id="spec-options"></div>
+              <label>SMILES<textarea id="spec-smiles" maxlength="256" rows="3" required spellcheck="false"></textarea></label>
+              <div id="spec-conditions"></div>
+              <div class="spec-row"><button id="spec-run" type="submit" data-en="Predict →">运行预测 →</button>
+                <a id="spec-agent" href="app/" data-en="Open in workspace ↗">带入工作台 ↗</a></div>
+            </form>
+            <div id="spectrum-output">
+              <div class="spec-row"><strong id="plot-title"></strong><span id="plot-badge"></span></div>
+              <div id="spec-plot"></div>
+              <div id="spec-message" role="status"></div>
+              <div id="spec-meta"><span id="spec-detail"></span><button type="button" id="save-sample" data-en="Save JSON ↓">下载 JSON ↓</button></div>
+            </div>
+          </div>
+        </div>
+        <div id="mass-pane" hidden>
         <div id="ms-lab">
           <div class="lab-input">
             <div class="lab-tabs" aria-label="MS/MS">
@@ -128,6 +146,11 @@
             <a href="ms-api.py" download data-en="Download runnable examples for all four tasks ↓">下载四个接口的 Python 调用示例 ↓</a>
           </div>
         </details>
+        </div>
+        <div id="joint-bar">
+          <span data-en="Combine spectra, assign experimental peaks or search candidate structures in the workspace.">在工作台上传实验谱图，做峰位归属、结构检索和多谱联合分析。</span>
+          <a href="app/" id="joint-link" data-en="Try a multi-spectrum example →">试试多谱联合示例 →</a>
+        </div>
       </div>
     </section>
 

@@ -4,18 +4,30 @@
   if (!root) return;
   const zh = () => document.documentElement.lang.startsWith("zh");
   const T = (a,b) => zh() ? a : b;
-  const response = await fetch("assets/specimen/artemisinin.json");
+  const response = await fetch("assets/specimen/artemisinin.json?view=2d-1");
   if (!response.ok) return;
-  const {atoms, bonds, peaks, smiles} = await response.json();
-  let ax = -.34, ay = -.51, selected = 1, start, projected;
+  const {atoms, bonds, peaks, smiles, diagram} = await response.json();
+  let ax = -.34, ay = -.51, selected = 2, start, projected;
   const paper = "https://research.reading.ac.uk/chemical-analysis-facility/wp-content/uploads/sites/252/2023/01/interpretationofexperimentsfromiconnmrpdf-1.pdf";
   const x = ppm => 24 + (180-ppm)*3.05;
   root.innerHTML = `
-    <div class="art-head"><div><small>01 &nbsp; / &nbsp; ARTEMISININ</small><strong></strong></div>
+    <div class="art-head"><div><small>ARTEMISININ</small><strong></strong></div>
       <a target="_blank" rel="noopener" href="https://pubchem.ncbi.nlm.nih.gov/compound/68827">C₁₅H₂₂O₅ ↗</a></div>
     <div class="art-view">
-      <canvas width="860" height="490" tabindex="0" aria-label="Artemisinin 3D"></canvas>
-      <div class="art-info"><span>δ ¹³C</span><b></b><span class="art-sub"></span><p></p></div>
+      <div class="art-model">
+        <svg class="art-structure" viewBox="45 0 270 255" role="group" aria-label="Artemisinin 2D">
+          <circle class="atom-halo" r="14" fill="#ffe4be"/>
+          ${diagram.paths}
+          ${peaks.map(([,i],k)=>`<circle data-carbon="${k}" cx="${diagram.coords[i][0]}" cy="${diagram.coords[i][1]}" r="10" fill="transparent"/>`).join("")}
+          <circle class="atom-dot" r="5.6" fill="#ed762b" stroke="#fff" stroke-width="1.8" pointer-events="none"/>
+        </svg>
+        <canvas hidden width="860" height="490" tabindex="0" aria-label="Artemisinin 3D"></canvas>
+      </div>
+      <div class="art-info">
+        <div class="art-switch"><button aria-pressed="true">2D</button><button aria-pressed="false">3D</button></div>
+        <span class="art-sub"></span><div><b></b> ppm</div><p></p>
+        <div class="art-step"><button>←</button><span></span><button>→</button></div>
+      </div>
     </div>
     <div class="art-key"><strong>¹³C NMR &nbsp; / &nbsp; CDCl₃</strong><a target="_blank" rel="noopener" href="${paper}"></a></div>
     <svg class="art-plot" viewBox="0 0 597 89" role="group" aria-label="¹³C NMR">
@@ -26,13 +38,32 @@
     <div class="art-bottom"><span></span><a href="app/"></a></div>`;
   const el = sel => root.querySelector(sel);
   const canvas = el("canvas"), ctx = canvas.getContext("2d");
-  const marks = [...root.querySelectorAll("g")];
+  const marks = [...root.querySelectorAll(".art-plot g")];
+  const pick=i=>{ selected=(i+peaks.length)%peaks.length;render(); };
+  el(".art-step button").onclick=()=>pick(selected-1);
+  el(".art-step button:last-child").onclick=()=>pick(selected+1);
+  root.querySelectorAll(".art-switch button").forEach((button,i)=>button.onclick=()=>{
+    canvas.hidden=i===0;
+    el(".art-structure").style.display=i?"none":"block";
+    root.querySelectorAll(".art-switch button").forEach(n=>n.setAttribute("aria-pressed",String(n===button)));
+    labels();
+  });
+  root.querySelectorAll("[data-carbon]").forEach(node=>{
+    node.onpointerenter=node.onclick=()=>pick(+node.dataset.carbon);
+  });
   function render() {
     const [v,idx,hs] = peaks[selected];
     el(".art-info b").textContent = v.toFixed(1);
-    el(".art-sub").textContent = "ppm   ·   C #" + idx;
+    el(".art-sub").textContent = "δ ¹³C   ·   C #" + idx;
+    el(".art-step span").textContent = (selected+1)+" / "+peaks.length;
+    for(const selector of [".atom-dot",".atom-halo"]){
+      const dot=el(selector);
+      dot.setAttribute("cx",diagram.coords[idx][0]);
+      dot.setAttribute("cy",diagram.coords[idx][1]);
+    }
     el(".art-info p").textContent = hs.length ? "HSQC · δ ¹H\n" + hs.join(" / ") : T("无直接相连氢","No bonded H");
     marks.forEach((g,i)=>g.setAttribute("aria-pressed",String(i===selected)));
+    if(canvas.hidden)return;
     ctx.clearRect(0,0,860,490);
     projected = atoms.map(([e,x,y,z],i)=>{
       const X = Math.cos(ay)*x + Math.sin(ay)*z;
@@ -69,21 +100,24 @@
     ctx.beginPath();ctx.arc(a.x,a.y,35,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle="#e59322";ctx.stroke();
   }
   function labels() {
+    el(".art-head small").hidden=!zh();
     el(".art-head strong").textContent=T("青蒿素","Artemisinin");
     el(".art-key a").textContent=T("实验峰位 · 雷丁大学 ↗","Experimental shifts · Reading ↗");
-    el(".art-bottom span").textContent=T("拖动旋转 · 选峰看原子 · 等高示意","Drag to rotate · Select a peak · Equal heights");
+    el(".art-bottom span").textContent=canvas.hidden?T("选择原子或谱峰联动查看 · 等高示意","Select an atom or peak · Equal heights"):T("拖动旋转 · 选峰看原子 · 等高示意","Drag to rotate · Select a peak · Equal heights");
+    el(".art-step button").setAttribute("aria-label",T("上一个峰","Previous peak"));
+    el(".art-step button:last-child").setAttribute("aria-label",T("下一个峰","Next peak"));
     el(".art-bottom a").textContent=T("预测碳谱 →","Predict ¹³C →");
     const prompt = T("预测青蒿素在 CDCl3 中的 ¹³C NMR。","Predict the 13C NMR of artemisinin in CDCl3. ");
     el(".art-bottom a").href="app/?prompt="+encodeURIComponent(prompt+JSON.stringify({smiles,solvent:"CDCl3"}));
     render();
   }
   marks.forEach((g,i)=>{
-    const pick=()=>{selected=i;render();};
-    g.onfocus=pick;g.onclick=pick;
-    g.onkeydown=e=>{if([" ","Enter"].includes(e.key)){e.preventDefault();pick();}};
+    const choose=()=>{selected=i;render();};
+    g.onfocus=choose;g.onclick=choose;
+    g.onkeydown=e=>{if([" ","Enter"].includes(e.key)){e.preventDefault();choose();}};
   });
-  el("svg").onpointermove=e=>{
-    const rect=el("svg").getBoundingClientRect();
+  el(".art-plot").onpointermove=e=>{
+    const rect=el(".art-plot").getBoundingClientRect();
     const at=(e.clientX-rect.left)*597/rect.width;
     const best=peaks.reduce((a,p,i)=>Math.abs(x(p[0])-at)<Math.abs(x(peaks[a][0])-at)?i:a,0);
     if(Math.abs(x(peaks[best][0])-at)<12 && selected!==best){selected=best;render();}

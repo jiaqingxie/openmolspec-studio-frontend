@@ -1,0 +1,134 @@
+/* The reference spectrum and the live predictions are separate sections. */
+body.oms-portal .portal-hero {padding:36px 0 38px!important;background:linear-gradient(108deg,#f9fcfa 24%,#edf6f3 99%)!important}
+body.oms-portal .hero-layout {padding-block:0!important;grid-template-columns:.9fr 1.12fr!important;gap:clamp(34px,5vw,78px)!important}
+body.oms-portal .hero-copy .modalities {letter-spacing:.18em!important}
+body.oms-portal .hero-copy h1 {font-size:clamp(50px,5.5vw,76px)!important;line-height:1.12!important;margin:24px 0!important}
+body.oms-portal .hero-copy .hero-description {max-width:410px!important;line-height:1.8!important;font-size:16px!important}
+body.oms-portal .hero-copy .ms-btn-outline {background:#fff9;color:#135351!important}
+body.oms-portal #molecular-specimen {background:#ffffffeb;box-shadow:0 13px 38px #093f3b0a;border-color:#d6e5df;padding:19px 26px 16px;border-radius:17px}
+body.oms-portal #molecular-specimen:before {display:none}
+.art-head {align-items:center}
+.art-head>div {display:flex;align-items:baseline;flex-direction:row-reverse;gap:14px}
+.art-head strong {font-size:21px;margin:0}
+.art-head small {font-size:12px;letter-spacing:.06em;color:#526b70}
+.art-head a {color:#536d70!important;font-size:14px}
+.art-view {min-height:224px;margin:3px 0 6px}
+.art-model {width:66%;display:grid;place-items:center}
+.art-model canvas:not([hidden]) {display:block;width:100%;max-width:430px}
+.art-model [hidden] {display:none!important}
+.art-structure {width:100%;height:242px;display:block;overflow:visible}
+.art-structure circle[data-carbon] {cursor:crosshair}
+.art-info {width:31%;margin:0 auto;min-height:185px;padding-left:26px;border-left:1px solid #e0ebe6;font:500 12px/1.45 var(--mono);color:#527170}
+.art-info b {font-size:clamp(26px,2.3vw,35px);display:inline-block;color:#0a4f4b;line-height:1.25}
+.art-info p {margin:6px 0;min-height:33px;line-height:1.4}
+.art-sub {display:block;margin-bottom:5px;color:#486a68}
+.art-switch {display:inline-flex;background:#edf4f1;padding:3px;border-radius:8px;margin-bottom:18px}
+.art-switch button,.art-step button {border:0;cursor:pointer;padding:4px 14px;border-radius:6px;background:transparent;color:#3a605b;font:600 12px/1.4 var(--mono)}
+.art-switch [aria-pressed=true] {background:white;box-shadow:0 1px 4px #0a31301c;color:var(--teal)}
+.art-step {display:flex;align-items:center;gap:10px;font-size:11px;margin-top:3px}
+.art-step button {border:1px solid #d6e5df;font-size:15px;line-height:1;padding:5px 6px}
+.art-step button:hover,.art-switch button:hover {background:#ddf0ea}
+.art-plot {margin:0 0 4px}
+.art-key {border-top:1px solid #e0ebe6}
+.art-key a,.art-bottom a {font-size:12px}
+.art-bottom {color:#597775}
+body.oms-portal #studio {background:#fff;padding:32px 0 44px;scroll-margin-top:0}
+#studio .lab-heading {margin-bottom:17px;align-items:center}
+#studio #ms-launch-title {margin:0;font-size:26px;letter-spacing:-.02em}
+#studio .lab-links {padding:0}
+#studio #methods {display:grid;grid-template-columns:repeat(7,1fr);gap:0;border-bottom:1px solid #d9e4e1;margin:0 0 20px}
+#studio #methods button {display:flex;align-items:center;justify-content:center;gap:12px;border-radius:9px 9px 0 0;position:relative;padding:13px 6px 15px;min-height:70px;color:#385459;text-align:left}
+#studio #methods button:hover {background:#f5f9f7}
+#studio #methods button[aria-pressed=true] {background:#eaf6f2;color:#006d60}
+#studio #methods button[aria-pressed=true]:after {content:"";position:absolute;inset:auto 0 -1px;height:3px;background:#008276;border-radius:4px}
+#methods svg {width:33px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;color:#20766d}
+#methods strong {display:block;font-size:15px;font-weight:600;line-height:1.4}
+#methods small {display:block;color:#5e7876;font:11px/1.55 var(--mono)}
+#spectrum-panel {display:grid;grid-template-columns:36% minmax(0,1fr);border:1px solid #d5e3de;border-radius:15px;overflow:hidden}
+#spectrum-input {background:#f6f9f8;border-right:1px solid #dde9e4}
+#spectrum-input,#spectrum-output {min-width:0;padding:22px 28px}
+#spectrum-output {display:flex;flex-direction:column}
+#spectrum-panel .spec-row,#spec-meta,#joint-bar {display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px}
+#spectrum-panel strong {font-size:18px;font-weight:600;color:#153e41;letter-spacing:-.015em}
+#spectrum-panel label {display:block;font:600 12px/1.6 var(--sans);margin:14px 0;color:#446267}
+#spectrum-panel :is(input,textarea) {border-radius:7px;width:100%;margin-top:6px;border:1px solid #cededa;background:white;color:#1c3d42;display:block;padding:9px 11px;font:13px/1.55 var(--mono);resize:vertical;overflow-wrap:anywhere}
+#spectrum-panel :is(input,textarea):focus {outline:2px solid #52b2a655}
+#spec-conditions {display:flex;gap:10px}
+#spec-conditions label {flex:1;margin-top:0}
+#spec-conditions label+label {flex:2}
+#studio #spec-run {background:#006c62;color:white;padding:12px 22px;min-width:45%}
+#studio #spec-run:hover {background:#0b554f}
+#spec-options {display:flex;gap:6px;margin-top:13px}
+#spec-options:empty {display:none}
+#studio #spec-options button {font-size:13px;border:1px solid #d4dfdd;background:white;padding:7px 14px}
+#studio #spec-options [aria-pressed=true] {background:#dcf0e9;border-color:#a4c9c0}
+#studio :is(#reset-example,#save-sample) {font-size:13px;padding:6px 0}
+#plot-badge {font-size:12px;color:#4a686a}
+#spec-plot {display:grid;align-items:center;color:#087970;flex:1}
+#spec-plot:empty {display:none}
+#spec-plot svg {width:100%;max-height:289px}
+#spec-plot text {fill:#476468;font:12px var(--mono);text-anchor:middle}
+#spec-plot .grid {stroke:#e6eeec;stroke-dasharray:3 4}
+#spec-plot .baseline {stroke:#9bbcb5}
+#spec-plot .readout {display:grid;justify-items:center;gap:8px;padding:36px 0;color:#476660;font-size:14px}
+#spec-plot .readout strong {font-size:60px;letter-spacing:-.04em;font-weight:500;color:#075f55}
+#spec-plot .readout small {font-size:16px;letter-spacing:0;margin-left:10px}
+#spec-meta {font-size:13px;color:#4b696b;padding-top:10px;border-top:1px solid #e3edeb}
+#spec-meta:has(button[hidden]) {display:none}
+#spec-message:not(:empty) {display:grid;place-items:center;color:#546e71;flex:1;font-size:15px}
+#joint-bar {margin-top:19px;color:#53696b;flex-wrap:wrap}
+#joint-bar a {font-weight:600}
+#studio #mass-pane, #studio #methods {scroll-margin-top:90px}
+body.oms-portal .ms-guide-band {background:#f6faf8!important}
+@media(max-width:1100px){
+  #studio #methods button {gap:7px}
+  #methods svg {width:25px}
+  body.oms-portal .hero-layout {grid-template-columns:.83fr 1.12fr!important}
+  .art-info {padding-left:12px;width:34%}
+  .art-info b {font-size:25px}
+  .art-step {gap:5px}
+  .art-structure {height:210px}
+  #spectrum-input,#spectrum-output {padding:20px}
+  body.oms-portal .hero-copy .ms-btn-primary,body.oms-portal .hero-copy .ms-btn-outline {padding:0 15px}
+}
+@media(max-width:900px){
+  body.oms-portal .hero-layout,#spectrum-panel {grid-template-columns:minmax(0,1fr)!important}
+  #studio #methods {grid-template-columns:repeat(4,1fr)}
+  #studio #methods button {justify-content:flex-start}
+  .art-model {width:62%}
+  .art-info{width:36%}
+  #spectrum-input {border:0;border-bottom:1px solid #dce9e5}
+  .lab-links .service-status {display:none}
+}
+@media(max-width:560px){
+  #studio #methods {grid-template-columns:repeat(3,1fr)}
+  #methods strong {font-size:13px}
+  #methods svg {width:20px}
+  .art-head small {display:none}
+  .art-info {padding-left:8px;width:40%}
+  .art-switch button {padding:4px 8px}
+  .art-structure {height:190px}
+  .art-model {width:60%}
+  body.oms-portal #molecular-specimen {padding:14px}
+  .art-step {gap:3px}
+  .art-step button {padding:4px}
+  .art-bottom {flex-wrap:wrap}
+  #studio #ms-launch-title {font-size:22px}
+}
+
+@font-face {
+  font-family:"Instrument Sans";font-style:normal;font-weight:400 700;
+  src:url("assets/type/instrument-sans-latin.woff2") format("woff2");font-display:swap;
+}
+body.oms-portal {--sans:"Instrument Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body.oms-portal .hero-copy .hero-description {text-wrap:pretty}
+body.oms-portal #portal-title {font-family:var(--sans)!important}
+#methods svg {flex-shrink:0}
+.art-head small[hidden] {display:none}
+#spec-plot .baseline {stroke-width:1.2}
+#spec-plot svg {margin-bottom:8px}
+@media(max-width:1350px) and (min-width:901px) {
+  body.oms-portal .portal-header nav {gap:16px!important}
+  body.oms-portal .portal-header nav a {font-size:13px!important}
+  body.oms-portal .portal-header .brand small {display:none!important}
+}

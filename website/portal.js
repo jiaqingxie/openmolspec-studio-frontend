@@ -223,6 +223,7 @@
   get statusData(){return lastStatus;},
   request, retryable, renderResult, renderEvents, downloadRun, plot, normalizeStructureInput, normalizePeakListInput, refreshStatus: status, openStructure,
  };
+ document.addEventListener('oms:language',showAvailability);
  status();setInterval(status,30000);
  window.addEventListener('online',status);
  let preview={datasets:[],samples:[]},selected;

@@ -33,7 +33,7 @@ def validate_portal(text, output, manual):
     """Check the packaged UI and both languages before writing the entry page."""
     parsed = PortalLinks()
     parsed.feed(text)
-    required = {'studio', 'capabilities', 'explore-lab', 'measured-records',
+    required = {'studio', 'spectrum-hub', 'mass-pane', 'capabilities', 'explore-lab', 'measured-records',
                 'dataset-filter', 'dataset-search', 'dataset-records', 'dataset-detail', 'preview-count'}
     missing = required - parsed.ids
     for link in parsed.links:
@@ -104,7 +104,7 @@ def main():
     shutil.copyfile(app/'molspec-mark.svg', output/'assets/brand/molspec-mark.svg')
     # The landing page only ships assets used by the public interface.
     (output/'assets/specimen').mkdir()
-    for name in ('artemisinin.json', 'artemisinin-ms.json'):
+    for name in ('artemisinin.json', 'artemisinin-ms.json', 'spectra.json'):
         shutil.copyfile(public_assets/'specimen'/name, output/'assets/specimen'/name)
     for name in ('type', 'molecules'):
         shutil.copytree(public_assets/name, output/'assets'/name)
@@ -112,7 +112,7 @@ def main():
         shutil.copyfile(public_assets/name, output/'assets'/name)
     text = (ROOT/'website/portal.html').read_text()
     for name in ('site.js', 'portal.css', 'portal.js', 'hsqc-figure.js', 'atlas.css', 'language.js',
-                 'explore-lab.js', 'explore-lab.css', 'mindspec-v2.css', 'studio-shell.js', 'mass-lab.js', 'ms-api.py'):
+                 'explore-lab.js', 'explore-lab.css', 'mindspec-v2.css', 'studio-shell.js', 'mass-lab.js', 'spectrum-hub.js', 'spectrum-hub.css', 'ms-api.py'):
         asset = ROOT/'website'/name
         shutil.copyfile(asset,output/name)
         version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
@@ -168,7 +168,7 @@ def main():
         'manual_languages': manifest['languages'],
         'dataset_preview_records': len(preview['samples']),
         'dataset_preview_views': len(preview['datasets']),
-        'navigation': ['Web App', 'Capabilities', 'Explore', 'Documentation', 'GitHub'],
+        'navigation': ['Web App', 'Spectroscopy lab', 'Capabilities', 'Explore', 'Documentation', 'GitHub'],
         'interface_languages': ['en', 'zh-Hans'],
         'online_inference_requires_api': True,
         'target': 'https://jiaqingxie.github.io/MindSpec.github.io/',

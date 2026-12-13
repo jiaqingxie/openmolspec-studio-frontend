@@ -14,13 +14,13 @@
       if (el) el.innerHTML = zh ? zhHtml : enHtml;
     };
 
-    setHtml("#portal-title", "从结构出发，<br><em>读懂每一峰。</em>", "From structure<br><em>to spectrum.</em>");
-    set(".hero-description", "输入分子结构或实验谱图，预测波谱、指认原子，筛选可能的分子结构。", "Predict spectra, assign peaks and compare candidate structures using a molecule or an experimental spectrum.");
+    setHtml("#portal-title", "一个分子，<br><em>多种波谱。</em>", "One molecule.<br><em>Many spectra.</em>");
+    set(".hero-description", "输入结构，预测核磁、红外、拉曼和质谱等数据。也可以上传实验谱图，指认峰位、筛选候选结构。", "Predict spectra, assign peaks and compare candidate structures using a molecule or an experimental spectrum.");
     set("#ms-cta-workbench", "打开工作台 →", "Open workspace →");
-    set("#ms-cta-chat", "试用质谱模型", "Try MS/MS");
+    set("#ms-cta-chat", "选择谱种 ↓", "Choose a method ↓");
     set("#ms-nav-app", "工作台", "Workspace");
     set("#ms-nav-cap", "核心能力", "Capabilities");
-    set("#ms-nav-lab", "质谱实验台", "MS/MS lab");
+    set("#ms-nav-lab", "谱学实验台", "Spectroscopy lab");
 
     set("#ms-guide-eyebrow", "CORE CAPABILITIES · 核心能力", "CORE CAPABILITIES");
     set("#ms-guide-title", "从输入结构到核对谱峰", "From molecular structure to peak review");
