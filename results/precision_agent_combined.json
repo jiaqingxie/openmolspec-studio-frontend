@@ -1,0 +1,929 @@
+{
+  "provider": "端砚 TokenPlan (InternAI)",
+  "model": "Sage-A1.5",
+  "profiles": {
+    "nmr.forward.13C": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "chromatography.hplc_rt": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.forward.jcoupling": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "uvvis.forward": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "ms.eims.forward": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "vibrational.exp_ir.forward": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.forward.1H": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "vibrational.dipole": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "vibrational.polarizability": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.hmbc.forward": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.hsqc.transpeaknet": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.forward.31P": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.forward.11B": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    },
+    "nmr.forward.19F": {
+      "prediction_profile": "precision",
+      "prediction_revision": "4c05c738b6076746"
+    }
+  },
+  "cases": [
+    {
+      "prompt": "预测乙醇的碳谱、苯的质子耦合常数和丙酮的紫外可见吸收光谱",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.forward.13C",
+          "CCO"
+        ],
+        [
+          "nmr.forward.jcoupling",
+          "c1ccccc1"
+        ],
+        [
+          "uvvis.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.forward.13C",
+          "CCO"
+        ],
+        [
+          "nmr.forward.jcoupling",
+          "c1ccccc1"
+        ],
+        [
+          "uvvis.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13216,
+        13756,
+        14020,
+        2119
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1665,
+      "results": [
+        {
+          "task": "nmr.forward.13C",
+          "model": "NMRNet++",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.jcoupling",
+          "model": "MindSpec J · LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "uvvis.forward",
+          "model": "MindSpec UV-Vis · WanJuan + LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": "precision"
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "Predict HPLC retention time of ethanol, EI-MS of benzene and experimental IR of acetone",
+      "status": "completed",
+      "actual": [
+        [
+          "chromatography.hplc_rt",
+          "CCO"
+        ],
+        [
+          "ms.eims.forward",
+          "c1ccccc1"
+        ],
+        [
+          "vibrational.exp_ir.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "chromatography.hplc_rt",
+          "CCO"
+        ],
+        [
+          "ms.eims.forward",
+          "c1ccccc1"
+        ],
+        [
+          "vibrational.exp_ir.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13312,
+        3587
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 3081,
+      "results": [
+        {
+          "task": "chromatography.hplc_rt",
+          "model": "MindSpec HPLC · neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "ms.eims.forward",
+          "model": "MindSpec EI · neural + fragment and neutral loss kernels",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "vibrational.exp_ir.forward",
+          "model": "MindSpec IR · experimental ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "Predict J-coupling of ethanol, UV-Vis absorption of benzene and 13C NMR of acetone",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.forward.jcoupling",
+          "CCO"
+        ],
+        [
+          "uvvis.forward",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.13C",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.forward.jcoupling",
+          "CCO"
+        ],
+        [
+          "uvvis.forward",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.13C",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13307,
+        1910
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 2003,
+      "results": [
+        {
+          "task": "nmr.forward.jcoupling",
+          "model": "MindSpec J · LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "uvvis.forward",
+          "model": "MindSpec UV-Vis · WanJuan + LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": "precision"
+        },
+        {
+          "task": "nmr.forward.13C",
+          "model": "NMRNet++",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "预测乙醇的电子轰击质谱、苯的实验红外谱和丙酮的液相色谱保留时间",
+      "status": "completed",
+      "actual": [
+        [
+          "ms.eims.forward",
+          "CCO"
+        ],
+        [
+          "vibrational.exp_ir.forward",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "ms.eims.forward",
+          "CCO"
+        ],
+        [
+          "vibrational.exp_ir.forward",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13221,
+        13968,
+        14654,
+        3161
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 2205,
+      "results": [
+        {
+          "task": "ms.eims.forward",
+          "model": "MindSpec EI · neural + fragment and neutral loss kernels",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "vibrational.exp_ir.forward",
+          "model": "MindSpec IR · experimental ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "chromatography.hplc_rt",
+          "model": "MindSpec HPLC · neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "Predict dipole moment of ethanol, polarizability of benzene and UV-Vis absorption of acetone",
+      "status": "completed",
+      "actual": [
+        [
+          "vibrational.dipole",
+          "CCO"
+        ],
+        [
+          "vibrational.polarizability",
+          "c1ccccc1"
+        ],
+        [
+          "uvvis.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "vibrational.dipole",
+          "CCO"
+        ],
+        [
+          "vibrational.polarizability",
+          "c1ccccc1"
+        ],
+        [
+          "uvvis.forward",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13303,
+        1474
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1964,
+      "results": [
+        {
+          "task": "vibrational.dipole",
+          "model": "MindSpec dipole · QM9S graph + fingerprint ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": "QM9S",
+          "tddft_profile": null
+        },
+        {
+          "task": "vibrational.polarizability",
+          "model": "MindSpec polarizability · QM9S graph + fingerprint ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": "QM9S",
+          "tddft_profile": null
+        },
+        {
+          "task": "uvvis.forward",
+          "model": "MindSpec UV-Vis · WanJuan + LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": "precision"
+        }
+      ],
+      "mcp": true,
+      "cached": 1,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "预测乙醇的氢谱、苯的碳谱和丙酮的质子耦合常数",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.forward.1H",
+          "CCO"
+        ],
+        [
+          "nmr.forward.13C",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.jcoupling",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.forward.1H",
+          "CCO"
+        ],
+        [
+          "nmr.forward.13C",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.jcoupling",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13349,
+        2299
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1144,
+      "results": [
+        {
+          "task": "nmr.forward.1H",
+          "model": "peak_spectrum + MindSpec graph ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.13C",
+          "model": "NMRNet++",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.jcoupling",
+          "model": "MindSpec J · LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "Predict 1H NMR of ethanol, 1H NMR of benzene and 1H NMR of acetone",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.forward.1H",
+          "CCO"
+        ],
+        [
+          "nmr.forward.1H",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.1H",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.forward.1H",
+          "CCO"
+        ],
+        [
+          "nmr.forward.1H",
+          "c1ccccc1"
+        ],
+        [
+          "nmr.forward.1H",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13151,
+        13904,
+        14439,
+        2385
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1171,
+      "results": [
+        {
+          "task": "nmr.forward.1H",
+          "model": "peak_spectrum + MindSpec graph ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.1H",
+          "model": "peak_spectrum + MindSpec graph ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.1H",
+          "model": "peak_spectrum + MindSpec graph ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 1,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "预测乙醇的 HMBC 相关峰、苯的紫外可见吸收光谱和丙酮的液相色谱保留时间",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.hmbc.forward",
+          "CCO"
+        ],
+        [
+          "uvvis.forward",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.hmbc.forward",
+          "CCO"
+        ],
+        [
+          "uvvis.forward",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13328,
+        1743
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1544,
+      "results": [
+        {
+          "task": "nmr.hmbc.forward",
+          "model": "MindSpec HMBC · graph ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "uvvis.forward",
+          "model": "MindSpec UV-Vis · WanJuan + LightGBM + neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": "precision"
+        },
+        {
+          "task": "chromatography.hplc_rt",
+          "model": "MindSpec HPLC · neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 2,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "Predict HSQC of ethanol, dipole moment of benzene and HPLC retention time of acetone",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.hsqc.transpeaknet",
+          "CCO"
+        ],
+        [
+          "vibrational.dipole",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.hsqc.transpeaknet",
+          "CCO"
+        ],
+        [
+          "vibrational.dipole",
+          "c1ccccc1"
+        ],
+        [
+          "chromatography.hplc_rt",
+          "CC(=O)C"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13375,
+        1740
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 1603,
+      "results": [
+        {
+          "task": "nmr.hsqc.transpeaknet",
+          "model": "TransPeakNet + MindSpec HSQC",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "vibrational.dipole",
+          "model": "MindSpec dipole · QM9S graph + fingerprint ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": "QM9S",
+          "tddft_profile": null
+        },
+        {
+          "task": "chromatography.hplc_rt",
+          "model": "MindSpec HPLC · neural ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 1,
+      "errors": [],
+      "passed": true
+    },
+    {
+      "prompt": "预测 OB(O)c1ccccc1 的硼谱、Fc1ccccc1 的氟谱和 OP(=O)(O)O 的磷谱",
+      "status": "completed",
+      "actual": [
+        [
+          "nmr.forward.11B",
+          "OB(O)c1ccccc1"
+        ],
+        [
+          "nmr.forward.19F",
+          "Fc1ccccc1"
+        ],
+        [
+          "nmr.forward.31P",
+          "OP(=O)(O)O"
+        ]
+      ],
+      "expected": [
+        [
+          "nmr.forward.11B",
+          "OB(O)c1ccccc1"
+        ],
+        [
+          "nmr.forward.19F",
+          "Fc1ccccc1"
+        ],
+        [
+          "nmr.forward.31P",
+          "OP(=O)(O)O"
+        ]
+      ],
+      "served": [
+        "Sage-A1.5",
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13406,
+        1718
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "answer_chars": 542,
+      "results": [
+        {
+          "task": "nmr.forward.11B",
+          "model": "MindSpec 11B · solution shift ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.19F",
+          "model": "MindSpec 19F · solution shift ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        },
+        {
+          "task": "nmr.forward.31P",
+          "model": "MindSpec 31P · solution shift ensemble",
+          "prediction_profile": "precision",
+          "prediction_revision": "4c05c738b6076746",
+          "prediction_fallback": null,
+          "reference_dataset": null,
+          "tddft_profile": null
+        }
+      ],
+      "mcp": true,
+      "cached": 0,
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "extra_tools": [
+    {
+      "task": "vibrational.dipole",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "model": "MindSpec dipole · Raman-ChEMBL graph + fingerprint ensemble",
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "task": "vibrational.polarizability",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "model": "MindSpec polarizability · Raman-ChEMBL graph + fingerprint ensemble",
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "task": "nmr.forward.11B",
+      "smiles": "OB(O)c1ccccc1",
+      "model": "MindSpec 11B · solution shift ensemble",
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "task": "nmr.forward.31P",
+      "smiles": "OP(=O)(O)O",
+      "model": "MindSpec 31P · solution shift ensemble",
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "task": "nmr.forward.19F",
+      "smiles": "Fc1ccccc1",
+      "model": "MindSpec 19F · solution shift ensemble",
+      "revision": "4c05c738b6076746"
+    }
+  ],
+  "proton_list": [
+    {
+      "prompt": "预测阿司匹林的氢谱，按 NMRGym 输出未指认峰表",
+      "requested": true,
+      "unassigned": true,
+      "ppm": [
+        2.284269054527646,
+        2.3282858204552013,
+        7.140865912551452,
+        7.360839414845913,
+        7.50628704951462,
+        7.6993401329983016,
+        8.09766151298787
+      ],
+      "cached": false,
+      "answer": "**阿司匹林 (`CC(=O)Oc1ccccc1C(=O)O`) · NMRGym** (预测氢谱，未指认，保留重复峰)\nδ 2.284, 2.328, 7.141, 7.361, 7.506, 7.699, 8.098 ppm",
+      "usage": [
+        13082
+      ],
+      "served": [
+        "Sage-A1.5"
+      ],
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "prompt": "Predict the 1H NMR of aspirin.",
+      "requested": false,
+      "unassigned": false,
+      "ppm": [
+        2.334907249883033,
+        7.258790782536737,
+        7.2928209568778914,
+        7.494398271938683,
+        7.9706392496719065,
+        12.805494907262231
+      ],
+      "cached": false,
+      "answer": "**aspirin (`CC(=O)Oc1ccccc1C(=O)O`) · ¹H NMR** (total 8H):\n- δ **2.335 ppm** · integral **3H** · multiplicity `s` · atoms `[0]`\n- δ **7.259 ppm** · integral **1H** · multiplicity `d` · atoms `[5]`\n- δ **7.293 ppm** · integral **1H** · multiplicity `t` · atoms `[7]`\n- δ **7.494 ppm** · integral **1H** · multiplicity `t` · atoms `[6]`\n- δ **7.971 ppm** · integral **1H** · multiplicity `d` · atoms `[8]`\n- δ **12.805 ppm** · integral **1H** · multiplicity `s (br)` · atoms `[12]`\nShifts and multiplicities are predicted. Atom indices start at zero in the input SMILES.",
+      "usage": [
+        13050
+      ],
+      "served": [
+        "Sage-A1.5"
+      ],
+      "revision": "4c05c738b6076746"
+    },
+    {
+      "prompt": "Predict the unassigned 1H NMR of aspirin in NMRGym format",
+      "requested": true,
+      "unassigned": true,
+      "ppm": [
+        2.284269054527646,
+        2.3282858204552013,
+        7.140865912551452,
+        7.360839414845913,
+        7.50628704951462,
+        7.6993401329983016,
+        8.09766151298787
+      ],
+      "cached": true,
+      "answer": "**aspirin (`CC(=O)Oc1ccccc1C(=O)O`) · NMRGym** (predicted unassigned 1H list with repeats)\nδ 2.284, 2.328, 7.141, 7.361, 7.506, 7.699, 8.098 ppm",
+      "usage": [
+        13057
+      ],
+      "served": [
+        "Sage-A1.5"
+      ],
+      "revision": "4c05c738b6076746"
+    }
+  ],
+  "repeat_tool_requests": 30
+}

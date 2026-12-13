@@ -430,8 +430,11 @@
     const footer = elem('div', 'hs-footer');
     footer.append(elem('p', '', t('Replays load saved responses. A new question uses the server’s model API and MCP tools.', '回放读取已保存的响应。提交新问题时，服务端才会调用语言模型 API 和 MCP 工具。')));
     const controls = elem('div', 'hs-actions');
-    const live = link(t('Open live agent', '打开在线智能体'), '#tool', 'hs-primary');
-    live.addEventListener('click', () => { document.querySelector('[data-tool-tab="agent"]')?.click(); });
+    const live = link(t('Open live agent', '打开在线智能体'), '#agent-demo', 'hs-primary');
+    live.addEventListener('click', () => {
+      window.mindspecStudio?.setStudioTab('chat');
+      document.getElementById('ms-chat-input')?.focus({preventScroll:true});
+    });
     controls.append(live, link(t('MCP guide', 'MCP 使用文档'), zh() ? 'docs/zh/harness/mcp.html' : 'docs/harness/mcp.html', 'hs-link'));
     footer.append(controls);
     root.replaceChildren(intro, workflow, casesHeading, gallery, footer);

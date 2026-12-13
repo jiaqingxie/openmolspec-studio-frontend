@@ -6,10 +6,24 @@
  'use strict';
  const $=(s,parent=document)=>parent.querySelector(s);
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
- const configuration=await fetch('assets/service-config.json').then(r=>r.json()).catch(()=>({}));
  const local=['127.0.0.1','localhost'].includes(location.hostname);
- const api=local?'http://127.0.0.1:8721':configuration.api_base;
- let connected=false,agentAvailable=true,active='structure',busy=false,lastRun=null, availableTools=null;
+ let api=local?'http://127.0.0.1:8721':'';
+ function timeoutSignal(ms){
+  if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);
+  const controller=new AbortController();
+  setTimeout(()=>controller.abort(),ms);
+  return controller.signal;
+ }
+ async function configuredAPI(){
+  const response=await fetch('assets/service-config.json',{cache:'no-store',signal:timeoutSignal(10000)});
+  if(!response.ok)throw Error('Service configuration unavailable');
+  const config=await response.json();
+  const base=new URL(config.api_base);
+  if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash)
+   throw Error('Invalid model service address');
+  return base.href.replace(/\/+$/,'');
+ }
+ let connected=false,agentAvailable=true,active='structure',busy=false,availableTools=null;
  const solutionNuclei={
   '31P':{label:'³¹P',symbol:'P',element:'phosphorus',smiles:'CCOP(=O)(OCC)OCC',example:'triethyl phosphate'},
   '11B':{label:'¹¹B',symbol:'B',element:'boron',smiles:'OB(O)c1ccccc1',example:'phenylboronic acid'},
@@ -47,8 +61,9 @@
    try{
     const obj=JSON.parse(t);
     const smi=normalizeStructureInput(obj.smiles||obj.molecule||'').smiles;
-    return {smiles:smi,solvent:obj.solvent||null,peaks:obj.peaks_ppm||obj['1H']||obj['13C']||null,source:'json'};
-   }catch{}
+    return {smiles:smi,solvent:obj.solvent||null,peaks:obj.peaks_ppm??null,
+     nucleus:obj.nucleus,channels:{'1H':obj['1H'],'13C':obj['13C']},source:'json'};
+   }catch{return {smiles:'',source:'invalid'};}
   }
   let clean=t;
   const colon=clean.match(/^(?:smiles|mol|structure|分子)\s*:\s*(.+)$/i);
@@ -61,34 +76,144 @@
  function normalizePeakListInput(raw){
   const t=normalizePunct(raw);
   if(!t)return [];
-  if(t.startsWith('[')){try{const arr=JSON.parse(t);if(Array.isArray(arr))return arr.map(x=>typeof x==='object'&&x?Number(x.ppm??x.shift_ppm):Number(x)).filter(Number.isFinite);}catch{}}
-  const afterDelta=t.replace(/^.*?(?:δ|delta)\s*/i,'');
+  const numeric=/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?$/i;
+  const valid=value=>Number.isFinite(value)&&Math.abs(value)<=10000;
+  if(t.startsWith('[')){
+   try{
+    const values=JSON.parse(t).map(item=>{
+     const value=item&&typeof item==='object'?(item.ppm??item.shift_ppm):item;
+     if(typeof value==='number')return value;
+     const text=typeof value==='string'?value.trim().replaceAll('−','-'):'';
+     return numeric.test(text)?Number(text):NaN;
+    });
+    return values.every(valid)?values:[];
+   }catch{return [];}
+  }
+  const afterDelta=t.replaceAll('−','-').replace(/^.*?(?:δ|delta)\s*/i,'');
   const noParens=afterDelta.replace(/\([^)]*\)/g,' ');
-  return (noParens.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number).filter(Number.isFinite);
+  const values=(noParens.match(/[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?/gi)||[]).map(Number);
+  return values.every(valid)?values:[];
  }
  const workspace=$('#tool-workspace');
- async function request(path,body){
-  if(!api)throw Error('The model service is not configured.');
-  const response=await fetch(api+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+ let lastStatus=null;
+ const runIdPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ async function fetchJSON(path,body,base=api){
+  if(!base)throw new TypeError('The model service is not configured.');
+  const response=await fetch(base+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:timeoutSignal(20000)});
   let result;
   try{result=await response.json();}catch(e){if(response.ok)throw e;}
-  if(!response.ok){const failure=Error(result?.error||'The service could not complete this request');failure.retryable=response.status>=500;throw failure;}
+  if(!response.ok){
+   const failure=Error(result?.error||'The service could not complete this request');
+   failure.status=response.status;
+   failure.retryable=response.status>=500;
+   throw failure;
+  }
+  if(path==='/api/status'&&(typeof result?.connected!=='boolean'||!Array.isArray(result.tools)
+     ||result.tools.some(task=>typeof task!=='string')))throw new TypeError('Invalid model service status.');
+  if(path==='/api/runs'&&!runIdPattern.test(result?.id))throw new TypeError('The service returned no valid run ID.');
+  if(path==='/api/spectra/resolve'&&(!['missing','experimental','prediction'].includes(result?.origin)
+     ||result.modality!==body.modality
+     ||(result.origin==='experimental'&&(!Array.isArray(result.records)||!result.records.length
+       ||result.records.some(r=>!Array.isArray(r?.peaks)||!r.peaks.length)))
+     ||(result.origin==='prediction'&&!runIdPattern.test(result.run?.id)))){
+   throw new TypeError('The service returned an incomplete spectrum lookup.');
+  }
+  if(path.startsWith('/api/runs/')){
+   const id=path.split('?')[0].slice('/api/runs/'.length);
+   if(result?.id!==id||!['queued','running','completed','failed'].includes(result.status)
+      ||!Array.isArray(result.events)||(result.status==='completed'&&!result.result)){
+    throw new TypeError('The service returned an incomplete or mismatched run.');
+   }
+  }
   return result;
  }
- let lastStatus=null;
+ const retryable=error=>error.retryable||['TimeoutError','AbortError','TypeError','SyntaxError'].includes(error.name);
+ // Keep only a digest and the pending ID across a lost acknowledgement or a tab reload.
+ const uncertain=new Map();
+ async function submissionKey(path,body){
+  if(!window.crypto?.subtle)return null;
+  const provider=body.provider&&{base_url:body.provider.base_url,model:body.provider.model};
+  const data=new TextEncoder().encode(JSON.stringify([path,{...body,provider}]));
+  const hash=await crypto.subtle.digest('SHA-256',data);
+  return 'mindspec.pending.'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+ }
+ function pendingSubmission(key){
+  if(!key)return;
+  let pending=uncertain.get(key);
+  try{pending??=JSON.parse(sessionStorage.getItem(key));}catch{}
+  if(pending?.until>Date.now()&&runIdPattern.test(pending.id))return pending;
+ }
+ function rememberSubmission(key,pending){
+  if(!key)return;
+  if(pending)uncertain.set(key,pending);else uncertain.delete(key);
+  try{if(pending)sessionStorage.setItem(key,JSON.stringify(pending));else sessionStorage.removeItem(key);}catch{}
+ }
+ async function request(path,body){
+  const submit=body&&(path==='/api/runs'||path==='/api/spectra/resolve');
+  if(!api||(submit&&!connected))await status();
+  if(!submit)return fetchJSON(path,body);
+  if(!connected)throw new TypeError('Model service is reconnecting');
+  if(body.kind==='agent'&&!agentAvailable)throw Error('The agent is offline. The spectroscopy tools are available.');
+  if(body.task&&availableTools&&!availableTools.has(body.task))throw Error('This workflow is temporarily unavailable on the model service.');
+  // Capture the endpoint and its capabilities together. A status refresh may
+  // change them while a submission is waiting for an acknowledgement.
+  const base=api,canRetry=lastStatus?.supports_request_id===true&&typeof window.crypto?.randomUUID==='function';
+  const key=body.request_id?null:await submissionKey(path,body).catch(()=>null);
+  const pending=pendingSubmission(key);
+  if(pending&&(!canRetry||pending.base!==base))throw Error('Waiting for the service to reconnect before retrying this submission.');
+  if(!canRetry)return fetchJSON(path,body,base);
+  const submission={...body,request_id:body.request_id??pending?.id??window.crypto.randomUUID()};
+  rememberSubmission(key,pending||{id:submission.request_id,base,until:Date.now()+86400000});
+  for(let attempt=0; ;attempt++){
+   try{
+    if(attempt&&base!==api)throw Error('Waiting for the service to reconnect before retrying this submission.');
+    const response=await fetchJSON(path,submission,base);
+    rememberSubmission(key,null);
+    return response;
+   }
+   catch(error){
+    if(!retryable(error)){
+     if(!attempt&&!pending)rememberSubmission(key,null);
+     throw error;
+    }
+    if(attempt>=2)throw error;
+    await new Promise(resolve=>setTimeout(resolve,500*2**attempt));
+   }
+  }
+ }
  function showAvailability(){
   const indicator=$('#service-status');
   const llmLive=Boolean(lastStatus?.server_llm_configured);
-  indicator.textContent=connected?(llmLive?'MindSpec tools & LLM agent online':'MindSpec tools & Harness online (Direct / BYOK API)'):'Model service is reconnecting';
+  const label=!connected?'Model service is reconnecting':!agentAvailable?'Model tools online · live agent offline':
+    llmLive?'MindSpec tools & LLM agent online':'MindSpec tools & Harness online (Direct / BYOK API)';
+  const dot=el('span','status-dot');dot.setAttribute('aria-hidden','true');
+  indicator.replaceChildren(dot,label);
+  indicator.dataset.state=connected?'connected':'error';
   indicator.dataset.ready=String(connected);
   const go=$('#run-agent');
-  if(go){go.disabled=busy||!connected;go.title='';}
-  const hint=$('#agent-availability');if(hint)hint.hidden=connected;
+  if(go){go.disabled=busy||!connected||!agentAvailable;go.title='';}
+  const hint=$('#agent-availability');
+  if(hint){hint.hidden=connected&&agentAvailable;hint.textContent=connected?'The agent is offline. The spectroscopy tools are available.':'Model service is reconnecting';}
   window.dispatchEvent(new CustomEvent('mindspec:status',{detail:{connected,agentAvailable,status:lastStatus,api}}));
  }
- async function status(){
+ let checkingStatus;
+ function status(){
+  if(!checkingStatus)checkingStatus=refreshStatus().finally(()=>{checkingStatus=null;});
+  return checkingStatus;
+ }
+ async function refreshStatus(){
   try{
-   const s=await request('/api/status');lastStatus=s;connected=Boolean(s.connected);availableTools=new Set(s.tools||[]);agentAvailable=s.agent_available!==false;
+   let base=api||await configuredAPI();
+   let s;
+   try{s=await fetchJSON('/api/status',null,base);}
+   catch(error){
+    if(local||!api)throw error;
+    const updated=await configuredAPI();
+    if(updated===base)throw error;
+    base=updated;
+    s=await fetchJSON('/api/status',null,base);
+   }
+   api=base;lastStatus=s;connected=s.connected;availableTools=new Set(s.tools);agentAvailable=s.agent_available!==false;
   }catch{lastStatus=null;connected=false;availableTools=null;agentAvailable=false;}
   showAvailability();
  }
@@ -96,18 +221,14 @@
   get api(){return api;},
   get connected(){return connected;},
   get statusData(){return lastStatus;},
-  request, renderResult, renderEvents, plot, normalizeStructureInput, normalizePeakListInput, refreshStatus: status,
+  request, retryable, renderResult, renderEvents, downloadRun, plot, normalizeStructureInput, normalizePeakListInput, refreshStatus: status, openStructure,
  };
  status();setInterval(status,30000);
- let preview={datasets:[],samples:[]};
- try{preview=await fetch('assets/dataset-preview.json').then(r=>r.json());}catch{}
+ window.addEventListener('online',status);
+ let preview={datasets:[],samples:[]},selected;
  const dataFilter=$('#dataset-filter'),search=$('#dataset-search'),recordList=$('#dataset-records'),detail=$('#dataset-detail');
- if(dataFilter){
-  dataFilter.replaceChildren(new Option('All spectroscopy datasets','all'));
-  (preview.datasets||[]).forEach(d=>dataFilter.add(new Option(d.name,d.id)));
- }
- let selected=(preview.samples||[])[0];
  function download(value,name){const link=el('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);}
+ function downloadRun(run){download(run,'mindspec-'+run.id+'.json');}
  function plot(positions,values,label,unit,reverse=false,options={}){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   const hasIntegrals=Array.isArray(options.integrals)&&options.integrals.length===positions.length&&options.integrals.some(v=>Number(v)>0);
@@ -172,6 +293,19 @@
   draw('text',{x:623,y:baseY+38,'text-anchor':'end',fill:'#516861','font-size':11,'font-family':'Arial'},unit);
   return svg;
  }
+ function openStructure(smiles,task='nmr.forward.13C'){
+  if(busy)return false;
+  window.mindspecStudio?.setStudioTab('workbench',{scroll:true});
+  switchTab('structure');
+  const selector=$('#tool-task'),input=$('#tool-smiles');
+  selector.value=task;
+  selector.dispatchEvent(new Event('change'));
+  input.value=smiles;
+  input.dispatchEvent(new Event('input'));
+  location.hash='tool';
+  return true;
+ }
+ let channel='';
  function showSample(sample){
   selected=sample;detail.replaceChildren();
   detail.append(el('p','eyebrow',sample.modality+' · experimental'),el('h3','',sample.formula));
@@ -186,13 +320,25 @@
    if(s.conditions?.length>1)detail.append(el('p','sample-meta','Combined peak list from '+s.conditions.length+' acquisitions.'));
   });
   const actions=el('div','sample-actions');const save=el('button','button-secondary','Download record');save.type='button';save.onclick=()=>download(sample,sample.id+'.json');
-  const use=el('button','button-primary','Use this structure');use.type='button';use.onclick=()=>{switchTab('structure');$('#tool-smiles').value=sample.smiles;location.hash='tool';};actions.append(use,save);detail.append(actions);
+  const use=el('button','button-primary','Use this structure');use.type='button';
+  use.onclick=()=>{
+   const query=search.value.trim().normalize('NFKC').toUpperCase();
+   const modality=sample.modality==='1H + 13C'?(['1H','13C'].includes(query)?query:channel||'13C'):sample.modality;
+   const task=modality==='MS'?'ms.forward.glacier':['IR','Raman'].includes(modality)?'vibrational.forward':'nmr.forward.'+modality;
+   if(!openStructure(sample.smiles,task))error('Please wait for the current run to finish.',detail);
+  };
+  actions.append(use,save);detail.append(actions);
   const fields=el('details','sample-fields');fields.append(el('summary','','Inspect record fields'));fields.append(el('pre','',JSON.stringify(sample,null,2)));detail.append(fields);
   recordList.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===sample.id)));
  }
  function filterSamples(){
-  const query=search.value.trim().toLowerCase(),dataset=dataFilter.value;
-  const samples=preview.samples.filter(s=>(dataset==='all'||s.dataset===dataset)&&[s.smiles,s.formula,s.modality,s.source_id||''].join(' ').toLowerCase().includes(query));
+  const query=search.value.trim().normalize('NFKC').toLowerCase(),dataset=dataFilter.value;
+  const isChannel=['1h','13c','11b','19f','29si','31p','ir','raman','ms'].includes(query);
+  const samples=preview.samples.filter(s=>{
+   if(dataset!=='all'&&s.dataset!==dataset)return false;
+   if(isChannel)return s.spectra.some(p=>p.modality.toLowerCase()===query);
+   return [s.smiles,s.formula,s.modality,s.source_id,...s.spectra.map(p=>p.source_id)].join(' ').toLowerCase().includes(query);
+  });
   recordList.replaceChildren();
   samples.forEach(sample=>{const button=el('button','dataset-record');button.type='button';button.dataset.id=sample.id;button.setAttribute('aria-pressed',String(selected?.id===sample.id));const molecule=el('img');molecule.src=sample.structure_svg;molecule.alt='';molecule.loading='lazy';const text=el('span');text.append(el('strong','',sample.formula),el('small','',sample.modality+' · '+sample.spectra.reduce((n,s)=>n+s.peaks.length,0)+' peaks'));button.append(molecule,text);button.onclick=()=>showSample(sample);recordList.append(button);});
   const view=preview.datasets.find(d=>d.id===dataset);
@@ -203,15 +349,38 @@
    detail.replaceChildren(); selected=null;
   }
  }
- if(dataFilter&&search&&recordList&&detail){dataFilter.addEventListener('change',filterSamples);search.addEventListener('input',filterSamples);if(selected)showSample(selected);filterSamples();}
-
- document.querySelectorAll('[data-collection]').forEach(control=>control.addEventListener('click',()=>{
-  dataFilter.value=control.dataset.collection;
-  search.value='';
-  filterSamples();
-  $('#measured-records').scrollIntoView();
-  dataFilter.focus({preventScroll:true});
- }));
+ async function loadPreview(){
+  if(!dataFilter||!search||!recordList||!detail||!$('#preview-count'))return;
+  const controls=document.querySelectorAll('[data-collection]');
+  dataFilter.disabled=search.disabled=true;
+  controls.forEach(control=>control.disabled=true);
+  try{
+   const response=await fetch('assets/dataset-preview.json',{signal:timeoutSignal(10000)});
+   const data=await response.json();
+   if(!response.ok||!Array.isArray(data?.datasets)||!Array.isArray(data.samples)||!data.samples.length)
+    throw Error('Invalid preview');
+   preview=data;
+   dataFilter.replaceChildren(new Option('All spectroscopy datasets','all'));
+   preview.datasets.forEach(d=>dataFilter.add(new Option(d.name,d.id)));
+   filterSamples();
+   dataFilter.addEventListener('change',()=>{channel='';filterSamples();});
+   search.addEventListener('input',filterSamples);
+   controls.forEach(control=>control.addEventListener('click',()=>{
+    dataFilter.value=control.dataset.collection;
+    channel=control.dataset.nucleus.normalize('NFKC');
+    search.value='';
+    filterSamples();
+    $('#measured-records')?.scrollIntoView();
+    dataFilter.focus({preventScroll:true});
+   }));
+   dataFilter.disabled=search.disabled=false;
+   controls.forEach(control=>control.disabled=false);
+  }catch{
+   $('#preview-count').textContent='Preview data could not be loaded. Please reload this page.';
+   recordList.replaceChildren();detail.replaceChildren();
+  }
+ }
+ loadPreview();
  function field(label,id,value,type='text'){const holder=el('label','tool-field',label);const input=el(type==='textarea'?'textarea':'input');input.id=id;if(type!=='textarea')input.type=type;input.value=value;holder.append(input);return holder;}
  function button(text,cls='button-primary'){const b=el('button',cls,text);b.type='button';return b;}
  function selectField(label,id,choices){
@@ -240,16 +409,51 @@
    }else{const p=el('p');inline(p,line);host.append(p);list=null;}
   }return host;
  }
- function renderEvents(events,target){
+ function renderEvents(events,target,status){
   target.replaceChildren();
   const calls=new Map();
-  events.forEach(event=>{const v=event.data;if(event.type==='tool_start')calls.set(v.id,{...v,status:'running'});if(event.type==='tool_end')calls.set(v.id,{...(calls.get(v.id)||{}),...v,status:'completed'});});
-  calls.forEach(call=>{const d=el('details','tool-step');d.dataset.state=call.status;d.dataset.tool=call.name;const summary=el('summary');summary.append(el('span','tool-dot'),el('strong','',call.name),el('small','',call.status==='running'?'Running…':Number(call.elapsed_seconds||0).toFixed(2)+' s'));d.append(summary);const content=el('div','tool-data');content.append(el('strong','','Input'),el('pre','',JSON.stringify(call.args||{},null,2)));if(call.result!==undefined)content.append(el('strong','','Tool output'),el('pre','',JSON.stringify(call.result,null,2)));d.append(content);target.append(d);});
-  if(!calls.size){const discovery=events.find(e=>e.type==='discovery');target.append(el('p','run-status',discovery?'Connected tools: '+discovery.data.tools.join(', '):'Connecting the model and spectroscopy tools…'));}
+  for(const event of events){
+   const v=event.data;
+   if(event.type==='tool_start')calls.set(v.id,{...v,status:'running'});
+   if(event.type==='tool_end')calls.set(v.id,{...calls.get(v.id),...v,status:'completed'});
+   if(event.type==='tool_error'||event.type==='error'){
+    const open=[...calls.values()].reverse().find(call=>call.status==='running'&&(!v.name||call.name===v.name||call.args?.task===v.name));
+    if(open){open.status='failed';open.error=v.error||v.message;}
+   }
+  }
+  calls.forEach(call=>{
+   if(call.status==='running'&&(status==='failed'||status==='completed')){
+    call.status='failed';
+    call.error='This call ended without a result.';
+   }
+   const d=el('details','tool-step');d.dataset.state=call.status;d.dataset.tool=call.name;
+   const label=call.status==='running'?'Running…':call.status==='failed'?'Failed':Number(call.elapsed_seconds||0).toFixed(2)+' s';
+   const summary=el('summary');summary.append(el('span','tool-dot'),el('strong','',call.name),el('small','',label));d.append(summary);
+   const content=el('div','tool-data');content.append(el('strong','','Input'),el('pre','',JSON.stringify(call.args||{},null,2)));
+   if(call.result!==undefined)content.append(el('strong','','Tool output'),el('pre','',JSON.stringify(call.result,null,2)));
+   if(call.error)content.append(el('strong','','Error'),el('pre','',call.error));
+   d.append(content);target.append(d);
+  });
+  if(!calls.size&&status!=='failed'&&status!=='completed'){const discovery=events.find(e=>e.type==='discovery');target.append(el('p','run-status',discovery?'Connected tools: '+discovery.data.tools.join(', '):'Connecting the model and spectroscopy tools…'));}
  }
  function renderResult(result,target){
+  try{renderResultContent(result,target);}
+  catch(error){
+   if(!(error instanceof TypeError || error instanceof RangeError))throw error;
+   const zh=document.documentElement.lang.toLowerCase().startsWith('zh');
+   target.replaceChildren(
+    el('p','tool-note',zh?'此结果无法绘图，以下为原始数据。':'This result could not be plotted. Raw data follows.'),
+    el('pre','numerical-result',JSON.stringify(result,null,2))
+   );
+  }
+ }
+ function renderResultContent(result,target){
   target.replaceChildren();const value=result?.result||result;
-  if(result?.answer){target.append(answerView(result.answer));return;}
+  if(result?.answer){
+   target.append(answerView(result.answer));
+   for(const item of result.results||[]){const panel=el('div','tool-result');renderResult(item,panel);target.append(panel);}
+   return;
+  }
   if(solutionNuclei[value?.records?.[0]?.nucleus]&&value.records[0].environments){
    const record=value.records[0],environments=record.environments,nucleus=solutionNuclei[record.nucleus];
    target.append(el('h3','',nucleus.label+' solution chemical shifts'),
@@ -305,7 +509,7 @@
   if(value?.assignment||Array.isArray(value?.assignments)){
    const a=value.assignment||value;target.append(el('h3','','Candidate peak-to-atom assignments'));
    const wrap=el('div','answer-table'),table=el('table','prediction-table'),head=el('tr');
-   ['Observed / ppm','Atom indices','Predicted / ppm','Difference / ppm'].forEach(v=>head.append(el('th','',v)));table.append(head);
+   ['Input peak / ppm','Atom indices','Predicted / ppm','Difference / ppm'].forEach(v=>head.append(el('th','',v)));table.append(head);
    a.assignments.forEach(v=>{const row=el('tr');[v.observed_ppm,v.atom_indices.join(', '),v.predicted_ppm.toFixed(4),v.absolute_error_ppm.toFixed(4)].forEach(v=>row.append(el('td','',String(v))));table.append(row);});
    wrap.append(table);target.append(wrap,el('p','tool-note','Predicted mapping. '+a.unmatched_peak_indices.length+' unmatched peaks; atom indices are zero based. Experimental atom labels were not supplied.'));return;
   }
@@ -386,11 +590,11 @@
  }
  async function run(payload,output,trace,existingId=null){
   if(busy)return;busy=true;output.dataset.complete='false';workspace.querySelectorAll('button[data-run]').forEach(b=>b.disabled=true);
+  workspace.querySelector('.tool-panel > .tool-error')?.remove();
+  trace?.replaceChildren();
   const started=performance.now();
   const stage=el('p','run-status','Submitting your request…');output.replaceChildren(stage);
   try{
-   if(payload.kind==='agent'&&!agentAvailable)throw Error('The agent is offline. The spectroscopy tools are available.');
-   if(payload.task&&availableTools&&!availableTools.has(payload.task))throw Error('This workflow is temporarily unavailable on the model service.');
    const id=existingId||(await request('/api/runs',payload)).id;
    const permalink=el('a','tool-note','Open this run');permalink.href='#run-'+id;permalink.target='_blank';permalink.rel='noopener';output.append(permalink);
    let job,consecutiveErrors=0;
@@ -398,22 +602,39 @@
     try{
      job=await request('/api/runs/'+id+'?poll='+Date.now());consecutiveErrors=0;
     }catch(e){
-     if(!(e.retryable||['TimeoutError','AbortError','TypeError'].includes(e.name))||++consecutiveErrors>6)throw e;
+     if(!retryable(e)||++consecutiveErrors>6)throw e;
      stage.textContent='Reconnecting to the submitted run…';
      await new Promise(resolve=>setTimeout(resolve,Math.min(1000*2**consecutiveErrors,8000)));continue;
     }
-    lastRun=existingId?job:{...job,request:payload};if(trace)renderEvents(job.events,trace);
+    if(trace)renderEvents(job.events,trace,job.status);
     const latest=job.events.filter(e=>['tool_start','tool_end','status'].includes(e.type)).at(-1);
     const elapsed=Math.round((performance.now()-started)/1000)+' s elapsed';
     const toolStages={spectra_tasks:'Reading available tools',spectra_validate:'Validating inputs',spectra_predict:'Running the spectroscopy model','vibrational.forward':'Predicting vibrational spectra','nmr.solvent_transfer':'Finding an experimental reference','nmr.hsqc.transpeaknet':'Predicting and assigning HSQC cross-peaks','nmr.forward.31P':'Predicting phosphorus chemical shifts'};
     const label=job.status==='queued'?'Waiting for the model worker':latest?.type==='tool_start'?(toolStages[latest.data.name]||'Running a spectroscopy tool'):latest?.data.label||'Processing your request';
     stage.textContent=label+' · '+elapsed;
-    if(job.status==='completed'){renderResult(job.result,output);const save=button('Download result and trace','button-secondary');const completedRun=lastRun;save.onclick=()=>download(completedRun,'mindspec-'+job.id+'.json');output.append(save,permalink);nmrGenerationFollowup(completedRun.request,output,trace);output.dataset.complete='true';break;}
+    if(job.status==='completed'||(job.status==='failed'&&job.result?.answer)){
+     renderResult(job.result,output);
+     const save=button('Download result and trace','button-secondary');
+     const completedRun=existingId?job:{...job,request:payload};
+     save.onclick=()=>downloadRun(completedRun);
+     output.append(save,permalink);
+     if(job.status==='failed'){
+      output.prepend(el('p','run-status','Unfinished tasks · '+elapsed));
+      return;
+     }
+     nmrGenerationFollowup(completedRun.request,output,trace);
+     output.dataset.complete='true';
+     return;
+    }
     if(job.status==='failed')throw Error(job.error||'Model execution failed');
     await new Promise(resolve=>setTimeout(resolve,tick<4?200:tick<12?400:750));
    }
-   if(job?.status!=='completed')throw Error('The run is still processing. Keep its run ID to continue later.');
-  }catch(e){error(e.message||'The model service could not be reached.',output);}
+   throw Error('The run is still processing. Keep its run ID to continue later.');
+  }catch(e){
+   stage.remove();
+   if(trace?.querySelector('[data-state="running"]'))trace.replaceChildren();
+   error(e.message||'The model service could not be reached.',output);
+  }
   finally{busy=false;workspace.querySelectorAll('button[data-run]').forEach(b=>b.disabled=false);if(active==='agent')showAvailability();}
  }
  function runButton(form,label,payload,output,trace){
@@ -487,7 +708,14 @@
    field('Measured peaks for assignment (optional), ¹³C ppm then ¹H ppm','hsqc-peaks','','textarea'));
   $('#hsqc-peaks',form).placeholder='Enter one C,H pair per line, or load an annotation CSV';
   const file=el('input');file.type='file';file.accept='.csv,.json,.txt';file.setAttribute('aria-label','Import HSQC peak list');
-  file.onchange=async()=>{if(file.files[0])$('#hsqc-peaks',form).value=await file.files[0].text();};
+  file.onchange=async()=>{
+   const selected=file.files[0];
+   if(!selected)return;
+   try{
+    const text=await selected.text();
+    if(file.files[0]===selected)$('#hsqc-peaks',form).value=text;
+   }catch{error('Could not read the peak list. Please select the file again.',form);}
+  };
   const source=el('a','','Author test data ↗');source.href='#dataset-hsqc';
   const example=el('button','','Load butanenitrile example');example.type='button';example.id='hsqc-example';
   example.onclick=()=>{
@@ -573,7 +801,23 @@
    const assignNucleus=selectField('Nucleus','assign-nucleus',[['13C','¹³C'],['1H','¹H']]);
    const observed=field('Measured peaks / ppm','tool-peaks','18.2, 58.3');
    observed.hidden=true;assignNucleus.hidden=true;form.append(assignNucleus,observed);
+   const loadInputPeaks=(inferNucleus)=>{
+    const parsed=normalizeStructureInput($('#tool-smiles',form).value);
+    if(parsed.source!=='json')return false;
+    const nuclei=Object.keys(parsed.channels).filter(key=>parsed.channels[key]!=null);
+    const selector=$('#assign-nucleus',form);
+    if(inferNucleus){
+     if(['1H','13C'].includes(parsed.nucleus))selector.value=parsed.nucleus;
+     else if(nuclei.length===1)selector.value=nuclei[0];
+    }
+    if(!nuclei.length&&parsed.peaks==null)return false;
+    const peaks=parsed.channels[selector.value]??(parsed.nucleus&&parsed.nucleus!==selector.value?null:parsed.peaks);
+    $('#tool-peaks',form).value=peaks==null?'':typeof peaks==='string'?peaks:JSON.stringify(peaks);
+    return true;
+   };
+   $('#tool-smiles',form).addEventListener('input',()=>loadInputPeaks(true));
    $('#assign-nucleus',form).onchange=()=>{
+    if(loadInputPeaks(false))return;
     if(['18.2, 58.3','1.2, 3.6'].includes($('#tool-peaks').value))$('#tool-peaks').value=$('#assign-nucleus').value==='1H'?'1.2, 3.6':'18.2, 58.3';
    };
    const convention=el('label','tool-field','IR/Raman reference convention');convention.hidden=true;
@@ -586,7 +830,7 @@
    const example=button('Use example','button-secondary');
    const guide=el('a'),note=el('p','tool-note');
    const selectedNucleus=()=>solutionNuclei[select.value.split('.').pop()];
-   example.onclick=()=>{$('#tool-smiles').value=selectedNucleus().smiles;$('#phosphorus-solvent').value='CDCl3';};
+   example.onclick=()=>{$('#tool-smiles').value=selectedNucleus().smiles;$('#phosphorus-solvent').value='CDCl3';updateParsePreview();};
    phosphorus.append(solvent,example,note,guide);form.append(phosphorus);
    const acquisition=el('div','ms-acquisition');acquisition.hidden=true;acquisition.append(field('Adduct','ms-adduct','[M+H]+'),field('Collision energy (checkpoint convention)','ms-energy','40','number'),field('Instrument category','ms-instrument','QTOF'),el('p','tool-note','Specify the acquisition conditions for your spectrum. The defaults are an example, and are not inferred from SMILES.'));form.append(acquisition);
    select.onchange=()=>{if(output.querySelector('.preview-spectrum-label'))output.replaceChildren(el('p','empty-state','Your model output will appear here.'));const nucleus=selectedNucleus();phosphorus.hidden=!nucleus;convention.hidden=select.value!=='vibrational.forward';
@@ -594,7 +838,9 @@
      guide.textContent=nucleus.label+' model and accuracy';guide.href='docs/tasks/nmr-forward-'+select.value.split('.').pop()+'.html';
      example.textContent='Use '+nucleus.example+' example';note.textContent='Enter a SMILES containing '+nucleus.element+'. Equivalent sites share a predicted shift.';
     }
-    const smiles=$('#tool-smiles');if(nucleus&&(smiles.value==='CCO'||Object.values(solutionNuclei).some(n=>n.smiles===smiles.value)))smiles.value=nucleus.smiles;observed.hidden=select.value!=='nmr.assignment';assignNucleus.hidden=observed.hidden;acquisition.hidden=!select.value.startsWith('ms.forward.');};
+    const smiles=$('#tool-smiles');if(nucleus&&(smiles.value==='CCO'||Object.values(solutionNuclei).some(n=>n.smiles===smiles.value)))smiles.value=nucleus.smiles;
+    updateParsePreview();
+    observed.hidden=select.value!=='nmr.assignment';assignNucleus.hidden=observed.hidden;acquisition.hidden=!select.value.startsWith('ms.forward.');};
    const go=button('Run model');go.dataset.run='true';go.onclick=()=>{
     const parsed=normalizeStructureInput($('#tool-smiles').value);
     if(!parsed.smiles){error('Enter a valid SMILES, common name, or MindSpec JSON.',form);return;}
@@ -607,7 +853,13 @@
      inputs.peaks_ppm=normalizePeakListInput($('#tool-peaks').value);
      if(!inputs.peaks_ppm.length){error('Enter measured peaks in ppm (supports numbers, comma lists, or journal NMR text).',form);return;}
     }
-    if(select.value.startsWith('ms.forward.')){inputs.adduct=$('#ms-adduct').value.trim();inputs.collision_energy=Number($('#ms-energy').value);inputs.instrument=$('#ms-instrument').value.trim();}
+    if(select.value.startsWith('ms.forward.')){
+     inputs.adduct=$('#ms-adduct').value.trim();inputs.instrument=$('#ms-instrument').value.trim();
+     inputs.collision_energy=$('#ms-energy').valueAsNumber;
+     if(!inputs.adduct||!inputs.instrument||!Number.isFinite(inputs.collision_energy)||inputs.collision_energy<0){
+      error('Enter an adduct, a non-negative collision energy and an instrument.',form);return;
+     }
+    }
     run({kind:'tool',task:select.value,inputs},output,trace);
    };form.append(go,el('p','tool-note','Chemical shifts are returned in ppm with atom indices. MS/MS returns m/z and relative intensity. IR/Raman use the generated molecular conformer.'));
   }else if(name==='nmr'){
@@ -622,9 +874,32 @@
    form.append(channels);
    const input=el('textarea','spectral-json');input.id='tool-spectral-input';input.rows=8;input.setAttribute('aria-label','Spectral input JSON');
    const inspect=el('details','spectral-editor');inspect.append(el('summary','','Inspect or edit numerical inputs'),input);
-   const load=button('Load a real spectral example','button-secondary');load.onclick=async()=>{try{const s=await fetch('assets/tool-sample.json').then(r=>r.json());input.value=JSON.stringify(s.inputs||s,null,2);$('#channel-status').textContent='IR: 1,024 points · Raman: 1,024 points · H/C shifts loaded';}catch(e){error(e.message,form);}};
-   const file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Import spectral JSON');file.onchange=async()=>{try{const v=JSON.parse(await file.files[0].text());input.value=JSON.stringify(v.inputs||v,null,2);$('#channel-status').textContent='Your spectral file is loaded';}catch{error('Choose a JSON file with ir, raman, nmr_h and nmr_c arrays.',form);}};
-   form.append(load,file,el('p','tool-note','The example comes from a computed IR/Raman/H/C benchmark. Only the selected channels are sent to the model.'),el('p','channel-status','Load an example or import a JSON file.'));form.lastChild.id='channel-status';form.append(inspect);
+   const channelStatus=el('p','channel-status','Load an example or import a JSON file.');
+   channelStatus.id='channel-status';
+   let revision=0;
+   input.oninput=()=>{revision++;channelStatus.textContent='';};
+   async function loadSpectrum(source){
+    const current=++revision;
+    try{
+     const data=source?JSON.parse(await source.text()):await fetch('assets/tool-sample.json',{signal:timeoutSignal(10000)}).then(r=>r.json());
+     if(current!==revision||!form.isConnected)return;
+     const fields=data?.inputs??data;
+     if(!['ir','raman','nmr_h','nmr_c'].some(k=>Array.isArray(fields?.[k])&&fields[k].length))throw Error();
+     input.value=JSON.stringify(fields,null,2);
+     if(!source)file.value='';
+     $('.tool-error',form)?.remove();
+     channelStatus.textContent=source?'Your spectral file is loaded':'IR: 1,024 points · Raman: 1,024 points · H/C shifts loaded';
+    }catch{
+     if(current!==revision||!form.isConnected)return;
+     input.value='';file.value='';channelStatus.textContent='';
+     error(source?'Choose a JSON file with ir, raman, nmr_h and nmr_c arrays.':'Could not load the example. Please try again.',form);
+    }
+   }
+   const load=button('Load a real spectral example','button-secondary');
+   load.onclick=()=>loadSpectrum();
+   const file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Import spectral JSON');
+   file.onchange=()=>{if(file.files[0])loadSpectrum(file.files[0]);};
+   form.append(load,file,el('p','tool-note','The example comes from a computed IR/Raman/H/C benchmark. Only the selected channels are sent to the model.'),channelStatus,inspect);
    const mode=selectField('Workflow','generation-mode',[['generate','Generate molecular candidates'],['retrieve','Rank a candidate list'],['rerank','Rerank a candidate shortlist']]);
    const candidates=field('Candidate SMILES, one per line','candidate-smiles','CCO\nCCCO\nCC(=O)O','textarea');
    const channelSelect=$('select',channels),modeSelect=$('select',mode);
@@ -675,7 +950,7 @@
    };
    useExample(prompts[0]);
    prompts.forEach(label=>{const b=button(label,'prompt-example');b.onclick=()=>useExample(label);examples.append(b);});form.append(examples);
-   const go=button('Run Agent Harness');go.id='run-agent';go.dataset.run='true';go.onclick=()=>run({kind:'agent',prompt:$('#agent-prompt').value},output,trace);const openChat=el('a','ms-try-live-btn','Open multi-turn Agent Harness Chat Studio ↓');openChat.href='#agent-demo';form.append(openChat);const hint=el('p','tool-note','Connected to MindSpec Agent Harness (supports your DeepSeek/OpenAI API key or Direct Tool mode).');
+   const go=button('Run Agent Harness');go.id='run-agent';go.dataset.run='true';go.onclick=()=>run({kind:'agent',prompt:$('#agent-prompt').value},output,trace);const openChat=el('a','ms-try-live-btn','Open multi-turn Agent Harness Chat Studio ↓');openChat.href='#agent-demo';form.append(openChat);const hint=el('p','tool-note','Connected to MindSpec Agent Harness (supports TokenPlan, OpenAI-compatible APIs and Direct Tool mode).');
    hint.id='agent-availability';form.append(hint);form.append(go,el('p','tool-note','Model API → MCP tool discovery → input validation → model execution. Expand each tool call to inspect its input and output.'));
   }
   const response=el('div','tool-response');response.append(trace,output);workspace.append(form,response);if(name==='agent')showAvailability();
@@ -684,7 +959,13 @@
  async function loadLinkedExample(){
   if(busy)return;
   const saved=location.hash.match(/^#run-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i);
-  if(saved){switchTab('structure');run({},$('#tool-results'),$('#live-tool-progress'),saved[1]);$('#tool-workspace').scrollIntoView();return;}
+  if(saved){
+   window.mindspecStudio?.setStudioTab('workbench');
+   switchTab('structure');
+   run({},$('#tool-results'),$('#live-tool-progress'),saved[1].toLowerCase());
+   $('#tool-workspace').scrollIntoView();
+   return;
+  }
   const nucleus=Object.keys(solutionNuclei).find(key=>location.hash==='#tool-'+key.toLowerCase());
   if(nucleus){
    switchTab('structure');const task=$('#tool-task');task.value='nmr.forward.'+nucleus;task.onchange();
@@ -723,15 +1004,12 @@
  loadLinkedExample();
  document.querySelectorAll('[data-open-workflow]').forEach(control=>control.onclick=()=>{
   if(busy)return;
+  window.mindspecStudio?.setStudioTab('workbench',{scroll:true});
   switchTab(control.dataset.openWorkflow);
   location.hash='tool';
  });
  document.addEventListener('openmolspec:structure',event=>{
-  if(busy)return;
-  switchTab('structure');
-  $('#tool-smiles').value=event.detail;
-  location.hash='tool';
-  $('#tool-smiles').focus({preventScroll:true});
+  if(openStructure(event.detail))$('#tool-smiles').focus({preventScroll:true});
  });
  async function replay(){
   const host=$('#agent-demo-player');if(!host)return;

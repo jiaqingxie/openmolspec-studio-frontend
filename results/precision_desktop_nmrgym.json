@@ -1,0 +1,32 @@
+{
+  "prompt": "预测阿司匹林的氢谱，按 NMRGym 输出未指认峰表",
+  "status": "completed",
+  "errors": [],
+  "tasks": [
+    "nmr.forward.1H"
+  ],
+  "served": [
+    "Sage-A1.5"
+  ],
+  "provider": "端砚 TokenPlan (InternAI)",
+  "transport": "MCP stdio + Warm Worker + SSE Stream",
+  "revisions": [
+    "4c05c738b6076746"
+  ],
+  "results": [
+    "precision"
+  ],
+  "checkpoint_sha256": "c6c29639413dcec4bce8c292a4f9cddf73b5ae73d36bb745f8211d5c97f120ab",
+  "reload_without_repeat": true,
+  "passed": true,
+  "ppm": [
+    "2.284",
+    "2.328",
+    "7.141",
+    "7.361",
+    "7.506",
+    "7.699",
+    "8.098"
+  ],
+  "download_matches": true
+}

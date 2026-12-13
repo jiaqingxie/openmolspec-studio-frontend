@@ -1,0 +1,87 @@
+{
+  "prompt": "预测 COc1ccc2ccc(=O)oc2c1CCO 在 CDCl3 中的 HSQC 交叉峰",
+  "status": "completed",
+  "errors": [],
+  "tasks": [
+    "nmr.hsqc.transpeaknet"
+  ],
+  "served": [
+    "Sage-A1.5"
+  ],
+  "provider": "端砚 TokenPlan (InternAI)",
+  "transport": "MCP stdio + Warm Worker + SSE Stream",
+  "revisions": [
+    "caf03163b66afdb2"
+  ],
+  "results": [
+    "hc2"
+  ],
+  "answer": "**`COc1ccc2ccc(=O)oc2c1CCO` · HSQC · CDCl3**\n\n| 碳原子编号 | 预测 ¹³C (ppm) | 预测 ¹H (ppm) |\n| ---: | ---: | ---: |\n| 0 | 55.94 | 3.858 |\n| 3 | 107.57 | 6.795 |\n| 4 | 126.41 | 7.411 |\n| 6 | 143.74 | 7.692 |\n| 7 | 112.78 | 6.287 |\n| 13 | 27.01 | 3.118 |\n| 14 | 61.73 | 4.073 |\n| 14 | 61.73 | 3.573 |\n\n原子按输入结构加氢后从 0 编号。预测峰需实验确认。",
+  "usage": [
+    13168
+  ],
+  "mcp": true,
+  "passed": true,
+  "predictions": [
+    {
+      "carbon_atom_index": 0,
+      "ppm": [
+        55.938368225097655,
+        3.8581984400749207
+      ]
+    },
+    {
+      "carbon_atom_index": 3,
+      "ppm": [
+        107.573828125,
+        6.795171570777893
+      ]
+    },
+    {
+      "carbon_atom_index": 4,
+      "ppm": [
+        126.41064910888672,
+        7.410661387443542
+      ]
+    },
+    {
+      "carbon_atom_index": 6,
+      "ppm": [
+        143.7437744140625,
+        7.692061638832092
+      ]
+    },
+    {
+      "carbon_atom_index": 7,
+      "ppm": [
+        112.78289642333985,
+        6.286797976493835
+      ]
+    },
+    {
+      "carbon_atom_index": 13,
+      "ppm": [
+        27.011527252197265,
+        3.1182701706886293
+      ]
+    },
+    {
+      "carbon_atom_index": 14,
+      "ppm": [
+        61.731451416015624,
+        4.073034487573341
+      ]
+    },
+    {
+      "carbon_atom_index": 14,
+      "ppm": [
+        61.731451416015624,
+        3.5732570187170953
+      ]
+    }
+  ],
+  "geminal_sha256": "f1118d213963b4eae78cdf035ee335242b0263e4d1752704f3676c5bc4e03c6d",
+  "geminal_sites": 1,
+  "download_matches": true,
+  "reload_without_repeat": true
+}

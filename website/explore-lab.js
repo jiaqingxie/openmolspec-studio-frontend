@@ -13,11 +13,16 @@
   const nuclei = {'1H':'¹H', '13C':'¹³C', '11B':'¹¹B', '19F':'¹⁹F', '29Si':'²⁹Si', '31P':'³¹P'};
   const label = s => nuclei[s] || s;
   const fmt = (v,n=2) => v == null ? '—' : Number(v).toFixed(n);
-  const file = path => fetch(path).then(r => {
-    if (!r.ok) throw Error(r.status);
-    return r.json();
-  });
-  let pairs = [], preview = [], config = {}, pairId, mode = 'IR', query = 'C#CC1CC1';
+  async function file(path) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const r = await fetch(path, {signal:controller.signal});
+      if (!r.ok) throw Error(r.status);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+  let pairs = [], preview = [], pairId, mode = 'IR', query = 'C#CC1CC1';
   let output, pending = false, state = null;
   const button = (s,fn) => {
     const b = text('button','explore-button',s);
@@ -117,18 +122,27 @@
     output.replaceChildren();
     if (!state) return;
     if(state.message){output.append(text('p','explore-note',t(...state.message)));return;}
-    if(state.error){output.append(text('p','explore-note',t('Lookup failed. ','查询失败。')+state.error));return;}
+    if(state.error||state.resumeId){
+      if(state.error)output.append(text('p','explore-note',t('Lookup failed. ','查询失败。')+state.error));
+      if(state.resumeId){
+        const link=text('a','explore-text-link',t('Check this run without resubmitting','查看原任务，无需重复提交'));
+        link.href='#run-'+state.resumeId;
+        link.target='_blank';
+        link.rel='noopener';
+        output.append(link);
+      }
+      return;
+    }
     const r=state.response;
     if(r.origin==='missing'){
       output.append(text('p','explore-note',r.modality==='MS' ? t('No experimental MS match. Supply an adduct, collision energy and instrument for an MS/MS prediction.','未匹配到实验质谱。预测串联质谱需要指定加合物、碰撞能和仪器。'):t('No experimental match. The predictor for this modality is unavailable.','未匹配到实验记录，此模态的预测服务暂不可用。')));
-      if(r.modality==='MS' && document.getElementById('tool-tab-structure')){
+      if(r.modality==='MS' && window.mindspecPortal?.openStructure){
         output.append(button(t('Set MS/MS conditions','设置串联质谱采集条件'),()=>{
-          document.getElementById('tool-tab-structure').click();
-          const task=document.getElementById('tool-task'), input=document.getElementById('tool-smiles');
-          if(!task||!input)return;
-          task.value='ms.forward.glacier';task.dispatchEvent(new Event('change'));
-          input.value=r.canonical_smiles;
-          location.hash='tool';
+          if(!window.mindspecPortal.openStructure(r.canonical_smiles,'ms.forward.glacier')){
+            renderOutput();
+            output.append(text('p','explore-note',t('Please wait for the current run to finish.','请等待当前任务完成。')));
+            return;
+          }
           document.getElementById('ms-adduct')?.focus();
         }));
       }
@@ -170,16 +184,10 @@
   async function lookup(){
     if(pending || !query.trim())return;
     const smiles=query.trim(),modality=mode;
-    const base=['127.0.0.1','localhost'].includes(location.hostname)?'http://127.0.0.1:8721':config.api_base;
+    const portal=window.mindspecPortal;
     async function request(path, payload){
-      if(!base)throw new TypeError('No API configured');
-      const res=await fetch(base+path,{method:payload?'POST':'GET',headers:payload?{'Content-Type':'application/json'}:undefined,
-        body:payload?JSON.stringify(payload):undefined,signal:AbortSignal.timeout(20000)});
-      if(!res.ok){
-        if(res.status===404||res.status>=500)throw new TypeError('API unavailable');
-        const data=await res.json().catch(()=>({}));throw Error(data.error||String(res.status));
-      }
-      return res.json();
+      if(!portal)throw new TypeError('No API configured');
+      return portal.request(path,payload);
     }
     pending=true;state={message:['Searching the experimental library…','正在查询实验谱库…']};renderLookup();
     let response;
@@ -187,19 +195,30 @@
       response=await request('/api/spectra/resolve',{smiles,modality});
       state={response};renderOutput();
       if(response.origin==='prediction'){
-        let job;
+        let errors=0;
         for(let i=0;i<300;i++){
           await new Promise(resolve=>setTimeout(resolve,1500));
-          job=await request('/api/runs/'+response.run.id);
+          let job;
+          try{
+            job=await request('/api/runs/'+response.run.id);
+            errors=0;
+          }catch(error){
+            const transient=portal?.retryable?.(error)??['TypeError','AbortError','TimeoutError','SyntaxError'].includes(error.name);
+            if(!transient||++errors>6)throw error;
+            state={message:['Reconnecting to this run…','正在重新连接此任务…']};
+            renderOutput();
+            continue;
+          }
           if(job.status==='failed')throw Error(job.error||t('Prediction failed','预测失败'));
           if(job.status==='completed'){state={response,job};break;}
+          if(state.message){state={response};renderOutput();}
         }
+        if(!state.job)state={resumeId:response.run.id};
       }
     }catch(e){
       if(response?.origin==='prediction'){
-        const target=location.href.split('#')[0]+'#run-'+response.run.id;
-        state={error:t('Model run ','模型任务 ')+response.run.id+' · '+(e.message||target)};
-      }else if(e instanceof TypeError||['AbortError','TimeoutError'].includes(e.name)){
+        state={error:t('Model run ','模型任务 ')+response.run.id+' · '+e.message,resumeId:response.run.id};
+      }else if(e.status===404||e.retryable||e instanceof TypeError||['AbortError','TimeoutError','SyntaxError'].includes(e.name)){
         const hits=[];
         preview.filter(p=>p.smiles===smiles).forEach(p=>p.spectra.filter(s=>s.modality===modality).forEach(s=>hits.push({...s,source:p.source,source_id:s.source_id||p.source_id,split:p.split})));
         if(!hits.length){pairs.filter(p=>p.smiles===smiles&&p.modality===modality).forEach(p=>hits.push({source:p.source,source_id:p.source_id,split:p.split,modality,peaks:p.observed,units:modality==='IR'?'cm⁻¹':'ppm'}));}
@@ -234,8 +253,8 @@
     lookupContainer=text('section','explore-card explore-lookup');
     host.replaceChildren(comp,lookupContainer);renderLookup();
   }
-  Promise.allSettled([file('assets/explore-comparisons.json'),file('assets/dataset-preview.json'),file('assets/service-config.json')]).then(([a,b,c])=>{
-    pairs=a.value?.comparisons||[];preview=b.value?.samples||[];config=c.value||{};draw();
+  Promise.allSettled([file('assets/explore-comparisons.json'),file('assets/dataset-preview.json')]).then(([a,b])=>{
+    pairs=a.value?.comparisons||[];preview=b.value?.samples||[];draw();
   });
   document.addEventListener('oms:language',draw);
 })();

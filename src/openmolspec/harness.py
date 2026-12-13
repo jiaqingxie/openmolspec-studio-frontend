@@ -206,12 +206,19 @@ def _nmr_execute(task,x,config):
 
 
 def _ms_validate(task,x,config):
-    for key in ('smiles','adduct','instrument'):
-        if not isinstance(x.get(key),str) or not x[key].strip():raise ValueError('Supply '+key)
+    missing = [key for key in ('smiles','adduct','instrument') if not isinstance(x.get(key),str) or not x[key].strip()]
     energy=x.get('collision_energy')
-    try:value=float(energy)
-    except (TypeError,ValueError):raise ValueError('Supply finite nonnegative collision_energy') from None
-    if isinstance(energy,bool) or not math.isfinite(value) or value<0:raise ValueError('Supply finite nonnegative collision_energy')
+    bad_energy = False
+    try:
+        value=float(energy)
+        if isinstance(energy,bool) or not math.isfinite(value) or value<0:
+            bad_energy = True
+    except (TypeError,ValueError):
+        bad_energy = True
+    if bad_energy:
+        missing.append('collision_energy (finite nonnegative float, e.g. 30)')
+    if missing:
+        raise ValueError('Supply ' + ', '.join(missing))
     for key in ('source','weights'):
         if not config.get(key):raise ValueError('Supply MS '+key)
 
@@ -279,10 +286,11 @@ def _language_execute(task, x, config):
 def _solvent_validate(task, x, config):
     if x.get('nucleus') not in ('1H','13C'): raise ValueError('Supply nucleus 1H or 13C')
     _finite_vector([x.get('source_ppm')],'source_ppm')
-    method = x.get('method', 'reference' if x['nucleus'] == '1H' else 'ridge')
+    explicit = 'method' in x and x.get('method') is not None
+    method = x.get('method') or ('reference' if (x['nucleus'] == '1H' and x.get('smiles') and config.get('library')) else 'ridge')
     if method not in ('ridge', 'reference'):
         raise ValueError('Choose ridge or reference')
-    if method == 'reference' and not (x.get('smiles') and config.get('library')):
+    if explicit and method == 'reference' and not (x.get('smiles') and config.get('library')):
         raise ValueError('Reference transfer needs query SMILES and a configured paired-reference library')
     for k in ('source_solvent','target_solvent'):
         if not isinstance(x.get(k),str) or not x[k].strip(): raise ValueError('Supply '+k)
@@ -292,15 +300,25 @@ def _solvent_execute(task, x, config):
     import json
     from importlib.resources import files
     from openmolspec_bench.solvent_fit import predict
-    method = x.get('method', 'reference' if x['nucleus'] == '1H' else 'ridge')
+    explicit = 'method' in x and x.get('method') is not None
+    method = x.get('method') or ('reference' if (x['nucleus'] == '1H' and x.get('smiles') and config.get('library')) else 'ridge')
+    ref_err = None
     if method == 'reference':
         from pathlib import Path
         from openmolspec_bench.solvent_transfer import ReferenceTransfer
-        library = ReferenceTransfer(json.loads(Path(config['library']).read_text()))
-        return library.predict(x['smiles'], x['nucleus'], x['source_solvent'], x['target_solvent'], x['source_ppm'])
+        try:
+            library = ReferenceTransfer(json.loads(Path(config['library']).read_text()))
+            return library.predict(x['smiles'], x['nucleus'], x['source_solvent'], x['target_solvent'], x['source_ppm'])
+        except ValueError as err:
+            if explicit:
+                raise
+            ref_err = str(err)
     model = json.loads(files('openmolspec').joinpath('assets','solvent_shift_fit.json').read_text())
     result = predict(model, x['nucleus'],x['source_solvent'],x['target_solvent'],x['source_ppm'])
-    return {**result, 'method': model['method']}
+    out = {**result, 'method': model['method']}
+    if ref_err:
+        out['fallback_note'] = f'Paired reference unavailable ({ref_err}); used fitted ridge transfer model.'
+    return out
 
 
 def _fragment_validate(task, x, config):

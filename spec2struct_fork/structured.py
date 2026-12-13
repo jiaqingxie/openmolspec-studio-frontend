@@ -28,9 +28,9 @@ SOLVENTS = ("unknown cdcl3 dmso d2o cd3od acetone benzene acetonitrile thf "
             "chloroform dichloromethane toluene").split()
 SOLVENT_IDS = {name: index for index, name in enumerate(SOLVENTS)}
 
+_SHIFT_VALUE = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?"
 _SHIFT = re.compile(
-    r"(?<![\w.])(?P<first>[+-]?\d{1,3}(?:\.\d+)?)"
-    r"(?:\s*[-–—]\s*(?P<second>[+-]?\d{1,3}(?:\.\d+)?))?(?![\w.])")
+    rf"(?<![\w.])(?P<first>{_SHIFT_VALUE})(?:\s*[-–—]\s*(?P<second>{_SHIFT_VALUE}))?(?![\w.])")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _INTEGRATION = re.compile(r"(?<![A-Za-z0-9])(?P<count>\d+(?:\.\d+)?)\s*H\b", re.I)
 _J = re.compile(r"\bJ\s*=?\s*(\d+(?:\.\d+)?(?:\s*(?:,|and)\s*\d+(?:\.\d+)?)*)", re.I)
@@ -90,7 +90,7 @@ def _solvent_id(value: object) -> int:
 
 def parse_nmr_record(record: dict, nucleus: str) -> list[list[float]]:
     """Parse peaks; unparseable records retain one token with shift_present=0."""
-    text = str(record.get("chemical_shift") or "")
+    text = str(record.get("chemical_shift") or "").replace("−", "-")
     frequency_match = _FREQUENCY.search(str(record.get("frequency") or ""))
     frequency = float(frequency_match.group(1)) if frequency_match else 0.0
     subtype = 1 if "DEPT" in str(record.get("type") or "").upper() else 0

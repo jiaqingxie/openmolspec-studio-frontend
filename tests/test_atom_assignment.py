@@ -17,6 +17,7 @@ class AssignmentTests(unittest.TestCase):
     def test_missing_and_extra_peaks_remain_visible(self):
         result = assign_peaks('CCO', 'C', [18., 58.], [18., 999.], 1.)
         self.assertEqual(result['unmatched_peak_indices'], [1])
+        self.assertEqual(result['unmatched_ppm'], [999.])
         self.assertEqual(result['unmatched_sites'][0]['atom_indices'], [1])
         self.assertEqual(result['matched_fraction'], .5)
 

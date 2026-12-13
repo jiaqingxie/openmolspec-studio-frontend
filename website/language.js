@@ -1,6 +1,16 @@
 (() => {
   'use strict';
   const phrases = {
+    'Could not read the peak list. Please select the file again.':'无法读取峰表，请重新选择文件。',
+    'Enter an adduct, a non-negative collision energy and an instrument.':'请填写加合物、非负碰撞能和仪器。',
+    'Could not load the example. Please try again.':'样例加载失败，请重试。',
+    'Please wait for the current run to finish.':'请等待当前任务完成。',
+    'Preview data could not be loaded. Please reload this page.':'预览数据加载失败，请刷新页面。',
+    'Waiting for the service to reconnect before retrying this submission.':'请等待服务重新连接后再重试这次提交。',
+    'Reconnecting to the submitted run…':'正在重新连接已提交的任务…',
+    'Open this run':'打开此任务',
+    'MindSpec tools & LLM agent online':'谱学工具及大模型智能体已连接',
+    'MindSpec tools & Harness online (Direct / BYOK API)':'谱学工具与智能体已连接（直连或自带 API）',
     'MindSpec · 书生·析微':'书生·析微 · MindSpec',
     'Skip to content':'跳到正文','书生·析微首页':'书生·析微首页','Open navigation':'展开导航','Main navigation':'主导航',
     'Benchmarks':'评测','Workspace':'工作台','Explore':'数据探索','Datasets':'数据集','Documentation':'使用文档','Agent Harness':'Agent Harness 智能体',

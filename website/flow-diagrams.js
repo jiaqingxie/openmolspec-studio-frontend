@@ -72,7 +72,7 @@
             <rect x="810" y="42" width="156" height="72" rx="12"/>
             <text x="888" y="66" text-anchor="middle" class="hf-n-kicker">STEP 04 · SSE STREAM</text>
             <text x="888" y="87" text-anchor="middle" class="hf-n-title">${zh ? '实时推理与人话解读' : 'Streaming Synthesis'}</text>
-            <text id="hf-sub-4" x="888" y="104" text-anchor="middle" class="hf-n-sub">${zh ? 'DeepSeek + 交互谱图' : 'DeepSeek + Live Plots'}</text>
+            <text id="hf-sub-4" x="888" y="104" text-anchor="middle" class="hf-n-sub">${zh ? '模型回答与交互谱图' : 'Answer & Live Plots'}</text>
           </g>
 
           <g transform="translate(14, 144)">
@@ -84,9 +84,16 @@
     `;
   }
 
+  let lastHarnessFlow = null;
   function updateHarnessFlow(detail) {
     const svg = document.getElementById('ms-harness-flow-svg');
     if (!svg || !detail) return;
+    if (detail.phase === 'idle') {
+      lastHarnessFlow = null;
+      renderHarnessDiagram();
+      return;
+    }
+    lastHarnessFlow = detail;
     const zh = isZh();
     const setCls = (id, cls, on) => {
       const n = document.getElementById(id);
@@ -94,10 +101,11 @@
     };
     const setTxt = (id, text) => {
       const n = document.getElementById(id);
-      if (n && text) n.textContent = text;
+      if (n) n.textContent = text;
     };
 
     const { phase, stages = [], tools = [], streaming = false, done = false, model = '' } = detail;
+    const disconnected = phase === 'disconnected' || phase === 'unconfirmed';
     const s1 = stages.find(s => s.step === 1);
     const s2 = stages.find(s => s.step === 2);
     const hasTools = tools.length > 0;
@@ -112,20 +120,29 @@
     setCls('hf-n-mcp', 'is-active', hasTools);
     setCls('hf-e-34', 'is-active', hasTools && (done || streaming));
     setCls('hf-e-qa', 'is-active', isGeneral);
-    setCls('hf-n-llm', 'is-active', streaming || done);
+    setCls('hf-n-llm', 'is-active', streaming || (done && !disconnected));
     setCls('hf-n-llm', 'is-pulse', streaming && !done);
 
-    if (s1?.summary) setTxt('hf-sub-1', s1.summary.slice(0, 26));
+    setTxt('hf-sub-1', s1?.summary?.slice(0, 26) || '');
     if (s2?.tasks?.length) setTxt('hf-sub-2', s2.tasks.join(' + ').slice(0, 26));
     else if (s2?.mode === 'general_qa') setTxt('hf-sub-2', zh ? '通用化学问答' : 'General Chemistry QA');
-    if (hasTools) setTxt('hf-sub-3', tools.map(t => `${t.name}${t.ms != null ? ' ' + t.ms + 'ms' : ''}`).join(' · ').slice(0, 32));
-    if (model) setTxt('hf-sub-4', model.slice(0, 24));
+    else setTxt('hf-sub-2', '');
+    setTxt('hf-sub-3', tools.map(t => `${t.name}${t.ms != null ? ' ' + t.ms + 'ms' : ''}`).join(' · ').slice(0, 32));
+    setTxt('hf-sub-4', model.slice(0, 24));
 
     const pill = document.getElementById('ms-hf-live-state');
     if (pill) {
-      pill.textContent = done
-        ? (zh ? '✓ 已完成本次闭环调用' : '✓ Run completed')
-        : (zh ? '● 实时执行中…' : '● Running live…');
+      if (phase === 'disconnected') {
+        pill.textContent = zh ? '连接中断，任务状态未知' : 'Disconnected · Run status unknown';
+      } else if (phase === 'unconfirmed') {
+        pill.textContent = zh ? '未确认提交' : 'Submission unconfirmed';
+      } else if (phase === 'failed') {
+        pill.textContent = zh ? '有任务未完成' : 'Unfinished tasks';
+      } else {
+        pill.textContent = done
+          ? (zh ? '✓ 已完成本次闭环调用' : '✓ Run completed')
+          : (zh ? '● 实时执行中…' : '● Running live…');
+      }
       pill.classList.toggle('is-live', !done);
     }
 
@@ -134,7 +151,7 @@
     if (s2?.tasks?.length) trailParts.push(`② [${s2.tasks.join(', ')}]`);
     else if (s2) trailParts.push(`② ${s2.mode}`);
     if (hasTools) trailParts.push(`③ MCP(${tools.map(t => t.name).join(' → ')})`);
-    if (done || streaming) trailParts.push(`④ ${model || 'Output'}`);
+    if (!disconnected && (done || streaming)) trailParts.push(`④ ${model || 'Output'}`);
     setTxt('hf-trail-text', (zh ? '实时轨迹：' : 'Live trail: ') + trailParts.join('  →  '));
   }
 
@@ -905,6 +922,7 @@
     window.addEventListener('mindspec:harness-flow', e => updateHarnessFlow(e.detail));
     document.addEventListener('oms:language', () => {
       renderHarnessDiagram();
+      if (lastHarnessFlow) updateHarnessFlow(lastHarnessFlow);
       renderRsiDiagramAndExperiment();
     });
   }

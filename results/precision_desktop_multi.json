@@ -1,0 +1,36 @@
+{
+  "prompt": "预测 Fc1ccc(C(F)(F)F)cc1 的氟谱",
+  "status": "completed",
+  "errors": [],
+  "tasks": [
+    "nmr.forward.19F"
+  ],
+  "served": [
+    "Sage-A1.5"
+  ],
+  "provider": "端砚 TokenPlan (InternAI)",
+  "transport": "MCP stdio + Warm Worker + SSE Stream",
+  "revisions": [
+    "2936e6faa002b65d"
+  ],
+  "results": [
+    "multi"
+  ],
+  "answer": "**`Fc1ccc(C(F)(F)F)cc1` · 19F NMR**\n- 原子 `[0]` · δ **-108.005 ppm**\n- 原子 `[6, 7, 8]` · δ **-62.121 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n试验模型 Simply2D ensemble · 19F · [Kratena et al. (2026)](https://doi.org/10.48436/3grjr-bv496) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+  "usage": [
+    13087
+  ],
+  "mcp": true,
+  "passed": true,
+  "download_matches": true,
+  "reload_without_repeat": true,
+  "ppm": [
+    "-108.005",
+    "-62.121"
+  ],
+  "indices": [
+    "0",
+    "6, 7, 8"
+  ],
+  "checkpoint_sha256": "0dadbfdf65d87f5ed547bb66b39c173283f3e3e3726711101920ae4e833990a3"
+}

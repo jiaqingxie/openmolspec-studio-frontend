@@ -67,6 +67,7 @@ def assign_peaks(smiles, symbol, predictions, peaks, tolerance):
             'atom_index_basis': 'zero-based RDKit AddHs(input_smiles); atom-map numbers = index + 1',
             'equivalence': 'topological symmetry including chirality; not proof of magnetic equivalence',
             'assignments': assigned, 'unmatched_peak_indices': unmatched,
+            'unmatched_ppm': observed[unmatched].tolist(),
             'unmatched_sites': [s for i, s in enumerate(sites) if i not in used],
             'sites': sites, 'tolerance_ppm': float(tolerance),
             'matched_fraction': len(assigned)/len(observed),

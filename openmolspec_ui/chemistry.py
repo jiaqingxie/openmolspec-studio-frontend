@@ -46,11 +46,28 @@ def molecule_from_smiles(smiles: str) -> MoleculeInput:
     parameters = AllChem.ETKDGv3()
     parameters.randomSeed = 624
     if AllChem.EmbedMolecule(mol, parameters) != 0:
-        raise ValueError("无法为该分子生成三维构象，请改用 XYZ 文件。")
-    if AllChem.MMFFHasAllMoleculeParams(mol):
-        AllChem.MMFFOptimizeMolecule(mol, maxIters=300)
-    else:
-        AllChem.UFFOptimizeMolecule(mol, maxIters=300)
+        parameters.useRandomCoords = True
+        if AllChem.EmbedMolecule(mol, parameters) != 0:
+            raise ValueError("无法为该分子生成三维构象，请改用 XYZ 文件。")
+    embed_pos = np.asarray(mol.GetConformer().GetPositions(), dtype=np.float64).copy()
+    try:
+        if AllChem.MMFFHasAllMoleculeParams(mol):
+            AllChem.MMFFOptimizeMolecule(mol, maxIters=300)
+        else:
+            AllChem.UFFOptimizeMolecule(mol, maxIters=300)
+    except Exception:
+        pass
+    opt_pos = np.asarray(mol.GetConformer().GetPositions(), dtype=np.float64)
+    bad_opt = not np.isfinite(opt_pos).all()
+    if not bad_opt and len(opt_pos) > 1:
+        dists = np.linalg.norm(opt_pos[:, None, :] - opt_pos[None, :, :], axis=-1)
+        np.fill_diagonal(dists, np.inf)
+        if float(dists.min()) < 0.3:
+            bad_opt = True
+    if bad_opt:
+        conf = mol.GetConformer()
+        for idx, (x, y, z) in enumerate(embed_pos):
+            conf.SetAtomPosition(idx, (float(x), float(y), float(z)))
     return MoleculeInput(mol=mol, source="SMILES · RDKit ETKDGv3")
 
 

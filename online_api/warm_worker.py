@@ -8,15 +8,44 @@ Loaded models are cached in memory across requests, eliminating Python/torch/RDK
 """
 from __future__ import annotations
 
+import ctypes
+import gc
 import json
 from pathlib import Path
 import sys
 import traceback
 
+
+
+def _diagnose_smiles(smiles: str) -> str:
+    try:
+        from rdkit import Chem
+        s = (smiles or "").strip()
+        if not s:
+            return "Empty SMILES string."
+        m_raw = Chem.MolFromSmiles(s, sanitize=False)
+        if m_raw is None:
+            return f"Invalid SMILES syntax (cannot parse ring/branch/atoms): {s!r}. Do NOT retry the same invalid SMILES; explain the syntax error to the user."
+        try:
+            Chem.SanitizeMol(m_raw)
+        except Exception as se:
+            return f"Invalid SMILES chemical valence/kekulization error ({se}): {s!r}. Do NOT retry the exact same invalid SMILES; clearly explain this valence error to the user and suggest a chemically valid structure for confirmation."
+    except Exception:
+        pass
+    return f"Invalid SMILES: {smiles!r}"
+
+def _trim_memory():
+    gc.collect()
+    try:
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except Exception:
+        pass
+
 _PEAK_CACHE = {}
 _SOLUTION_CACHE = {}
 _TPN_CACHE = {}
 _GEO_CACHE = {}
+_MS_CACHE = {}
 
 
 def _run_peak_spectrum(payload):
@@ -94,7 +123,12 @@ def _run_solution_shift(payload):
         digest = cfg.get("gnn_sha256") or cfg.get("booster_sha256") or sha256(Path(directory) / "model.json")
         _SOLUTION_CACHE[directory] = (pred, cfg.get("engine", "lightgbm"), digest)
     predictor, engine, digest = _SOLUTION_CACHE[directory]
-    record = predictor.predict(payload["smiles"], payload.get("solvent"))
+    try:
+        record = predictor.predict(payload["smiles"], payload.get("solvent"))
+    except ValueError as exc:
+        if str(exc).strip() == "missing_target":
+            raise ValueError(f"This molecule contains no {nucleus} atom to predict.") from None
+        raise
     return dict(
         task="nmr.forward." + nucleus,
         model=engine,
@@ -140,6 +174,7 @@ def _run_transpeaknet(payload):
         cal_data = json.loads(cal_path.read_text())
         cal_sha = sha256(cal_path)
         _TPN_CACHE[cache_key] = (model, cal_data, cal_sha)
+        _trim_memory()
     model, cal_data, calibration_sha = _TPN_CACHE[cache_key]
     prediction = predict_sites(model, molecule, solvent)
     prediction = calibrated_prediction(prediction, molecule, solvent, cal_data)
@@ -171,23 +206,47 @@ def _run_transpeaknet(payload):
 
 
 def _run_geometry(payload):
+    import torch
     from openmolspec_ui.config import discover_assets
-    from openmolspec_ui.chemistry import molecule_from_smiles
+    from openmolspec_ui.chemistry import molecule_from_smiles, molecule_from_xyz
     from openmolspec_ui.inference import OpenMolSpecService
+    from online_api.coordinates import canonical_xyz, xyz_summary
 
     root = str(Path(payload["root"]).resolve())
     device = payload.get("device", "cpu")
     key = (root, device)
-    if key not in _GEO_CACHE:
+    first_load = key not in _GEO_CACHE
+    if first_load:
         _GEO_CACHE[key] = OpenMolSpecService(discover_assets(Path(root)), device=device)
     service = _GEO_CACHE[key]
-    molecule = molecule_from_smiles(payload["smiles"])
+    if "xyz" in payload:
+        if payload.get("smiles"):
+            raise ValueError("Choose either XYZ coordinates or SMILES")
+        xyz = canonical_xyz(payload["xyz"])
+        molecule = molecule_from_xyz(xyz)
+    else:
+        molecule = molecule_from_smiles(payload["smiles"])
     if molecule.atoms > 80:
         raise ValueError("The public geometry tool supports up to 80 atoms")
     convention = payload.get("reference_profile", "openspec")
-    result = service.predict_spectra(molecule, reference_profile=convention, include_nmr=convention == "openspec")
+    # Equiformer samples auxiliary axes even in eval mode. Load the networks
+    # before seeding so a cold start and a warm call use identical axes.
+    if str(device) == "cpu":
+        service._load_theoretical_models()
+        if convention == "openspec":
+            service._load_nmr()
+        with torch.random.fork_rng(devices=[]):
+            torch.random.default_generator.manual_seed(0)
+            result = service.predict_spectra(molecule, reference_profile=convention, include_nmr=convention == "openspec")
+    else:
+        result = service.predict_spectra(molecule, reference_profile=convention, include_nmr=convention == "openspec")
+    if first_load:
+        _trim_memory()
     output = {k: result[k].tolist() for k in ["wavenumber", "ir", "raman", "nmr_h", "nmr_c"] if k in result}
-    output["smiles"] = payload["smiles"]
+    if "xyz" in payload:
+        output.update(xyz_summary(xyz))
+    else:
+        output["smiles"] = payload["smiles"]
     output["coordinate_method"] = molecule.source
     output["reference_profile"] = convention
     output["model"] = "MindSpec Equiformer-v3"
@@ -228,12 +287,149 @@ def _run_rsi_verify(payload):
     return result
 
 
+def _run_ms(payload):
+    from types import SimpleNamespace
+    import numpy as np
+    import torch
+    from rdkit import Chem
+    from rdkit.Chem import rdMolDescriptors
+    from openmolspec_bench.data import sha256
+    from openmolspec_bench.ms import (
+        apply_released_profile,
+        load_frozen_model,
+        released_profile,
+    )
+
+    model_name = payload["model"]
+    source = Path(payload["source"]).resolve()
+    weights = Path(payload["weights"]).resolve()
+    device = payload.get("device", "cpu")
+    threads = int(payload.get("threads", 2))
+    author_baseline = bool(payload.get("author_baseline", False))
+    cache_key = (model_name, str(source), str(weights), device, author_baseline)
+    if cache_key not in _MS_CACHE:
+        if _MS_CACHE:
+            _MS_CACHE.clear()
+            _trim_memory()
+        args = SimpleNamespace(
+            model=model_name, source=source, weights=weights,
+            device=device, threads=threads, author_baseline=author_baseline,
+        )
+        model, paths = load_frozen_model(args)
+        metadata = [{"name": path.name, "sha256": sha256(path)} for path in paths]
+        profile = released_profile(model_name, [item["sha256"] for item in metadata], author_baseline)
+        _MS_CACHE[cache_key] = (model, metadata, profile)
+        _trim_memory()
+    model, metadata, profile = _MS_CACHE[cache_key]
+    src_dir = str(source / "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    import ms_pred.common as common
+
+    smiles = payload["smiles"]
+    molecule = Chem.MolFromSmiles(smiles)
+    if molecule is None or not molecule.GetNumAtoms() or molecule.GetNumHeavyAtoms() > 100:
+        raise ValueError("Require a valid molecule with at most 100 heavy atoms")
+    instrument, adduct = payload["instrument"], payload["adduct"]
+    if instrument not in common.instrument2onehot_pos:
+        raise ValueError(f"Unsupported instrument {instrument!r}; choose from {sorted(common.instrument2onehot_pos)}")
+    if adduct not in common.ion2mass:
+        raise ValueError(f"Unsupported adduct {adduct!r}; choose from {sorted(common.ion2mass)}")
+    ce = common.collision_energy_to_float(str(payload["collision_energy"]))
+    if not np.isfinite(ce) or ce < 0:
+        raise ValueError("A finite nonnegative collision energy is required")
+    precursor = float(payload.get("precursor_mz") or (rdMolDescriptors.CalcExactMolWt(molecule) + common.ion2mass[adduct]))
+    with torch.inference_mode():
+        if model_name == "glacier":
+            prediction = model.predict_mol(smiles, ce, adduct, device, instrument=instrument)["spec"]
+        else:
+            prediction = model.predict_mol(
+                [smiles], [ce], [precursor], [adduct],
+                threshold=0.0, device=device, max_nodes=100,
+                instrument=[instrument], binned_out=False, canonical_root_smi=True,
+            )["spec"][0]
+    peaks = prediction.detach().cpu().numpy()
+    if peaks.ndim != 2 or peaks.shape[1] != 2 or not np.isfinite(peaks).all():
+        raise ValueError("Model produced invalid mass/intensity pairs")
+    row = {"smiles": smiles, "adduct": adduct, "instrument": instrument,
+           "collision_energy": float(ce), "precursor_mz": precursor}
+    peaks, calibration = apply_released_profile(peaks, row, profile, molecule.GetNumHeavyAtoms())
+    out = {
+        "model": model_name,
+        "threads": threads,
+        "training_performed": False,
+        "inference_mode": "direct_frozen_checkpoint",
+        "smiles": Chem.MolToSmiles(molecule, isomericSmiles=True),
+        "adduct": adduct,
+        "instrument": instrument,
+        "collision_energy": float(ce),
+        "precursor_mz": precursor,
+        "predicted_peaks": peaks.tolist(),
+        "checkpoints": metadata,
+        "calibration": calibration,
+    }
+    if payload.get("assumed_defaults"):
+        out["assumed_defaults"] = payload["assumed_defaults"]
+    return out
+
+
+def _run_vib_gap(payload):
+    from online_api.vibrational_inputs import check_spectra, spectral_channels
+
+    task = payload["task"]
+    check_spectra(task, payload, require_all=True)
+    from importlib.resources import files
+    import numpy as np
+    from openmolspec.dataset import sha256
+    from openmolspec_ui.config import discover_assets
+    from openmolspec_ui.inference import OpenMolSpecService
+    from openmolspec_ui.spectra import SpectralInput
+
+    root = str(Path(payload["root"]).resolve())
+    device = payload.get("device", "cpu")
+    key = (root, device)
+    if key not in _GEO_CACHE:
+        _GEO_CACHE[key] = OpenMolSpecService(discover_assets(Path(root)), device=device)
+    service = _GEO_CACHE[key]
+
+    expected = spectral_channels(task)
+    arrays = {}
+    for ch in ("ir", "raman", "nmr_h", "nmr_c"):
+        val = payload.get(ch)
+        arrays[ch] = np.asarray(val, dtype=np.float32) if ch in expected else None
+
+    spectral = SpectralInput(**arrays)
+    result = service.predict_gap(spectral)
+    dedicated = all(arrays[k] is None or not arrays[k].size for k in ("nmr_h", "nmr_c"))
+    weight_paths = (
+        [files("openmolspec").joinpath("assets", "gap_vibrational.npz")]
+        if dedicated
+        else [service.assets.gap_checkpoint]
+    )
+    result["checkpoints"] = [{"name": p.name, "sha256": sha256(p)} for p in weight_paths if p is not None]
+    result.setdefault("inference_mode", "direct_frozen_checkpoint")
+    result.update(task=task, training_performed=False, missing_modality_ablation=False)
+    if payload.get("smiles"):
+        result["smiles"] = payload["smiles"]
+    if payload.get("spectrum_source"):
+        result["spectrum_source"] = payload["spectrum_source"]
+    return result
+
+
+def _run_v7_task(payload):
+    from online_api.v7_tasks import run_v7_task
+    return run_v7_task(payload)
+
+
 HANDLERS = {
     "online_api.peak_spectrum": _run_peak_spectrum,
     "online_api.phosphorus": _run_solution_shift,
     "online_api.transpeaknet": _run_transpeaknet,
     "online_api.geometry": _run_geometry,
+    "online_api.vib_gap": _run_vib_gap,
+    "online_api.ms": _run_ms,
     "online_api.rsi_verify": _run_rsi_verify,
+    "online_api.v7_task": _run_v7_task,
 }
 
 
@@ -242,16 +438,35 @@ def main():
         raw = raw.strip()
         if not raw:
             continue
+        req = {}
         try:
             req = json.loads(raw)
             handler = HANDLERS.get(req["module"])
             if handler is None:
                 raise ValueError(f"Unsupported warm worker module: {req['module']}")
-            res = handler(req["inputs"])
-            out = {"ok": True, "result": res}
+            payload = req["inputs"]
+            if req["module"] == "online_api.phosphorus" and payload.get("prediction_profile") == "multi":
+                from online_api.multi_service import dispatch as dispatch_multi
+                res = dispatch_multi(payload, handler)
+            elif (req["module"] in ("online_api.v7_task", "online_api.peak_spectrum", "online_api.ms", "online_api.phosphorus", "online_api.transpeaknet")
+                    and payload.get("prediction_profile") == "precision"):
+                from online_api.precision import dispatch
+                task = (payload.get("task") if req["module"] == "online_api.v7_task"
+                        else "nmr.hsqc.transpeaknet" if req["module"] == "online_api.transpeaknet"
+                        else "ms.forward." + payload["model"] if req["module"] == "online_api.ms"
+                        else "nmr.forward." + payload["nucleus"])
+                res = dispatch(task, payload, handler)
+            else:
+                res = handler(payload)
+            encoded = json.dumps({"ok": True, "result": res}, allow_nan=False)
         except Exception as exc:
-            out = {"ok": False, "error": str(exc), "trace": traceback.format_exc()[-1000:]}
-        sys.stdout.write("OMS_WARM_V1:" + json.dumps(out, allow_nan=False) + "\n")
+            err_msg = str(exc).strip() or f"{type(exc).__name__}: {repr(exc)}"
+            if isinstance(req, dict) and any(k in err_msg for k in ("Invalid SMILES", "无法解析该 SMILES", "Require a valid molecule")):
+                raw_s = (req.get("inputs") or {}).get("smiles") or ((req.get("inputs") or {}).get("inputs") or {}).get("smiles")
+                if isinstance(raw_s, str) and raw_s.strip():
+                    err_msg = _diagnose_smiles(raw_s)
+            encoded = json.dumps({"ok": False, "error": err_msg, "trace": traceback.format_exc()[-1000:]})
+        sys.stdout.write("OMS_WARM_V1:" + encoded + "\n")
         sys.stdout.flush()
 
 

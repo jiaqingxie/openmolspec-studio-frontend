@@ -1,0 +1,65 @@
+nmr.forward.1H	predict 1H NMR
+nmr.forward.13C	predict 13C NMR
+nmr.forward.31P	predict 31P NMR
+nmr.forward.19F	predict 19F NMR
+nmr.forward.11B	predict 11B NMR
+nmr.forward.29Si	predict 29Si NMR
+nmr.forward.15N	predict 15N NMR
+nmr.forward.195Pt	predict 195Pt NMR
+nmr.forward.119Sn	predict 119Sn NMR
+nmr.forward.77Se	predict 77Se NMR
+nmr.forward.17O	predict 17O NMR
+nmr.forward.jcoupling	predict J-coupling
+nmr.cosy.forward	predict COSY
+nmr.hmbc.forward	predict HMBC
+nmr.hsqc.transpeaknet	predict HSQC
+nmr.hsqc.retrieval	search structures by HSQC peaks
+nmr.assignment	assign the observed peaks to atoms
+nmr.solvent_transfer	predict solvent transfer
+nmr.relaxation.noe_t1_forward	predict NOE contacts and T1 relaxation
+nmr.inversion.t1	perform inversion of T1 data
+nmr.inversion.t2	perform inversion of T2 data
+nmr.inversion.diffusion	perform diffusion inversion
+nmr.retrieval.h.s2m	retrieve structures from 1H NMR
+nmr.retrieval.c.s2m	retrieve structures from 13C NMR
+nmr.retrieval.hc.s2m	retrieve structures from 1H and 13C NMR
+nmr.retrieval.h.m2s	retrieve 1H reference spectra for this molecule
+nmr.retrieval.c.m2s	retrieve 13C reference spectra for this molecule
+nmr.retrieval.hc.m2s	retrieve 1H and 13C reference spectra for this molecule
+nmr.generation.h	generate a SMILES from 1H NMR
+nmr.generation.c	generate a SMILES from 13C NMR
+nmr.generation.hc	generate a SMILES from 1H and 13C NMR
+ms.forward.glacier	predict GLACIER MS/MS
+ms.forward.iceberg	predict ICEBERG MS/MS
+ms.eims.forward	predict EI-MS
+ms.eims.retrieval	search the EI-MS spectral library
+ms.annotation.magma	annotate fragment substructures with MAGMa
+ms.fingerprint.predict	predict the MS/MS fingerprint
+ms.retrieval.ultrams	search the MS/MS library with UltraMS
+ms.generation.denovo	generate de novo structures from MS/MS
+ms.transfer.cross_instrument	perform cross-instrument transfer of MS/MS
+multispectral.formula	predict molecular formula from exact mass and NMR shifts
+multispectral.elucidate	perform multispectral structure elucidation
+vibrational.forward	predict theoretical IR and Raman spectra
+vibrational.gap.ir	predict the HOMO-LUMO gap from IR
+vibrational.gap.raman	predict the HOMO-LUMO gap from Raman
+vibrational.gap.ir_raman	predict the HOMO-LUMO gap from IR and Raman
+vibrational.gap.ir_raman_hc	predict the HOMO-LUMO gap from IR, Raman and NMR
+vibrational.generation	generate a molecular structure from IR and Raman
+vibrational.generation.hc	generate a molecular structure from IR, Raman and 1H/13C NMR
+vibrational.retrieval	rank candidate structures by IR and Raman spectral retrieval
+vibrational.retrieval.hc	rank candidates by IR, Raman and 1H/13C spectral retrieval
+vibrational.retrieval.ir	retrieve candidate structures by IR spectrum
+vibrational.retrieval.raman	retrieve candidate structures by Raman spectrum
+spectroscopy.reranking	rerank the given shortlist using IR and Raman
+spectroscopy.reranking.hc	rerank the given shortlist using IR, Raman and 1H/13C NMR
+vibrational.exp_ir.forward	predict experimental IR
+vibrational.exp_ir.retrieval	search structures by experimental IR peaks
+vibrational.exp_raman.forward	predict experimental Raman
+vibrational.ir.nist_calibrate	calibrate the IR to NIST experimental data
+vibrational.dipole	predict dipole moment
+vibrational.polarizability	predict polarizability
+uvvis.forward	predict UV-Vis absorption
+uvvis.retrieval	retrieve candidate structures by UV-Vis absorption peaks
+chromatography.hplc_rt	predict HPLC retention time
+signal.denoise_peakpick	denoise the signal and pick peaks

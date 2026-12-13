@@ -1,0 +1,36 @@
+{
+  "prompt": "预测 C[Si](C)(C)O[Si](C)(C)O 的硅谱",
+  "status": "completed",
+  "errors": [],
+  "tasks": [
+    "nmr.forward.29Si"
+  ],
+  "served": [
+    "Sage-A1.5"
+  ],
+  "provider": "端砚 TokenPlan (InternAI)",
+  "transport": "MCP stdio + Warm Worker + SSE Stream",
+  "revisions": [
+    "aa2b7715016a47ab"
+  ],
+  "results": [
+    "silicon_research"
+  ],
+  "answer": "**`C[Si](C)(C)O[Si](C)(C)O` · ²⁹Si NMR**\n- 硅原子 `[1]` · δ **7.951 ppm**\n- 硅原子 `[5]` · δ **-11.319 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n当前使用多硅环境试验模型。",
+  "usage": [
+    13126
+  ],
+  "mcp": true,
+  "passed": true,
+  "download_matches": true,
+  "reload_without_repeat": true,
+  "ppm": [
+    "7.951",
+    "-11.319"
+  ],
+  "indices": [
+    "1",
+    "5"
+  ],
+  "checkpoint_sha256": "fe27c55046b95ebecf70354797aa4f78735f75cf4b707ec8620bb29989726a79"
+}

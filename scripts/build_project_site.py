@@ -6,11 +6,13 @@ the requested /MindSpec.github.io/ project URL and local preview prefixes.
 import argparse
 import hashlib
 from html import escape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import shutil
 import sys
+from urllib.parse import unquote, urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'scripts')]
@@ -27,6 +29,49 @@ DATA_FIGURES=[
     ('data-cleaned-ms','Experimental mass spectra and molecular distributions'),
     ('data-cleaned-vibrational','Experimental IR and Raman peak distributions'),
 ]
+
+
+class PortalLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = set()
+
+    def handle_starttag(self, tag, attrs):
+        for key, value in attrs:
+            if key == 'id' and value:
+                if value in self.ids:
+                    raise ValueError(f'Duplicate portal ID: {value}')
+                self.ids.add(value)
+            elif key in ('href', 'src', 'data-guide') and value:
+                self.links.add(value)
+
+
+def validate_portal(text, output, manual):
+    """Check the packaged UI and both languages before writing the entry page."""
+    parsed = PortalLinks()
+    parsed.feed(text)
+    required = {'tool-workspace', 'agent-demo', 'explore-lab', 'measured-records',
+                'dataset-filter', 'dataset-search', 'dataset-records', 'dataset-detail', 'preview-count'}
+    missing = required - parsed.ids
+    for link in parsed.links:
+        url = urlsplit(link)
+        if url.scheme or url.netloc:
+            continue
+        path = unquote(url.path)
+        if not path:
+            if url.fragment and unquote(url.fragment) not in parsed.ids:
+                missing.add(link)
+        elif path.startswith(DOCS):
+            # Check the supplied manual, even if an earlier build left files in output.
+            relative = path[len(DOCS):]
+            for name in ([relative] if relative.startswith('zh/') else [relative, 'zh/'+relative]):
+                if not (manual/name).is_file():
+                    missing.add(DOCS+name)
+        elif not (output/path).is_file():
+            missing.add(path)
+    if missing:
+        raise ValueError('Missing portal targets: '+', '.join(sorted(missing)))
 
 
 def contract(task):
@@ -203,6 +248,7 @@ def main():
     text=text.replace('__GALLERY__',''.join(cards)).replace('__FIGURE_COUNT__',str(len(cards)))
     if '__' in text:raise ValueError('Unfilled site template marker')
     text = text.replace('</head>', '<script type="application/json" id="task-titles-zh">'+json.dumps(titles_zh,ensure_ascii=False).replace('<','\\u003c')+'</script>\n</head>')
+    validate_portal(text, output, manual)
     (output/'index.html').write_text(text)
     (output/'.nojekyll').write_text('')
     shutil.copyfile(ROOT/'website/README.md',output/'README.md')

@@ -23,6 +23,22 @@
     }
   }
 
+  function updateServiceBadge() {
+    const badge = document.getElementById("ms-studio-badge");
+    if (!badge) return;
+    const live = window.mindspecPortal?.connected;
+    const zh = isZh();
+    if (!live) {
+      badge.textContent = zh ? "正在连接模型服务…" : "Connecting model service…";
+      return;
+    }
+    const tasks = window.mindspecPortal.statusData?.tools || [];
+    const hasNmr = ["nmr.forward.1H", "nmr.forward.13C"].every(task => tasks.includes(task));
+    badge.textContent = hasNmr
+      ? (zh ? "¹H/¹³C 预测可用" : "¹H/¹³C prediction available")
+      : (zh ? "模型服务已连接" : "Model service connected");
+  }
+
   function renderStudioCopy() {
     const zh = isZh();
     const set = (sel, zhTxt, enTxt) => {
@@ -55,7 +71,7 @@
     set("#ms-wb-step-1", "① 选择左侧谱学任务", "① Choose a task");
     set("#ms-wb-step-2", "② 输入 SMILES / 中文分子名 / 峰表", "② Enter SMILES, name, or peaks");
     set("#ms-wb-step-3", "③ 实时查看交互谱图与 ¹H 积分", "③ Inspect spectrum & ¹H integrals");
-    set("#ms-studio-badge", "书生·析微 · ¹H/¹³C 热池在线", "MindSpec · ¹H/¹³C Warm Pool Live");
+    updateServiceBadge();
     set("#ms-cases-summary", "展开查看 4 组完整多步 MCP 智能体录制案例", "View 4 recorded multi-step MCP Agent cases");
 
     set("#ms-guide-eyebrow", "CORE CAPABILITIES · 核心能力", "CORE CAPABILITIES");
@@ -113,6 +129,7 @@
     });
 
     renderStudioCopy();
+    window.addEventListener("mindspec:status", updateServiceBadge);
     document.addEventListener("oms:language", renderStudioCopy);
     new MutationObserver(renderStudioCopy).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 

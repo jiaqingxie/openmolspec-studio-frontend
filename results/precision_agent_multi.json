@@ -1,0 +1,359 @@
+{
+  "provider": "端砚 TokenPlan (InternAI)",
+  "model": "Sage-A1.5",
+  "revision": "2936e6faa002b65d",
+  "cases": [
+    {
+      "prompt": "预测 OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1 的硼谱、Fc1ccc(C(F)(F)F)cc1 的氟谱和 COP(=O)(O)CP(=O)(O)O 的磷谱",
+      "expected": [
+        "11B",
+        "19F",
+        "31P"
+      ],
+      "status": "completed",
+      "served": [
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13525
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "mcp": true,
+      "errors": [],
+      "cache_hits": 0,
+      "answer": "**`OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1` · 11B NMR**\n- 原子 `[1]` · δ **29.316 ppm**\n- 原子 `[7]` · δ **30.746 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n试验模型 Simply2D · 11B · [Kratena et al. (2026)](https://doi.org/10.48436/3grjr-bv496) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)\n\n**`Fc1ccc(C(F)(F)F)cc1` · 19F NMR**\n- 原子 `[0]` · δ **-108.005 ppm**\n- 原子 `[6, 7, 8]` · δ **-62.121 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n试验模型 Simply2D ensemble · 19F · [Kratena et al. (2026)](https://doi.org/10.48436/3grjr-bv496) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)\n\n**`COP(=O)(O)CP(=O)(O)O` · 31P NMR**\n- 原子 `[2]` · δ **22.654 ppm**\n- 原子 `[6]` · δ **16.940 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n试验模型 MindSpec · 31P multisite",
+      "results": [
+        {
+          "task": "nmr.forward.11B",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "e284e5f86522118cfd6f871403b486a26bc2a70fc046b7671a44b66cb7914599",
+          "records": [
+            {
+              "smiles": "OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "nucleus": "11B",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    1
+                  ],
+                  "prediction_ppm": 29.315956115722656
+                },
+                {
+                  "atom_indices": [
+                    7
+                  ],
+                  "prediction_ppm": 30.74649429321289
+                }
+              ],
+              "atom_indices": [
+                1,
+                7
+              ],
+              "prediction_ppm": [
+                29.315956115722656,
+                30.74649429321289
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Simply2D experimental solution shifts. Predicted atom assignments require experimental verification."
+            }
+          ]
+        },
+        {
+          "task": "nmr.forward.19F",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "0dadbfdf65d87f5ed547bb66b39c173283f3e3e3726711101920ae4e833990a3",
+          "records": [
+            {
+              "smiles": "Fc1ccc(C(F)(F)F)cc1",
+              "nucleus": "19F",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    0
+                  ],
+                  "prediction_ppm": -108.0049041748047
+                },
+                {
+                  "atom_indices": [
+                    6,
+                    7,
+                    8
+                  ],
+                  "prediction_ppm": -62.12124322255452
+                }
+              ],
+              "atom_indices": [
+                0,
+                6,
+                7,
+                8
+              ],
+              "prediction_ppm": [
+                -108.0049041748047,
+                -62.12124322255452,
+                -62.12124322255452,
+                -62.12124322255452
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Simply2D experimental solution shifts. Predicted atom assignments require experimental verification."
+            }
+          ]
+        },
+        {
+          "task": "nmr.forward.31P",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "01b70c31076e46bd9df29bfc5d615c0682ddd5966ae3232a839feeb94abf72b5",
+          "records": [
+            {
+              "smiles": "COP(=O)(O)CP(=O)(O)O",
+              "nucleus": "31P",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    2
+                  ],
+                  "prediction_ppm": 22.65413296133803
+                },
+                {
+                  "atom_indices": [
+                    6
+                  ],
+                  "prediction_ppm": 16.939666012737874
+                }
+              ],
+              "atom_indices": [
+                2,
+                6
+              ],
+              "prediction_ppm": [
+                22.65413296133803,
+                16.939666012737874
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Experimental solution shifts, unassigned multi-environment supervision. Atom labels require experimental confirmation."
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "prompt": "Predict the 31P NMR of COP(=O)(O)CP(=O)(O)O, the 19F NMR of Fc1ccc(C(F)(F)F)cc1, and the 11B NMR of OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1.",
+      "expected": [
+        "31P",
+        "19F",
+        "11B"
+      ],
+      "status": "completed",
+      "served": [
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13517
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "mcp": true,
+      "errors": [],
+      "cache_hits": 3,
+      "answer": "**`COP(=O)(O)CP(=O)(O)O` · 31P NMR**\n- Atoms `[2]` · δ **22.654 ppm**\n- Atoms `[6]` · δ **16.940 ppm**\nAtom indices start at zero in the input SMILES. Predicted shifts and assignments need experimental verification.\nExperimental model MindSpec · 31P multisite\n\n**`Fc1ccc(C(F)(F)F)cc1` · 19F NMR**\n- Atoms `[0]` · δ **-108.005 ppm**\n- Atoms `[6, 7, 8]` · δ **-62.121 ppm**\nAtom indices start at zero in the input SMILES. Predicted shifts and assignments need experimental verification.\nExperimental model Simply2D ensemble · 19F · [Kratena et al. (2026)](https://doi.org/10.48436/3grjr-bv496) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)\n\n**`OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1` · 11B NMR**\n- Atoms `[1]` · δ **29.316 ppm**\n- Atoms `[7]` · δ **30.746 ppm**\nAtom indices start at zero in the input SMILES. Predicted shifts and assignments need experimental verification.\nExperimental model Simply2D · 11B · [Kratena et al. (2026)](https://doi.org/10.48436/3grjr-bv496) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+      "results": [
+        {
+          "task": "nmr.forward.31P",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "01b70c31076e46bd9df29bfc5d615c0682ddd5966ae3232a839feeb94abf72b5",
+          "records": [
+            {
+              "smiles": "COP(=O)(O)CP(=O)(O)O",
+              "nucleus": "31P",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    2
+                  ],
+                  "prediction_ppm": 22.65413296133803
+                },
+                {
+                  "atom_indices": [
+                    6
+                  ],
+                  "prediction_ppm": 16.939666012737874
+                }
+              ],
+              "atom_indices": [
+                2,
+                6
+              ],
+              "prediction_ppm": [
+                22.65413296133803,
+                16.939666012737874
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Experimental solution shifts, unassigned multi-environment supervision. Atom labels require experimental confirmation."
+            }
+          ]
+        },
+        {
+          "task": "nmr.forward.19F",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "0dadbfdf65d87f5ed547bb66b39c173283f3e3e3726711101920ae4e833990a3",
+          "records": [
+            {
+              "smiles": "Fc1ccc(C(F)(F)F)cc1",
+              "nucleus": "19F",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    0
+                  ],
+                  "prediction_ppm": -108.0049041748047
+                },
+                {
+                  "atom_indices": [
+                    6,
+                    7,
+                    8
+                  ],
+                  "prediction_ppm": -62.12124322255452
+                }
+              ],
+              "atom_indices": [
+                0,
+                6,
+                7,
+                8
+              ],
+              "prediction_ppm": [
+                -108.0049041748047,
+                -62.12124322255452,
+                -62.12124322255452,
+                -62.12124322255452
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Simply2D experimental solution shifts. Predicted atom assignments require experimental verification."
+            }
+          ]
+        },
+        {
+          "task": "nmr.forward.11B",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "e284e5f86522118cfd6f871403b486a26bc2a70fc046b7671a44b66cb7914599",
+          "records": [
+            {
+              "smiles": "OB(O)c1ccc(B2OC(C)(C)C(C)(C)O2)cc1",
+              "nucleus": "11B",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    1
+                  ],
+                  "prediction_ppm": 29.315956115722656
+                },
+                {
+                  "atom_indices": [
+                    7
+                  ],
+                  "prediction_ppm": 30.74649429321289
+                }
+              ],
+              "atom_indices": [
+                1,
+                7
+              ],
+              "prediction_ppm": [
+                29.315956115722656,
+                30.74649429321289
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Simply2D experimental solution shifts. Predicted atom assignments require experimental verification."
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "prompt": "预测 COP(=O)(O)CP(=O)(O)O 的磷谱",
+      "expected": [
+        "31P"
+      ],
+      "status": "completed",
+      "served": [
+        "Sage-A1.5"
+      ],
+      "usage": [
+        13117
+      ],
+      "transport": "MCP stdio + Warm Worker + SSE Stream",
+      "mcp": true,
+      "errors": [],
+      "cache_hits": 1,
+      "answer": "**`COP(=O)(O)CP(=O)(O)O` · 31P NMR**\n- 原子 `[2]` · δ **22.654 ppm**\n- 原子 `[6]` · δ **16.940 ppm**\n原子按输入 SMILES 从 0 编号。位移和原子归属均为预测，需实验核实。\n试验模型 MindSpec · 31P multisite",
+      "results": [
+        {
+          "task": "nmr.forward.31P",
+          "revision": "2936e6faa002b65d",
+          "profile": "multi",
+          "fallback": null,
+          "sha256": "01b70c31076e46bd9df29bfc5d615c0682ddd5966ae3232a839feeb94abf72b5",
+          "records": [
+            {
+              "smiles": "COP(=O)(O)CP(=O)(O)O",
+              "nucleus": "31P",
+              "solvent": null,
+              "unit": "ppm",
+              "environments": [
+                {
+                  "atom_indices": [
+                    2
+                  ],
+                  "prediction_ppm": 22.65413296133803
+                },
+                {
+                  "atom_indices": [
+                    6
+                  ],
+                  "prediction_ppm": 16.939666012737874
+                }
+              ],
+              "atom_indices": [
+                2,
+                6
+              ],
+              "prediction_ppm": [
+                22.65413296133803,
+                16.939666012737874
+              ],
+              "atom_index_basis": "zero-based RDKit input SMILES atom order",
+              "training_domain": "Experimental solution shifts, unassigned multi-environment supervision. Atom labels require experimental confirmation."
+            }
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

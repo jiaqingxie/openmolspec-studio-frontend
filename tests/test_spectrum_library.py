@@ -38,6 +38,14 @@ class SpectrumLibraryTest(unittest.TestCase):
         self.service.submit.assert_called_once_with({'kind':'tool','task':'nmr.forward.13C',
             'inputs':{'smiles':'CC(O)C(=O)O'}},'browser')
 
+    def test_prediction_preserves_browser_submission_id(self):
+        request_id = '6d2b5b94-f25a-41b3-9290-016c116cbdec'
+        result, code = resolve(self.service, {'smiles':'CC', 'modality':'13C',
+                                              'request_id':request_id}, 'browser')
+        self.assertEqual((code, result['origin']), (202, 'prediction'))
+        self.service.submit.assert_called_once_with({'kind':'tool','task':'nmr.forward.13C',
+            'inputs':{'smiles':'CC'}, 'request_id':request_id}, 'browser')
+
     def test_stereochemistry_and_mass_spectrum_conditions(self):
         self.assertEqual(lookup(self.root,self.index,'C[C@H](O)C(=O)O','1H')['match_count'],0)
         miss, code = resolve(self.service,{'smiles':'CC','modality':'MS'},'browser')

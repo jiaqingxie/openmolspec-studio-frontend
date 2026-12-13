@@ -14,6 +14,27 @@ spec.loader.exec_module(builder)
 
 
 class DocumentationBuildTests(unittest.TestCase):
+    def test_portal_checks_both_languages_and_required_controls(self):
+        from scripts.build_project_site import validate_portal
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manual = root / 'manual'
+            (manual / 'zh').mkdir(parents=True)
+            (manual / 'guide.html').touch()
+            (root / 'app.js').touch()
+            ids = ['tool-workspace', 'agent-demo', 'explore-lab', 'measured-records',
+                   'dataset-filter', 'dataset-search', 'dataset-records', 'dataset-detail', 'preview-count']
+            html = ''.join(f'<div id="{name}"></div>' for name in ids)
+            html += '<a href="docs/guide.html"></a><script src="app.js?v=2"></script>'
+            with self.assertRaisesRegex(ValueError, 'docs/zh/guide.html'):
+                validate_portal(html, root, manual)
+            (manual / 'zh/guide.html').touch()
+            validate_portal(html, root, manual)
+            with self.assertRaisesRegex(ValueError, 'dataset-filter'):
+                validate_portal(html.replace('dataset-filter', 'missing'), root, manual)
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                validate_portal(html+'<div id="agent-demo"></div>', root, manual)
+
     def test_child_pages_belong_to_page_not_references_or_deferred_section(self):
         from sphinx.application import Sphinx
         from sphinx import addnodes

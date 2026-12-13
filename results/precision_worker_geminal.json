@@ -1,0 +1,248 @@
+{
+  "revision": "78de9349e17521c5",
+  "geminal": "f1118d213963b4eae78cdf035ee335242b0263e4d1752704f3676c5bc4e03c6d",
+  "splits": {
+    "val": {
+      "n": 848,
+      "groups": 444,
+      "pairs": 767,
+      "F1": {
+        "web": 0.4729276087257915,
+        "previous": 0.49909442399383624,
+        "candidate": 0.5030890814268799,
+        "interval": [
+          0.0024059380260508818,
+          0.0056585206067034915
+        ]
+      },
+      "cosine": {
+        "web": 0.1998875557536248,
+        "previous": 0.21206708833713772,
+        "candidate": 0.2133932538785946,
+        "interval": [
+          -0.00018598593526679766,
+          0.0027454669806488757
+        ]
+      },
+      "recall": {
+        "web": 0.49653815302782045,
+        "previous": 0.5253263403025001,
+        "candidate": 0.5294648510526647,
+        "interval": [
+          0.0024966802765325493,
+          0.005793688727957454
+        ]
+      }
+    },
+    "test": {
+      "n": 1119,
+      "groups": 566,
+      "pairs": 1280,
+      "F1": {
+        "web": 0.4582759663246835,
+        "previous": 0.4843487375660918,
+        "candidate": 0.4879181932236954,
+        "interval": [
+          0.0022356911504755536,
+          0.004985650780747229
+        ]
+      },
+      "cosine": {
+        "web": 0.1982901215954558,
+        "previous": 0.20869938549720352,
+        "candidate": 0.20977117504351608,
+        "interval": [
+          -3.748761486786976e-05,
+          0.002187753643361626
+        ]
+      },
+      "recall": {
+        "web": 0.48712677844354385,
+        "previous": 0.5133025579063077,
+        "candidate": 0.5170081655993202,
+        "interval": [
+          0.002316808326700649,
+          0.005150395621133828
+        ]
+      }
+    },
+    "external": {
+      "n": 324,
+      "groups": 324,
+      "pairs": 199,
+      "F1": {
+        "web": 0.5060728802772568,
+        "previous": 0.5082438157319288,
+        "candidate": 0.512216033665011,
+        "interval": [
+          0.0015041716001338782,
+          0.006794741960379632
+        ]
+      },
+      "cosine": {
+        "web": 0.212392386706466,
+        "previous": 0.2167736412346414,
+        "candidate": 0.21730334436272614,
+        "interval": [
+          -0.0013276156517209843,
+          0.0023936710091920807
+        ]
+      },
+      "recall": {
+        "web": 0.5151827882482759,
+        "previous": 0.5180487145375408,
+        "candidate": 0.5218625808257114,
+        "interval": [
+          0.0013491295359793645,
+          0.006630073803060303
+        ]
+      }
+    }
+  },
+  "matching_example": {
+    "model": "TransPeakNet + MindSpec HSQC",
+    "calibration_sha256": "d6deafd1d0859e809347a918e0384e1e45b7f1f8311260d7052d72af0bb1468a",
+    "checkpoint_sha256": "ff72d33b422dee68b8f359536079b25bf165e81d363652308da65ecd89ed2523",
+    "solvent": "CDCl3",
+    "smiles": "CC[C@H](O)CC(=O)O",
+    "mapped_smiles": "[C:1]([C:2]([C@:3]([O:4][H:15])([C:5]([C:6](=[O:7])[O:8][H:18])([H:16])[H:17])[H:14])([H:12])[H:13])([H:9])([H:10])[H:11]",
+    "atom_index_basis": "RDKit AddHs on input SMILES, zero based. SMILES map labels are index + 1.",
+    "matcher": "One-to-one minimum scaled H/C deviation with unmatched slots (8 ppm C, 0.65 ppm H).",
+    "unit": [
+      "13C ppm",
+      "1H ppm"
+    ],
+    "hsqc_measured": [
+      [
+        9.319775390625,
+        0.8873741924762726
+      ],
+      [
+        29.1270263671875,
+        1.4606202244758606
+      ],
+      [
+        69.4415771484375,
+        3.8450891017913817
+      ],
+      [
+        42.157203674316406,
+        2.424060654640198
+      ],
+      [
+        400.0,
+        19.0
+      ]
+    ],
+    "hsqc_predicted": [
+      {
+        "carbon_atom_index": 0,
+        "ppm": [
+          9.319775390625,
+          0.8873741924762726
+        ]
+      },
+      {
+        "carbon_atom_index": 1,
+        "ppm": [
+          29.1270263671875,
+          1.4606202244758606
+        ]
+      },
+      {
+        "carbon_atom_index": 2,
+        "ppm": [
+          69.4415771484375,
+          3.8450891017913817
+        ]
+      },
+      {
+        "carbon_atom_index": 4,
+        "ppm": [
+          42.157203674316406,
+          2.424060654640198
+        ]
+      }
+    ],
+    "hsqc_assignments": [
+      {
+        "peak_index": 0,
+        "carbon_atom_index": 0,
+        "measured_ppm": [
+          9.319775390625,
+          0.8873741924762726
+        ],
+        "predicted_ppm": [
+          9.319775390625,
+          0.8873741924762726
+        ],
+        "absolute_error_ppm": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "peak_index": 1,
+        "carbon_atom_index": 1,
+        "measured_ppm": [
+          29.1270263671875,
+          1.4606202244758606
+        ],
+        "predicted_ppm": [
+          29.1270263671875,
+          1.4606202244758606
+        ],
+        "absolute_error_ppm": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "peak_index": 2,
+        "carbon_atom_index": 2,
+        "measured_ppm": [
+          69.4415771484375,
+          3.8450891017913817
+        ],
+        "predicted_ppm": [
+          69.4415771484375,
+          3.8450891017913817
+        ],
+        "absolute_error_ppm": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "peak_index": 3,
+        "carbon_atom_index": 4,
+        "measured_ppm": [
+          42.157203674316406,
+          2.424060654640198
+        ],
+        "predicted_ppm": [
+          42.157203674316406,
+          2.424060654640198
+        ],
+        "absolute_error_ppm": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "unmatched_peak_indices": [
+      4
+    ],
+    "task": "nmr.hsqc.transpeaknet",
+    "graph_sha256": "82da60cab7d8ecc8c4ef834ecbfadf6de07289217a365d217ce7e21b6735e6e4",
+    "graph_weights": [
+      0.6,
+      0.15
+    ],
+    "prediction_profile": "hc2",
+    "prediction_revision": "78de9349e17521c5",
+    "geminal_sha256": null,
+    "geminal_sites": 0
+  },
+  "passed": true
+}

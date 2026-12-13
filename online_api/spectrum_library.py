@@ -155,7 +155,10 @@ def resolve(service, payload, client):
     task = 'nmr.forward.' + modality if modality in NUCLEI else 'vibrational.forward'
     if task not in service.enabled_tasks:
         return {**result, 'origin': 'missing', 'reason': 'The corresponding predictor is unavailable.'}, 200
-    run = service.submit({'kind':'tool', 'task':task, 'inputs':{'smiles':result['canonical_smiles']}}, client)
+    request = {'kind':'tool', 'task':task, 'inputs':{'smiles':result['canonical_smiles']}}
+    if 'request_id' in payload:
+        request['request_id'] = payload['request_id']
+    run = service.submit(request, client)
     return {**result, 'origin':'prediction', 'task':task, 'run':run}, 202
 
 

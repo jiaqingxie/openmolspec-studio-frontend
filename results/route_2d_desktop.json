@@ -1,0 +1,46 @@
+{
+  "prompt": "请预测丁腈 (CCCC#N) 在 CDCl3 中的 ¹H–¹³C 2D HSQC 交叉峰与碳原子编号。",
+  "tasks": [
+    "nmr.hsqc.transpeaknet"
+  ],
+  "model": "Sage-A1.5",
+  "transport": "MCP stdio + Warm Worker + SSE Stream",
+  "checks": [
+    {
+      "task": "nmr.hsqc.transpeaknet",
+      "smiles": "CCCC#N",
+      "revision": "caf03163b66afdb2"
+    }
+  ],
+  "solvent": "CDCl3",
+  "predictions": [
+    {
+      "carbon_atom_index": 0,
+      "ppm": [
+        13.506145095825195,
+        0.9888679772615433
+      ]
+    },
+    {
+      "carbon_atom_index": 1,
+      "ppm": [
+        19.189928436279295,
+        1.5937691807746888
+      ]
+    },
+    {
+      "carbon_atom_index": 2,
+      "ppm": [
+        19.576779174804688,
+        2.392659306526184
+      ]
+    }
+  ],
+  "release": "dd25ff9fc9066b5d",
+  "passed": true,
+  "download": true,
+  "submissions": 1,
+  "build": "Slbfr2ic0bxsMPqn1OqFB",
+  "preset": 2,
+  "static_source": "GitHub Pages"
+}

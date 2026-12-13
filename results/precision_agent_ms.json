@@ -1,0 +1,126 @@
+[
+  {
+    "prompt": "Predict the MS/MS spectrum of aspirin at 30 eV on Orbitrap.",
+    "wall_seconds": 72.38823839183897,
+    "retries": 0,
+    "answer_chars": 536,
+    "transport": "MCP stdio + Warm Worker + SSE Stream",
+    "mcp": true,
+    "expected": "GLACIER + ICEBERG",
+    "actual": "GLACIER + ICEBERG",
+    "served": [
+      "Sage-A1.5",
+      "Sage-A1.5"
+    ],
+    "usage": [
+      13124,
+      1008
+    ],
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "profile": "precision",
+    "revision": "4c05c738b6076746",
+    "fallback": null,
+    "status": "completed",
+    "tasks": [
+      "ms.forward.glacier"
+    ],
+    "seconds": [
+      63.94687582179904
+    ],
+    "n": 100,
+    "passed": true
+  },
+  {
+    "prompt": "Predict GLACIER MS/MS of aspirin at 30 eV on Orbitrap.",
+    "wall_seconds": 7.264527073130012,
+    "retries": 0,
+    "answer_chars": 473,
+    "transport": "MCP stdio + Warm Worker + SSE Stream",
+    "mcp": true,
+    "expected": "glacier",
+    "actual": "glacier",
+    "served": [
+      "Sage-A1.5",
+      "Sage-A1.5"
+    ],
+    "usage": [
+      13125,
+      992
+    ],
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "profile": null,
+    "revision": null,
+    "fallback": null,
+    "status": "completed",
+    "tasks": [
+      "ms.forward.glacier"
+    ],
+    "seconds": [
+      1.0706418277695775
+    ],
+    "n": 50,
+    "passed": true
+  },
+  {
+    "prompt": "Predict ICEBERG MS/MS of aspirin at 30 eV on Orbitrap.",
+    "wall_seconds": 8.236462994478643,
+    "retries": 0,
+    "answer_chars": 514,
+    "transport": "MCP stdio + Warm Worker + SSE Stream",
+    "mcp": true,
+    "expected": "iceberg",
+    "actual": "iceberg",
+    "served": [
+      "Sage-A1.5",
+      "Sage-A1.5"
+    ],
+    "usage": [
+      13134,
+      1012
+    ],
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "profile": null,
+    "revision": null,
+    "fallback": null,
+    "status": "completed",
+    "tasks": [
+      "ms.forward.iceberg"
+    ],
+    "seconds": [
+      0.8681267388164997
+    ],
+    "n": 100,
+    "passed": true
+  },
+  {
+    "prompt": "预测咖啡因的二级质谱，碰撞能量 30 eV，Orbitrap。",
+    "wall_seconds": 10.936690812930465,
+    "retries": 0,
+    "answer_chars": 385,
+    "transport": "MCP stdio + Warm Worker + SSE Stream",
+    "mcp": true,
+    "expected": "GLACIER + ICEBERG",
+    "actual": "GLACIER + ICEBERG",
+    "served": [
+      "Sage-A1.5",
+      "Sage-A1.5"
+    ],
+    "usage": [
+      13167,
+      1050
+    ],
+    "smiles": "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+    "profile": "precision",
+    "revision": "4c05c738b6076746",
+    "fallback": null,
+    "status": "completed",
+    "tasks": [
+      "ms.forward.glacier"
+    ],
+    "seconds": [
+      2.1910236598923802
+    ],
+    "n": 100,
+    "passed": true
+  }
+]

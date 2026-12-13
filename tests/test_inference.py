@@ -1,12 +1,11 @@
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import numpy as np
 
 from openmolspec_ui.config import ModelAssets
-from openmolspec_ui.inference import OpenMolSpecService
+from openmolspec_ui.inference import ModelUnavailable, OpenMolSpecService
 from openmolspec_ui.spectra import SpectralInput
 
 
@@ -48,33 +47,26 @@ class ModelPreloadTests(unittest.TestCase):
         service = OpenMolSpecService(empty_assets(), device="cuda:0")
         with (
             patch("torch.cuda.is_available", return_value=True),
-            patch.object(service, "_load_theoretical_models") as load_theoretical,
+            patch.object(service, "_load_tensor_model") as load_tensor,
             patch.object(service, "_load_nmr") as load_nmr,
             patch.object(service, "_load_gap") as load_gap,
             patch.object(service, "_load_vib2mol") as load_vib2mol,
         ):
             loaded = service.preload()
 
-        load_theoretical.assert_called_once_with()
+        self.assertEqual(load_tensor.call_args_list, [call("Hi"), call("Hij"), call("dedipole"), call("depolar")])
         load_nmr.assert_called_once_with()
         load_gap.assert_called_once_with()
         self.assertEqual(load_vib2mol.call_args_list[0].args, (1,))
         self.assertEqual(load_vib2mol.call_args_list[1].args, (2,))
         self.assertTrue(all(device == "cuda:0" for device in loaded.values()))
 
-    def test_cpu_preload_uses_cached_vib2mol_paths(self):
+    def test_cpu_preload_keeps_retrieval_when_decoder_is_missing(self):
         service = OpenMolSpecService(empty_assets(), device="cpu")
-        with (
-            patch.object(service, "_load_theoretical_models"),
-            patch.object(service, "_load_nmr"),
-            patch.object(service, "_load_gap"),
-            patch.object(service, "_load_vib2mol") as load_vib2mol,
-        ):
+        with patch.object(service, "_load_vib2mol", side_effect=[object(), ModelUnavailable("missing decoder")]) as load:
             loaded = service.preload()
-
-        load_vib2mol.assert_not_called()
-        self.assertNotIn("vib2mol_retrieval", loaded)
-        self.assertNotIn("vib2mol_generation", loaded)
+        self.assertEqual(load.call_args_list, [call(1), call(2)])
+        self.assertEqual(loaded, {"vib2mol_retrieval": "cpu"})
 
 
 class NMRSimilarityTests(unittest.TestCase):
@@ -96,46 +88,10 @@ class NMRSimilarityTests(unittest.TestCase):
 
 
 class GenerationCandidateTests(unittest.TestCase):
-    def test_cached_generation_pools_multiple_nearby_anchors(self):
+    def test_cpu_generation_requires_a_decoder_checkpoint(self):
         service = OpenMolSpecService(empty_assets(), device="cpu")
-        dataset = SimpleNamespace(
-            records=[
-                {"sample_id": "sample-0"},
-                {"sample_id": "sample-1"},
-            ]
-        )
-        scores = np.asarray([0.95, 0.90], dtype=np.float32)
-        predictions = {
-            0: {
-                "reranked": ["CCO", "OCC"],
-                "positive_probabilities": [0.90, 0.80],
-            },
-            1: {
-                "reranked": ["CCN", "CCC"],
-                "positive_probabilities": [0.85, 0.75],
-            },
-        }
-        with (
-            patch.object(
-                service,
-                "nearest_indices",
-                return_value=(dataset, np.asarray([0, 1]), scores),
-            ),
-            patch.object(
-                service,
-                "_load_generation_predictions",
-                return_value=predictions,
-            ),
-        ):
-            result = service.generate(
-                SpectralInput(ir=np.ones(1024, dtype=np.float32)), limit=3
-            )
-
-        self.assertEqual(len(result["candidates"]), 3)
-        self.assertEqual(result["anchors_used"], 2)
-        self.assertEqual(
-            len({record["smiles"] for record in result["candidates"]}), 3
-        )
+        with self.assertRaises(ModelUnavailable):
+            service.generate(SpectralInput(ir=np.ones(1024, dtype=np.float32)), limit=3)
 
 
 if __name__ == "__main__":

@@ -50,7 +50,10 @@ def create_server():
     @server.tool()
     def spectra_predict(task: str, inputs: dict, model_settings: dict, repeats: int = 1) -> dict:
         """Run an explicit frozen model request and return result plus execution trace."""
-        return harness.run(task,inputs,model_settings,repeats=repeats)
+        try:
+            return harness.run(task,inputs,model_settings,repeats=repeats)
+        except ValueError as error:
+            return {'completed':False,'task':task,'error':str(error),'calls':[{'index':0,'status':'failed','error':str(error)}]}
 
     @server.tool()
     def spectra_verify_closed_loop(

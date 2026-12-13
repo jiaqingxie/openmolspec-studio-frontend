@@ -1,0 +1,67 @@
+{
+  "candidates": "ef3b0267622eed77b599abeff4d033bfa1f50b3751706c8a7f20ef5972dd23e8",
+  "carbon_weights": "75845558ce48c1952539835b3f61d57ceaf353ae95e70d6511787e0bfdd54f73",
+  "ei_neural": "e46f88d2c8970d722505d7c219a99ed9051692757e129bfa5647cb99571f3d13",
+  "dense": {
+    "uv": {
+      "stage": "stage1",
+      "sha256": "b17f3ae83362f3a378c76084d7243fc3e905cca4ffdeadf9964d986eaf8af386"
+    },
+    "ir": {
+      "stage": "stage2",
+      "sha256": "50b844994fd271cff16d3f4ebc6957fafe9eb32571700d6e952c3dd085c5fac1"
+    },
+    "j": {
+      "stage": "stage2",
+      "sha256": "31c29389eddce70d535f5c4de55f74f05540088a27661d1ee089d6c5a72e43a8"
+    },
+    "rt": {
+      "stage": "stage2",
+      "sha256": "8939df5a38cf72b9e3b74cba5413ce0f78c33d042e0857314b5e39ee800aee76"
+    }
+  },
+  "ms": {
+    "iceberg": [
+      "77d78adf7b60e2fdf68b45db39346c7bde2a1a2dbf57c5e7fc2b05223d43f16a",
+      "d2785ff38beb52a1a22200832ed07b9817709470aa03d45bf6af75905bdaa7fa"
+    ],
+    "glacier": [
+      "5a47cecca707d3abd5a49c7dbac99d100aa2a586d5d4f848f1e8e35140d7db11"
+    ],
+    "settings": [
+      0.3,
+      1.0,
+      1.15,
+      100
+    ]
+  },
+  "quantum": {
+    "qm9s_props": "18beb16ce66ee2a48303c5e54cc41307dacb4db3b1eead6015f3a09e312fdf81",
+    "qm9s_uv": "497e3b5ee065f09ba02f1a4ea7d6481fa6b8dab9e0a6816852e0350a1206aa9c",
+    "chembl_props": "dd7487f7f38331cb5b5a07ebf435a37517d06141f1389877bd168333f3a39b85"
+  },
+  "hc": {
+    "1H": "8bd3f0de5ec45d5ea14843afe282f2dfac5f64327f689ad3f0e88117b6330b4b"
+  },
+  "graphs": {
+    "qm9s": "6ac4d523688c5ba360452c4df258a88879fccb9db4cb25a149f114cf3be8198e",
+    "chembl": "58a60282f9f2f7b9258a2ae3c7aa494398cf08257cbfd4c236b825270757c934"
+  },
+  "solution": {
+    "31P": "16550a30bfbb549e6b9bbae42e80524418fde26dbd65dbc5e64ac2b069784e51",
+    "11B": "508b9ee8ffa5aeb5f82447d2a61ca302a2c094d915d1c29901aff03874814e0b",
+    "19F": "54ad8417417c2c388a232840347b64a427e81d5c3a065a431b51748cd8f89476"
+  },
+  "hmbc": "82da60cab7d8ecc8c4ef834ecbfadf6de07289217a365d217ce7e21b6735e6e4",
+  "proton_list": "f7c098119be0f854ee581083560fef054cf68673d6d02c8c5f22975903c7db6f",
+  "hsqc": {
+    "base": "ff72d33b422dee68b8f359536079b25bf165e81d363652308da65ecd89ed2523",
+    "calibration": "d6deafd1d0859e809347a918e0384e1e45b7f1f8311260d7052d72af0bb1468a",
+    "graph": "82da60cab7d8ecc8c4ef834ecbfadf6de07289217a365d217ce7e21b6735e6e4",
+    "weights": [
+      0.6,
+      0.15
+    ]
+  },
+  "proton_sites": "c6c29639413dcec4bce8c292a4f9cddf73b5ae73d36bb745f8211d5c97f120ab"
+}

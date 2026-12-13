@@ -75,6 +75,7 @@ class OpenMolSpecService:
             "theoretical_depolar": lambda: self._load_tensor_model("depolar"),
             "structure_to_nmr": self._load_nmr,
             "spectrum_to_gap": self._load_gap,
+            "vib2mol_retrieval": lambda: self._load_vib2mol(1),
         }
         for name, loader in optional_loaders.items():
             try:
@@ -82,19 +83,14 @@ class OpenMolSpecService:
             except ModelUnavailable:
                 continue
             loaded[name] = self.device
-        if self._direct_vib2mol_enabled():
+        if "vib2mol_retrieval" in loaded:
+            # Generation also scores its candidates with the retrieval checkpoint.
             try:
-                self._load_vib2mol(1)
                 self._load_vib2mol(2)
             except ModelUnavailable:
                 pass
             else:
-                loaded.update(
-                    {
-                        "vib2mol_retrieval": self.device,
-                        "vib2mol_generation": self.device,
-                    }
-                )
+                loaded["vib2mol_generation"] = self.device
         return loaded
 
     def _add_project_paths(self) -> None:
@@ -212,8 +208,13 @@ class OpenMolSpecService:
         import torch
 
         data = molecule_to_pyg(molecule)
-        distances = torch.cdist(data.pos, data.pos)
-        connected = (distances > 0) & (distances < cutoff)
+        distances = torch.cdist(
+            data.pos, data.pos, compute_mode="donot_use_mm_for_euclid_dist"
+        )
+        not_self = ~torch.eye(
+            data.pos.shape[0], dtype=torch.bool, device=distances.device
+        )
+        connected = not_self & (distances > 1e-4) & (distances < cutoff)
         data.edge_index = connected.nonzero(as_tuple=False).T.contiguous()
         if data.edge_index.shape[1] == 0:
             raise ValueError("该构象在 5 Å 截断内没有原子邻接边。")
@@ -403,9 +404,6 @@ class OpenMolSpecService:
 
     def retrieve(self, inputs: SpectralInput, limit: int = 8) -> list[dict[str, Any]]:
         return self._retrieve_vib2mol(inputs, limit)
-
-    def _direct_vib2mol_enabled(self) -> bool:
-        return True
 
     def _load_vib2mol(self, phase: int):
         if phase in self._vib2mol_bundles:

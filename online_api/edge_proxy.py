@@ -22,14 +22,31 @@ class Edge(socketserver.BaseRequestHandler):
                 if not chunk or len(header) > 16384: return
                 header.extend(chunk)
             if b' 200 ' not in header.split(b'\r\n')[0]: return
+            for sock in (self.request, upstream):
+                try:
+                    sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+                    if hasattr(socket, 'TCP_KEEPIDLE'):
+                        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 30)
+                    if hasattr(socket, 'TCP_KEEPINTVL'):
+                        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 10)
+                    if hasattr(socket, 'TCP_KEEPCNT'):
+                        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 3)
+                except OSError:
+                    pass
             upstream.settimeout(None)
             sockets = [self.request, upstream]
             while True:
                 readable, _, _ = select.select(sockets, [], [], 60)
                 for source in readable:
-                    data = source.recv(65536)
+                    try:
+                        data = source.recv(65536)
+                    except OSError:
+                        return
                     if not data: return
-                    (upstream if source is self.request else self.request).sendall(data)
+                    try:
+                        (upstream if source is self.request else self.request).sendall(data)
+                    except OSError:
+                        return
 
 
 if __name__ == '__main__':

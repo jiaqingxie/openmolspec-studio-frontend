@@ -9,6 +9,8 @@ Covers:
 """
 from __future__ import annotations
 
+import asyncio
+from io import BytesIO
 import json
 import sys
 import threading
@@ -93,6 +95,9 @@ class _DummyService(serve.Service):
 
     def __init__(self):
         self.events = []
+        self.enabled_tasks = serve.TASKS.copy()
+        self._model_cooldown = {}
+        self._ephemeral_providers = {}
         self._live_stream = {}
         self.key = "sk-test-secret-do-not-leak-99999"
         self.args = SimpleNamespace(base_url="http://127.0.0.1:0/v1", model="deepseek-v4.1-flash")
@@ -125,6 +130,54 @@ def test_two_step_harness_planning(prompt, has_llm, expected_tasks, expected_mod
     assert len(stages) == 2
     assert stages[0]["step"] == 1 and stages[0]["key"] == "input_recognition"
     assert stages[1]["step"] == 2 and stages[1]["key"] == "task_planning"
+
+
+@pytest.mark.parametrize("prompt,task", [
+    ("预测乙醇的偶极矩", "vibrational.dipole"),
+    ("预测乙醇的极化率", "vibrational.polarizability"),
+    ("Predict the UV-Vis spectrum of ethanol", "uvvis.forward"),
+    ("Predict the HPLC retention time of ethanol", "chromatography.hplc_rt"),
+    ("Predict NOE of ethanol", "nmr.relaxation.noe_t1_forward"),
+])
+def test_property_task_uses_registered_route(prompt, task):
+    service = _DummyService()
+    info = service._analyze_harness_input("test", prompt, has_llm=True)
+    assert info["requested_task_names"] == [task]
+    assert info["plan"] == [(task, {"smiles": "CCO"})]
+    service.enabled_tasks.remove(task)
+    assert service._analyze_harness_input("test", prompt)["plan"] == []
+
+
+@pytest.mark.parametrize("prompt,expected", [
+    ("Assign ethanol peaks: 1H: 1.2, 3.6 ppm; 13C: 12.0, 58.0 ppm",
+     {"1H": [1.2, 3.6], "13C": [12.0, 58.0]}),
+    ("归属乙醇的¹³C峰：12.0、58.0 ppm；¹H峰：1.2、3.6 ppm",
+     {"13C": [12.0, 58.0], "1H": [1.2, 3.6]}),
+    ("Assign the 13C peak of ethanol at 58.0 ppm", {"13C": [58.0]}),
+    ("Assign ethanol 1H peaks: −.25, 1.2e1, .5 ppm", {"1H": [-.25, 12., .5]}),
+    ('归属 {"smiles":"CCO","nmr_c":[12,58],"nmr_h":[1.2]}', {"13C": [12, 58], "1H": [1.2]}),
+])
+def test_assignment_preserves_measured_peaks(prompt, expected):
+    service = _DummyService()
+    info = service._analyze_harness_input("test", prompt, has_llm=True)
+    assert info["requested_task_names"] == ["nmr.assignment"]
+    assert {inputs["nucleus"]: inputs["peaks_ppm"] for task, inputs in info["plan"]
+            if task == "nmr.assignment"} == expected
+    assert not info["chain_assign"] and not info["needs_peak_labels"]
+
+
+@pytest.mark.parametrize("key", [None, "test-key"])
+def test_unlabelled_mixed_peaks_request_clarification(key):
+    service = _DummyService()
+    service.key = key
+    result = asyncio.run(service.agent(None, "test", {"prompt": "乙醇的C谱和H谱峰归属：1.2, 12, 58"}))
+    assert result["tasks"] == [] and "分别标注" in result["answer"]
+
+
+def test_assignment_without_measured_peaks_still_predicts_first():
+    info = _DummyService()._analyze_harness_input("test", "Assign 13C peaks of ethanol at 400 MHz in CDCl3")
+    assert info["chain_assign"]
+    assert info["plan"] == [("nmr.forward.13C", {"smiles": "CCO", "solvent": "CDCl3"})]
 
 
 # ---------------------------------------------------------------------------
@@ -174,6 +227,99 @@ def _start_mock_deepseek_server(mode: str):
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
     return srv, srv.server_port
+
+
+@pytest.mark.parametrize('end', [
+    b'',
+    b'data: {"error":{"message":"stream failed"}}\n\n',
+    b'data: {"choices":[{"finish_reason":"length"}]}\n\n',
+    b'data: {"choices":[\n\ndata: [DONE]\n\n',
+])
+def test_incomplete_sse_never_submits_partial_tool_calls(monkeypatch, end):
+    service = _DummyService()
+    call = {'index':0, 'function':{'name':'spectra_predict', 'arguments':'{"task":"uvvis.forward"}'}}
+    chunk = {'choices':[{'delta':{'content':'partial text', 'tool_calls':[call]}}]}
+    stream = BytesIO(b'data: ' + json.dumps(chunk).encode() + b'\n\n' + end)
+    stream.headers = {'Content-Type':'text/event-stream'}
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', lambda *a, **kw: stream)
+    with pytest.raises(RuntimeError):
+        service.completion_stream('run', [], [])
+
+
+@pytest.mark.parametrize('choices', [
+    'wrong', ['wrong'], [{'delta':'wrong'}],
+    [{'delta':{'content':['wrong']}}], [{'delta':{'tool_calls':['wrong']}}],
+    [{'delta':{'tool_calls':[{'index':-1}]}}],
+    [{'delta':{'tool_calls':[{'function':'wrong'}]}}],
+    [{'delta':{'tool_calls':[{'function':{'arguments':{'smiles':'CCO'}}}]}}],
+])
+def test_malformed_sse_is_a_provider_error_before_dispatch(monkeypatch, choices):
+    stream = BytesIO(b'data: ' + json.dumps({'choices':choices}).encode() + b'\n\ndata: [DONE]\n\n')
+    stream.headers = {'Content-Type':'text/event-stream'}
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', lambda *a, **kw: stream)
+    with pytest.raises(serve._ProviderError, match='Invalid model stream'):
+        _DummyService().completion_stream('run', [], [])
+
+
+def test_unchecked_spectrum_text_stays_out_of_live_preview(monkeypatch):
+    stream = BytesIO(b'data: {"choices":[{"delta":{"content":"guess","reasoning_content":"draft"},"finish_reason":"stop"}]}\n\n')
+    stream.headers = {'Content-Type':'text/event-stream'}
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', lambda *a, **kw: stream)
+    service = _DummyService()
+    answer = service.completion_stream('run', [], [], defer_display=True)
+    assert answer['choices'][0]['message']['content'] == 'guess'
+    assert not service._live_stream['run']['content'] and not service._live_stream['run']['reasoning']
+
+
+def test_provider_finish_marker_without_done_is_complete(monkeypatch):
+    stream = BytesIO(b'data: {"choices":[{"delta":{"content":"final"},"finish_reason":"stop"}]}\n\n')
+    stream.headers = {'Content-Type':'text/event-stream'}
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', lambda *a, **kw: stream)
+    service = _DummyService()
+    answer = service.completion_stream('run', [], [])
+    assert answer['choices'][0]['message']['content'] == 'final'
+
+
+def test_tokenplan_failover_keeps_the_same_api(monkeypatch):
+    svc = _DummyService()
+    svc.args.base_url = serve.TOKENPLAN_BASE_URL
+    svc.args.model = serve.TOKENPLAN_MODEL
+    requests = []
+
+    def respond(req, timeout):
+        requests.append((req.full_url, json.loads(req.data)['model']))
+        if len(requests) == 1:
+            raise TimeoutError('stream stalled')
+        stream = BytesIO(b'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\n')
+        stream.headers = {'Content-Type':'text/event-stream'}
+        return stream
+
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', respond)
+    answer = svc.completion_stream('run', [], [])
+    endpoint = 'https://discovery-api.intern-ai.org.cn/v1/chat/completions'
+    assert requests == [(endpoint, 'Sage-A1.5'), (endpoint, 'intern-s2')]
+    assert answer['served_model'] == 'intern-s2'
+
+
+def test_http_errors_do_not_echo_any_part_of_a_key(monkeypatch):
+    service = _DummyService()
+    body = BytesIO(b'x' * 226 + service.key.encode())
+    def reject(*args, **kwargs):
+        raise serve.urllib.error.HTTPError('http://localhost', 400, 'Bad Request', {}, body)
+    monkeypatch.setattr(serve.urllib.request, 'urlopen', reject)
+    with pytest.raises(RuntimeError, match='HTTP 400') as exc:
+        service.completion_stream('run', [], [])
+    assert 'sk-test' not in str(exc.value) and body.closed
+
+
+@pytest.mark.parametrize('calls', [
+    [],
+    [{'id':'one','function':{'name':'spectra_predict','arguments':'{}'}}] * 2,
+    [{'id':'one','function':{'name':'spectra_predict','arguments':None}}],
+])
+def test_malformed_tool_call_batch_is_rejected_before_dispatch(calls):
+    with pytest.raises(RuntimeError):
+        serve._completion_message({'choices':[{'message':{'tool_calls':calls}, 'finish_reason':'tool_calls'}]})
 
 
 def test_deepseek_sse_streaming_general_qa():

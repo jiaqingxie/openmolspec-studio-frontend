@@ -108,7 +108,7 @@
                 <span>→</span>
                 <span id="ms-wb-step-3">③ 实时查看交互谱图与 ¹H 积分</span>
               </div>
-              <span id="ms-studio-badge" class="ms-studio-badge">书生·析微 · ¹H/¹³C 热池在线</span>
+              <span id="ms-studio-badge" class="ms-studio-badge">正在检查模型服务…</span>
             </div>
             <div class="tool-shell">
           <div class="tool-shell-heading">
@@ -241,6 +241,40 @@
           <div class="coverage-intro"><h3 id="coverage-title">Experimental coverage</h3><p>Recorded spectra in the cleaned MindSpec collection. Select a channel to inspect sample records.</p></div>
           <div class="coverage-groups">__COVERAGE__</div>
         </section>
+
+        <div id="explore-lab"></div>
+        <div id="measured-records" class="records-heading"><h3>Experimental records</h3><a href="#data-sources">Dataset sizes and sources ↓</a></div>
+        <div class="dataset-controls">
+          <label class="dataset-filter-label" for="dataset-filter"><span>Dataset</span>
+            <select id="dataset-filter"><option value="all">All spectra</option></select>
+          </label>
+          <label class="dataset-search-label" for="dataset-search"><span>Find a record</span>
+            <div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="dataset-search" type="search" placeholder="SMILES, formula or nucleus…" autocomplete="off"></div>
+          </label>
+          <p id="preview-count" class="preview-count" role="status">Loading preview…</p>
+        </div>
+        <div class="dataset-browser">
+          <div class="dataset-list-panel">
+            <div class="dataset-list-heading"><span>Records</span><span aria-hidden="true">↓</span></div>
+            <div id="dataset-records" class="dataset-records" aria-label="Dataset preview records"><p class="preview-loading">Loading molecular records…</p></div>
+          </div>
+          <aside id="dataset-detail" class="dataset-detail" aria-label="Selected molecular record">
+            <div class="empty-preview"><img class="brand-motion" src="assets/brand/intern-mindspec-mark.svg" alt="" width="72" height="72"><h3>A molecule and its spectrum.</h3><p>Select a record to view its structure, spectrum and experimental metadata.</p></div>
+          </aside>
+        </div>
+        <article id="dataset-hsqc" class="external-dataset">
+          <div><p class="external-type">Experimental · External dataset</p><h3>TransPeakNet HSQC</h3><p>Expert-annotated C–H cross-peaks with original molecular structures and atom indices.</p></div>
+          <dl><div><dt>Test spectra</dt><dd>479</dd></div><div><dt>Distinct molecules</dt><dd>478</dd></div><div><dt>Assigned carbon rows</dt><dd>7,310</dd></div></dl>
+          <div class="external-dataset-actions"><a href="https://drive.google.com/drive/folders/1wQxk7mnIwi5aAGaF34_hk7xo6IeEh-IE" target="_blank" rel="noopener">Author test data ↗</a><button type="button" data-open-workflow="hsqc">Assign HSQC peaks ↗</button></div>
+        </article>
+        <details class="dataset-summary" id="data-sources">
+          <summary><span>Dataset sizes and sources</span><span class="summary-note">Spectra and molecules, counted separately</span><span class="disclosure-arrow" aria-hidden="true">+</span></summary>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Dataset / view</th><th>Category</th><th>Description</th><th>Spectra</th><th>Molecules</th></tr></thead><tbody>__DATA_ROWS__</tbody></table></div>
+          <p class="table-note">Counts describe each selected dataset view. See the data guide for source information, fields and train/test splits.</p>
+        </details>
+        <p class="section-footnote"><a href="docs/data/index.html" target="_blank" rel="noopener">Explore dataset fields and access <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
 
     <section id="documentation" class="portal-section documentation-section" aria-labelledby="documentation-title">
       <div class="portal-wrap">

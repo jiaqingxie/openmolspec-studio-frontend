@@ -32,8 +32,11 @@
   }
 
   let history = [];
+  let previousRunId = null;
   let busy = false;
-  let serverStatus = null;
+  let serverStatus = window.mindspecPortal?.statusData || null;
+  const defaultBase = () => serverStatus?.default_base_url || 'https://discovery-api.intern-ai.org.cn/v1';
+  const defaultModel = () => serverStatus?.default_model || 'Sage-A1.5';
 
   // Build Chat Studio shell
   const shell = el('div', 'ms-chat-shell');
@@ -62,22 +65,24 @@
   const drawer = el('div', 'ms-api-drawer');
   drawer.hidden = true;
   const grid = el('div', 'ms-api-grid');
-  const saved = loadProvider();
+  const saved = loadProvider() || {};
+  let providerEdited = Boolean(saved.base_url || saved.model || saved.api_key);
+  grid.addEventListener('input', () => { providerEdited = true; });
 
   const baseLabel = el('label');
   const baseSpan = el('span');
   const baseInput = el('input');
   baseInput.type = 'url';
-  baseInput.placeholder = 'https://hapiopen.cc/v1';
-  baseInput.value = saved.base_url || 'https://hapiopen.cc/v1';
+  baseInput.placeholder = defaultBase();
+  baseInput.value = saved.base_url || defaultBase();
   baseLabel.append(baseSpan, baseInput);
 
   const modelLabel = el('label');
   const modelSpan = el('span');
   const modelInput = el('input');
   modelInput.type = 'text';
-  modelInput.placeholder = 'deepseek-v4.1-flash';
-  modelInput.value = saved.model || 'deepseek-v4.1-flash';
+  modelInput.placeholder = defaultModel();
+  modelInput.value = saved.model || defaultModel();
   modelLabel.append(modelSpan, modelInput);
 
   const keyLabel = el('label');
@@ -100,12 +105,16 @@
   apiToggle.onclick = () => {
     drawer.hidden = !drawer.hidden;
   };
+  const readProvider = () => ({
+    base_url: baseInput.value.trim() || defaultBase(),
+    model: modelInput.value.trim() || defaultModel(),
+    api_key: keyInput.value.trim(),
+  });
   const persistSettings = () => {
-    const prov = {
-      base_url: baseInput.value.trim() || 'https://hapiopen.cc/v1',
-      model: modelInput.value.trim() || 'deepseek-v4.1-flash',
-      api_key: keyInput.value.trim(),
-    };
+    providerEdited = true;
+    const prov = readProvider();
+    baseInput.value = prov.base_url;
+    modelInput.value = prov.model;
     saveProvider(prov);
     updateBadge();
     saveBtn.textContent = t('Saved ✓', '已保存 ✓');
@@ -149,6 +158,7 @@
     const b = el('button', 'ms-chip');
     b.type = 'button';
     b.onclick = () => {
+      if (busy) return;
       input.value = zh() ? item.promptZh : item.promptEn;
       sendMessage();
     };
@@ -223,7 +233,7 @@
     harnessBox.hidden = true;
     const reasonBox = el('details', 'ms-reasoning-box');
     reasonBox.hidden = true;
-    const reasonSum = el('summary', '', t('DeepSeek Reasoning Trace', 'DeepSeek 实时思考过程'));
+    const reasonSum = el('summary', '', t('Model reasoning', '模型思考过程'));
     const reasonPre = el('div', 'ms-reasoning-body');
     reasonBox.append(reasonSum, reasonPre);
     const toolsBox = el('div', 'ms-msg-tools');
@@ -248,8 +258,8 @@
     appendMessage(
       'assistant',
       t(
-        'Welcome to **MindSpec Agent Harness**. Ask me to predict **¹H NMR (with integrals)**, **¹³C / ³¹P / ¹⁹F / ¹¹B / ²⁹Si NMR**, **2D HSQC**, or **peak-to-atom assignments** — I will invoke the live MCP spectroscopy tools and render interactive spectra directly here.\n- Works immediately in **Direct Harness** mode, or click **API Settings** above to connect your own DeepSeek / OpenAI-compatible API key for multi-step LLM reasoning.',
-        '欢迎使用 **书生·析微（MindSpec）智能体对话工作台**。你可以直接让我预测 **¹H 氢谱（含积分与裂分）**、**¹³C / ³¹P / ¹⁹F / ¹¹B / ²⁹Si 核磁**、**2D HSQC** 或进行 **实测峰位指认**，系统会实时调用 MCP 谱学工具并在此直接绘制交互谱图。\n- 开箱支持 **MindSpec 直连工具模式**；点击右上角 **API 设置** 填入你的 DeepSeek / OpenAI 兼容 API Key，即可启用完整多步大模型智能体规划。'
+        'Welcome to **MindSpec Agent Harness**. Ask me to predict **¹H NMR (with integrals)**, **¹³C / ³¹P / ¹⁹F / ¹¹B / ²⁹Si NMR**, **2D HSQC**, or **peak-to-atom assignments** — I will invoke the live MCP spectroscopy tools and render interactive spectra directly here.\n- Works immediately in **Direct Harness** mode, or click **API Settings** above to connect your own TokenPlan / OpenAI-compatible API key for multi-step LLM reasoning.',
+        '欢迎使用 **书生·析微（MindSpec）智能体对话工作台**。你可以直接让我预测 **¹H 氢谱（含积分与裂分）**、**¹³C / ³¹P / ¹⁹F / ¹¹B / ²⁹Si 核磁**、**2D HSQC** 或进行 **实测峰位指认**，系统会实时调用 MCP 谱学工具并在此直接绘制交互谱图。\n- 开箱支持 **MindSpec 直连工具模式**；点击右上角 **API 设置** 填入你的 端砚 TokenPlan / OpenAI 兼容 API Key，即可启用完整多步大模型智能体规划。'
       )
     );
   }
@@ -261,6 +271,11 @@
     const hasServerLlm = Boolean(serverStatus?.server_llm_configured);
     if (!connected) {
       statusText.textContent = t('Connecting service…', '正在连接服务…');
+      statusDot.style.background = '#f59e0b';
+      return;
+    }
+    if (serverStatus?.agent_available === false) {
+      statusText.textContent = t('Agent offline · Tools available', '智能体离线，谱学工具可用');
       statusDot.style.background = '#f59e0b';
       return;
     }
@@ -278,7 +293,7 @@
     titleEl.textContent = t('Live Agent Harness Chat', 'MindSpec 智能体实时对话');
     subEl.textContent = t(
       'Multi-turn spectroscopy assistant wired to live MCP tools, warm inference workers, and optional BYOK LLM API.',
-      '多轮谱学对话窗口，直连 MCP 工具链与常驻推理引擎，支持自带 DeepSeek / OpenAI API Key。'
+      '多轮谱学对话窗口，直连 MCP 工具链与常驻推理引擎，支持自带 端砚 TokenPlan / OpenAI API Key。'
     );
     apiToggle.textContent = t('⚙ API Settings', '⚙ API 设置');
     clearBtn.textContent = t('Clear', '清空对话');
@@ -296,6 +311,7 @@
     );
     sendBtn.textContent = busy ? t('Running…', '运行中…') : t('Send ↗', '发送 ↗');
     promptBtns.forEach(({ btn, item }) => {
+      btn.disabled = busy;
       btn.textContent = zh() ? item.zh : item.en;
     });
     updateBadge();
@@ -306,12 +322,13 @@
     const text = input.value.trim();
     if (!text) return;
     const portal = window.mindspecPortal;
-    if (!portal || !portal.api) {
+    if (!portal) {
       appendMessage('assistant', t('Model service is not configured yet.', '模型服务尚未配置，请稍后重试。'));
       return;
     }
     busy = true;
     sendBtn.disabled = true;
+    clearBtn.disabled = true;
     input.value = '';
     localize();
 
@@ -324,20 +341,18 @@
       kind: 'agent',
       prompt: text,
       history: history.slice(-8),
+      ...(previousRunId ? { previous_run_id: previousRunId } : {}),
     };
     if (keyInput.value.trim()) {
-      payload.provider = {
-        base_url: baseInput.value.trim() || 'https://hapiopen.cc/v1',
-        model: modelInput.value.trim() || 'deepseek-v4.1-flash',
-        api_key: keyInput.value.trim(),
-      };
+      payload.provider = readProvider();
     }
 
+    let id, job;
     try {
       const submitted = await portal.request('/api/runs', payload);
-      const id = submitted.id;
-      let job = null;
-      const renderStages = (events, liveStream, done) => {
+      id = submitted.id;
+      const renderStages = (events, liveStream, status) => {
+        const done = status === 'completed' || status === 'failed';
         const stages = (events || []).filter(e => e.type === 'harness_stage').map(e => e.data || {});
         const toolsStarted = (events || []).filter(e => e.type === 'tool_start').length;
         const toolsDone = (events || []).filter(e => e.type === 'tool_end').length;
@@ -353,10 +368,10 @@
           reply.harnessBox.append(item);
         }
         if (toolsStarted > 0) {
-          const item = el('div', 'ms-h-step ' + (toolsDone >= toolsStarted ? 'is-done' : 'is-running'));
+          const item = el('div', 'ms-h-step ' + (done || toolsDone >= toolsStarted ? 'is-done' : 'is-running'));
           item.append(
             el('span', 'ms-h-tag', t('03 MCP Tools', '03 MCP 工具')),
-            el('span', 'ms-h-val', `${toolsDone}/${toolsStarted} ${toolsDone >= toolsStarted ? (zh() ? '已完成' : 'done') : (zh() ? '运行中…' : 'running…')}`)
+            el('span', 'ms-h-val', `${toolsDone}/${toolsStarted} ${toolsDone >= toolsStarted ? t('done', '已完成') : done ? t('finished · errors', '已结束 · 有失败') : t('running…', '运行中…')}`)
           );
           reply.harnessBox.append(item);
         }
@@ -364,27 +379,37 @@
           const item = el('div', 'ms-h-step ' + (done ? 'is-done' : 'is-running'));
           item.append(
             el('span', 'ms-h-tag', t('04 LLM Stream', '04 模型实时输出')),
-            el('span', 'ms-h-val', done ? (liveStream.model || 'Done') : `${liveStream.model || 'DeepSeek'} ${zh() ? '流式生成中…' : 'streaming…'}`)
+            el('span', 'ms-h-val', done ? (liveStream.model || 'Done') : `${liveStream.model || 'LLM'} ${zh() ? '流式生成中…' : 'streaming…'}`)
           );
           reply.harnessBox.append(item);
         }
       };
 
-      for (let tick = 0; tick < 900; tick++) {
-        job = await portal.request('/api/runs/' + id + '?poll=' + Date.now());
+      let pollErrors = 0;
+      for (let tick = 0; ; tick++) {
+        try {
+          job = await portal.request('/api/runs/' + id + '?poll=' + Date.now());
+          pollErrors = 0;
+        } catch (error) {
+          const retryable = portal.retryable?.(error) ?? ['TimeoutError', 'AbortError', 'TypeError', 'SyntaxError'].includes(error.name);
+          if (!retryable || ++pollErrors > 6) throw new Error(`${error.message} · ${id}`);
+          reply.bodyBox.textContent = t('Reconnecting to this run…', '正在重新连接此任务…');
+          await new Promise(resolve => setTimeout(resolve, Math.min(1000 * 2 ** pollErrors, 8000)));
+          continue;
+        }
         const evs = job.events || [];
         if (evs.length) {
-          portal.renderEvents(evs.filter(e => e.type !== 'harness_stage'), reply.toolsBox);
+          portal.renderEvents(evs.filter(e => e.type !== 'harness_stage'), reply.toolsBox, job.status);
         }
         const live = job.live_stream || null;
-        renderStages(evs, live, job.status === 'completed');
+        renderStages(evs, live, job.status);
         window.dispatchEvent(new CustomEvent('mindspec:harness-flow', {
           detail: {
             phase: job.status,
             stages: evs.filter(e => e.type === 'harness_stage').map(e => e.data || {}),
             tools: evs.filter(e => e.type === 'tool_end').map(e => ({ name: e.data?.name || 'tool', ms: e.data?.elapsed_seconds != null ? Math.round(e.data.elapsed_seconds * 1000) : null })),
             streaming: Boolean(live?.streaming),
-            done: job.status === 'completed',
+            done: job.status === 'completed' || job.status === 'failed',
             model: job.result?.model || live?.model || '',
           }
         }));
@@ -396,12 +421,10 @@
         }
 
         const elapsed = ((performance.now() - started) / 1000).toFixed(1);
-        if (job.status === 'completed') {
-          if (job.result?.reasoning) {
-            reply.reasonBox.hidden = false;
-            reply.reasonBox.open = false;
-            reply.reasonPre.textContent = job.result.reasoning;
-          }
+        if (job.status === 'completed' || (job.status === 'failed' && job.result?.answer)) {
+          reply.reasonBox.hidden = !job.result?.reasoning;
+          reply.reasonBox.open = false;
+          reply.reasonPre.textContent = job.result?.reasoning || '';
           reply.bodyBox.classList.remove('is-streaming');
           reply.bodyBox.replaceChildren(renderMarkdownLite(job.result?.answer || t('Done.', '已完成。')));
           const multiResults = Array.isArray(job.result?.results) && job.result.results.length
@@ -419,12 +442,21 @@
             }
           }
           const modelName = job.result?.model || 'MindSpec Harness';
-          reply.metaBox.textContent = `${modelName} · ${elapsed} s · ${job.result?.transport || 'MCP'}`;
+          const status = job.status === 'failed' ? t('Unfinished tasks · ', '有任务未完成 · ') : '';
+          reply.metaBox.textContent = `${status}${modelName} · ${elapsed} s · ${job.result?.transport || 'MCP'}`;
+          if (job.status === 'failed' && multiResults.length) {
+            const save = el('button', 'button-secondary', t('Download partial results and trace', '下载已有结果与调用记录'));
+            save.type = 'button';
+            save.onclick = () => portal.downloadRun(job);
+            reply.metaBox.append(' ', save);
+          }
+          if (job.result?.tasks?.length || job.result?.clarification_kind || job.result?.has_spectra === true || job.status === 'failed') previousRunId = id;
           history.push({ role: 'user', content: text }, { role: 'assistant', content: job.result?.answer || '' });
           feed.scrollTop = feed.scrollHeight;
           break;
         }
         if (job.status === 'failed') {
+          previousRunId = id;
           throw new Error(job.error || 'Agent run failed');
         }
         if (live?.content) {
@@ -432,17 +464,40 @@
           reply.bodyBox.replaceChildren(renderMarkdownLite(live.content));
           feed.scrollTop = feed.scrollHeight;
         } else if (live?.reasoning) {
-          reply.bodyBox.textContent = t(`DeepSeek reasoning… ${elapsed} s`, `DeepSeek 正在深度思考… ${elapsed} s`);
+          reply.bodyBox.textContent = t(`${live.model || "LLM"} reasoning… ${elapsed} s`, `${live.model || "模型"} 正在思考… ${elapsed} s`);
         } else {
           reply.bodyBox.textContent = t(`Running MindSpec Harness… ${elapsed} s`, `正在运行 书生·析微 Harness… ${elapsed} s`);
         }
-        await new Promise(r => setTimeout(r, tick < 30 ? 160 : 320));
+        await new Promise(r => setTimeout(r, tick < 30 ? 160 : tick < 100 ? 320 : 1000));
       }
     } catch (err) {
-      reply.bodyBox.replaceChildren(el('p', 'error-text', err.message || String(err)));
+      reply.bodyBox.classList.remove('is-streaming');
+      const reason = !id && !portal.connected
+        ? t('Could not connect to the model service. Try again when it reconnects.', '暂时无法连接模型服务，请在恢复连接后重试。')
+        : !id && portal.statusData?.agent_available === false
+          ? t('The agent is offline. The spectroscopy tools are available.', '智能体离线，仍可使用谱学工具。')
+          : err.message || String(err);
+      reply.bodyBox.replaceChildren(el('p', 'error-text', reason));
+      reply.reasonBox.hidden = true;
+      if (!id && !input.value) input.value = text;
+      if (!job || !['completed', 'failed'].includes(job.status)) {
+        reply.harnessBox.hidden = true;
+        reply.toolsBox.replaceChildren();
+        window.dispatchEvent(new CustomEvent('mindspec:harness-flow', {
+          detail: { phase: id ? 'disconnected' : 'unconfirmed', done: true }
+        }));
+        if (id) {
+          const link = el('a', 'tool-note', t('Check this run without resubmitting', '查看原任务，无需重复提交'));
+          link.href = '#run-' + id;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          reply.metaBox.append(link);
+        }
+      }
     } finally {
       busy = false;
       sendBtn.disabled = false;
+      clearBtn.disabled = false;
       localize();
       feed.scrollTop = feed.scrollHeight;
     }
@@ -450,11 +505,14 @@
 
   sendBtn.onclick = sendMessage;
   clearBtn.onclick = () => {
+    if (busy) return;
     history = [];
+    previousRunId = null;
     seedWelcome();
+    window.dispatchEvent(new CustomEvent('mindspec:harness-flow', { detail: { phase: 'idle' } }));
   };
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
       sendMessage();
     }
@@ -462,8 +520,10 @@
 
   window.addEventListener('mindspec:status', e => {
     serverStatus = e.detail?.status || null;
-    if (serverStatus?.default_base_url && !saved.base_url) baseInput.value = serverStatus.default_base_url;
-    if (serverStatus?.default_model && !saved.model) modelInput.value = serverStatus.default_model;
+    if (!providerEdited) {
+      baseInput.value = baseInput.placeholder = defaultBase();
+      modelInput.value = modelInput.placeholder = defaultModel();
+    }
     updateBadge();
   });
 

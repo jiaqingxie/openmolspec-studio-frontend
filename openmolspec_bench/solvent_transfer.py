@@ -15,17 +15,17 @@ import random
 from .data import sha256
 
 ALIASES = {
-    'CDCl3': ['Chloroform-D1 (CDCl3)', 'CDCL3', 'CDCL3,TMS', 'CDCl3'],
-    'CD3OD': ['Methanol-D4 (CD3OD)', 'CD3OD'],
-    'DMSO-d6': ['Dimethylsulphoxide-D6 (DMSO-D6, C2D6SO))', 'd6-DMSO', 'DMSO-D6', 'DMSO-d6'],
-    'acetone-d6': ['Acetone-D6 ((CD3)2CO)', '(CD3)2CO', 'Acetone-d6', 'acetone-d6'],
-    'pyridine-d5': ['Pyridin-D5 (C5D5N)', 'Pyridine -d5', 'C5D5N', 'pyridine-d5'],
-    'C6D6': ['Benzene-D6 (C6D6)', 'C6D6'],
-    'CD3CN': ['CD3CN', 'Acetonitrile-D3 (CD3CN)'],
-    'D2O': ['Deuteriumoxide (D2O)', 'D2O'],
+    'CDCl3': ['Chloroform-D1 (CDCl3)', 'CDCL3', 'CDCL3,TMS', 'CDCl3', 'chloroform', 'chcl3'],
+    'CD3OD': ['Methanol-D4 (CD3OD)', 'CD3OD', 'MeOD', 'MeOD-d4', 'methanol', 'ch3oh'],
+    'DMSO-d6': ['Dimethylsulphoxide-D6 (DMSO-D6, C2D6SO))', 'd6-DMSO', 'DMSO-D6', 'DMSO-d6', 'DMSO', 'dmso-d6'],
+    'acetone-d6': ['Acetone-D6 ((CD3)2CO)', '(CD3)2CO', 'Acetone-d6', 'acetone-d6', 'acetone', 'd6-acetone'],
+    'pyridine-d5': ['Pyridin-D5 (C5D5N)', 'Pyridine -d5', 'C5D5N', 'pyridine-d5', 'pyridine', 'd5-pyridine'],
+    'C6D6': ['Benzene-D6 (C6D6)', 'C6D6', 'benzene'],
+    'CD3CN': ['CD3CN', 'Acetonitrile-D3 (CD3CN)', 'acetonitrile', 'mecn', 'acn'],
+    'D2O': ['Deuteriumoxide (D2O)', 'D2O', 'water', 'h2o'],
     'CCl4': ['TETRACHLORO-METHANE (CCl4)', 'CCl4'],
-    'CD2Cl2': ['Dichloromethane-D2 (CD2Cl2)', 'CD2CL2', 'CD2Cl2'],
-    'THF-d8': ['Tetrahydrofuran-D8 (C4D8O)', 'THF-d8'],
+    'CD2Cl2': ['Dichloromethane-D2 (CD2Cl2)', 'CD2CL2', 'CD2Cl2', 'dcm', 'ch2cl2'],
+    'THF-d8': ['Tetrahydrofuran-D8 (C4D8O)', 'THF-d8', 'thf'],
 }
 SOLVENTS = {value.lower(): name for name, values in ALIASES.items() for value in values}
 
