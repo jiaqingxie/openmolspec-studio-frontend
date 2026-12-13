@@ -1,4 +1,4 @@
-"""OpenMolSpec data processing, validation, and release toolkit."""
+"""MindSpec data processing, validation, and release toolkit."""
 
 from .core.schema import OPEN_SPEC_V1_SCHEMA, SCHEMA_VERSION
 

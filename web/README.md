@@ -1,4 +1,4 @@
-# OpenMolSpec web
+# MindSpec web
 
 The Next.js browser workspace uses the application API exclusively. The repository root launcher starts all three services; use it for the complete product.
 

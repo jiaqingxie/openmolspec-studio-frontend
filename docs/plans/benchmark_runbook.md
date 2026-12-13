@@ -1,4 +1,4 @@
-# OpenMolSpec Benchmark Runbook（GPU 集群执行）
+# MindSpec Benchmark Runbook（GPU 集群执行）
 
 本文档说明如何在 GPU 集群上复现 OpenSpec 的 5 个 Application 基准。当前数据
 仍在生成，因此先以固定、可复现的 demo 子集打通工作流；数据冻结后再用同一套

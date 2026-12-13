@@ -118,7 +118,7 @@ def create_app(settings: Settings | None = None, *, chemistry_transport=None, pr
             if pending:
                 await asyncio.gather(*(task for _, task in pending), return_exceptions=True)
 
-    app = FastAPI(title="OpenMolSpec Application API", version="2.0.0", lifespan=lifespan)
+    app = FastAPI(title="MindSpec Application API", version="2.0.0", lifespan=lifespan)
     app.state.store, app.state.settings, app.state.accounts = store, settings, accounts
     register_account_routes(app, settings, accounts, store)
 

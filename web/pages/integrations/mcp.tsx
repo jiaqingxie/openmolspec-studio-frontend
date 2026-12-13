@@ -15,9 +15,9 @@ const mcpClients = [
     name: "Claude Code",
     docs: "https://code.claude.com/docs/en/mcp",
     steps: [
-      "在本地安装 MindSpec（openmolspec）Python 环境，确认 python -m openmolspec.mcp 可正常运行。",
+      "在本地安装 MindSpec 的 Python 环境，确认 python -m openmolspec.mcp 可正常运行。",
       "将下方配置合并到项目根目录 .mcp.json 的 mcpServers 字段中。",
-      "重启 Claude Code，运行 /mcp 确认 mindspec 工具列表（spectra_tasks / spectra_predict / spectra_verify_closed_loop）可见。",
+      "重启 Claude Code，运行 /mcp 确认 mindspec 工具列表（spectra_tasks / spectra_validate / spectra_predict）可见。",
     ],
     config: [
       {
@@ -135,8 +135,7 @@ export default function McpGuide() {
           <h1>将 MindSpec 接入外部 Agent</h1>
           <p>
             让你常用的 AI Agent 通过标准 Model Context Protocol (MCP)
-            直接调用书生·析微（MindSpec）的 ¹H/¹³C/杂核 NMR、2D HSQC、IR/Raman、MS/MS
-            与 RSI 物理闭环验证工具。
+            直接调用书生·析微（MindSpec）的 ¹H/¹³C/杂核 NMR、2D HSQC、IR/Raman 和 MS/MS 工具。
           </p>
           <a className="button button-primary" href={portalHomeUrl()}>
             查看 MindSpec 官网与文档 ↗
@@ -212,7 +211,7 @@ export default function McpGuide() {
             <p>
               在线服务连接后将实时列出全部可用工具；本地通过{" "}
               <code>python -m openmolspec.mcp</code>{" "}
-              启动后可调用完整的波谱预测、指认、检索、生成与闭环验证工具集。
+              启动后可调用波谱预测、指认、检索与生成工具。
             </p>
           )}
         </section>

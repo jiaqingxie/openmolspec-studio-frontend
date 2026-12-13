@@ -34,7 +34,7 @@ def stop_registered():
     owner = registry["launcher"]
     if owner.get("fingerprint") and fingerprint(owner["pid"]) == owner["fingerprint"]:
         os.kill(owner["pid"], signal.SIGTERM)
-        print("正在停止 OpenMolSpec 服务。")
+        print("正在停止 MindSpec 服务。")
         return
     for process in registry.get("services", []):
         if process.get("fingerprint") and fingerprint(process["pid"]) == process["fingerprint"]:
@@ -167,7 +167,7 @@ def main():
             "OPENMOLSPEC_DATABASE_URL", "OPENMOLSPEC_INTERNAL_KEY",
         }}
         start("web", ["npm", "run", "start" if args.production else "dev", "--", "--hostname", args.host, "--port", str(args.web_port)], ROOT / "web", f"http://{local_host}:{args.web_port}", frontend_env)
-        print(f"\nOpenMolSpec Studio: http://{local_host}:{args.web_port}\nMCP: {environment['OPENMOLSPEC_MCP_LOCAL_URL']}\n日志：{STATE / 'logs'}\n按 Ctrl+C 或运行 ./stop.sh 停止。", flush=True)
+        print(f"\nMindSpec Studio: http://{local_host}:{args.web_port}\nMCP: {environment['OPENMOLSPEC_MCP_LOCAL_URL']}\n日志：{STATE / 'logs'}\n按 Ctrl+C 或运行 ./stop.sh 停止。", flush=True)
         while True:
             for process in processes:
                 if process.poll() is not None:

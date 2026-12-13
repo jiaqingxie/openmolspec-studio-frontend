@@ -3,10 +3,8 @@
 import { Component } from "react";
 import {
   ArrowUpRightIcon,
-  CheckCircleIcon,
   DownloadSimpleIcon,
   FlaskIcon,
-  WarningCircleIcon,
 } from "@phosphor-icons/react";
 import { downloadJson, resultSpectra, formatToolName } from "@/lib/science";
 import { SpectrumChart } from "./spectrum-chart";
@@ -420,63 +418,8 @@ function ResultContent({task, result, onOpenMolecule}: ResultProps) {
       ? (result.result as Record<string, unknown>)
       : result;
 
-  // 1. RSI Physical Closed-Loop Verification
-  if (typeof value.reward === "number" && value.sub_rewards) {
-    const subs = value.sub_rewards as Record<string, number>;
-    const passed = Boolean(value.passed);
-    const diags = Array.isArray(value.diagnostics)
-      ? value.diagnostics.map(String)
-      : [];
-    return (
-      <section className="ms-result-card">
-        <div className="ms-result-head">
-          <div className="ms-result-title">
-            {passed ? (
-              <CheckCircleIcon size={17} color="#46755d" weight="fill" />
-            ) : (
-              <WarningCircleIcon size={17} color="#b86b2b" weight="fill" />
-            )}
-            <strong>RSI 物理闭环验证</strong>
-            <span className={`ms-badge ${passed ? "pass" : "warn"}`}>
-              Reward {value.reward.toFixed(3)} · {passed ? "PASS" : "REFINE"}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => downloadJson(value, "mindspec-rsi-verify.json")}
-          >
-            <DownloadSimpleIcon size={14} /> JSON
-          </button>
-        </div>
-        <div className="ms-rsi-bars">
-          {[
-            ["R1 分子式/有效结构", subs.R1_formula ?? 0],
-            ["R2 ¹H 质子积分守恒", subs.R2_integral ?? 0],
-            ["R3 正向模拟 MAE", subs.R3_spectral ?? 0],
-          ].map(([label, score]) => {
-            const pct = Math.round(Number(score) * 100);
-            return (
-              <div className="ms-rsi-row" key={String(label)}>
-                <span>{label}</span>
-                <div className="ms-rsi-track">
-                  <div className="ms-rsi-fill" style={{ width: `${pct}%` }} />
-                </div>
-                <small>{pct}%</small>
-              </div>
-            );
-          })}
-        </div>
-        {diags.length > 0 && (
-          <ul className="ms-diag-list">
-            {diags.map((d, i) => (
-              <li key={i}>{d}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-    );
-  }
+  // Do not render unpublished verification payloads in saved conversations.
+  if (typeof value.reward === "number" && value.sub_rewards) return null;
 
   // 2. 1H / 13C Peak Spectrum (with integrals & multiplicities)
   const records = Array.isArray(value.records)

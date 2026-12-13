@@ -38,7 +38,7 @@
 | --- | --- |
 | 对话 | Tensoris OpenAI 兼容接口已配置并验证。密钥保存在本地服务端环境配置中 |
 | 预测 IR/Raman/NMR | Hessian Hi/Hij、偶极响应、极化率响应、H/C NMR 权重，四个张量训练目录的 `resolved_config.yaml`，上游 Equiformer Hessian/NMR 与 Hessian physics 实现及相应运行依赖 |
-| 检索 | OpenMolSpec 理论测试集 LMDB。余弦基线可直接使用；直接 Vib2Mol 排序另需 retrieval checkpoint、NMR normalizer 与上游模型及 tokenizer |
+| 检索 | MindSpec 理论测试集 LMDB。余弦基线可直接使用；直接 Vib2Mol 排序另需 retrieval checkpoint、NMR normalizer 与上游模型及 tokenizer |
 | 结构推测 | 缓存路径需要理论 LMDB 和 `generation_predictions.jsonl`。直接 Vib2Mol 路径需要生成权重、NMR normalizer、适配器、评估模块、上游实现与本地 tokenizer |
 | 能隙 | Vib2Conf gap checkpoint 和上游 `benchmarks/models/vib2conf/model.py` 及其运行依赖 |
 

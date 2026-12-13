@@ -38,15 +38,16 @@ test("parses uploaded XYZ molecule and 2-column IR / NMR spectra cleanly", () =>
   assert.match(summary, /1\.24/);
 });
 
-test("tool grouping hides confidential MechFrag entries and formats MindSpec tool names", () => {
+test("tool grouping hides unpublished entries and formats MindSpec tool names", () => {
   const groups = groupMindSpecTools([
     "nmr.forward.1H",
     "nmr.hsqc.transpeaknet",
     "ms.forward.glacier",
     "ms.annotation.mechfrag",
     "nmr.verify.closed_loop",
+    "spectra_verify_closed_loop",
   ]);
   const allIds = groups.flatMap((g) => g.items.map((i) => i.id));
-  assert.ok(!allIds.includes("ms.annotation.mechfrag"));
+  assert.deepEqual(allIds, ["nmr.forward.1H", "nmr.hsqc.transpeaknet", "ms.forward.glacier"]);
   assert.equal(formatToolName("nmr.forward.1H"), "预测 ¹H 氢谱与质子积分");
 });

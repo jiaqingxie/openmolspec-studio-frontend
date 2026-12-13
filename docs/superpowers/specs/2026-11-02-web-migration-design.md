@@ -1,10 +1,10 @@
-# OpenMolSpec web product migration
+# MindSpec web product migration
 
 The user approved Next.js + FastAPI + an independent chemistry service exposing MCP, with the supplied scientific-chat screenshot as the visual reference. Implement this in the existing checkout on `codex/next-fastapi-migration`.
 
 ## Product
 
-An OpenMolSpec chat workspace with a pale fixed sidebar, warm dotted canvas, centered serif welcome heading, large composer, quick/deep mode, attachments, model status, suggested prompts, persistent conversation history, and a responsive molecule/spectrum workspace. Use OpenMolSpec branding and scientific copy. Preserve access to all four existing calculations. Molecular editing uses Ketcher; 3D structure and spectra are interactive. Never invent inference results, conversations, or model availability.
+An MindSpec chat workspace with a pale fixed sidebar, warm dotted canvas, centered serif welcome heading, large composer, quick/deep mode, attachments, model status, suggested prompts, persistent conversation history, and a responsive molecule/spectrum workspace. Use MindSpec branding and scientific copy. Preserve access to all four existing calculations. Molecular editing uses Ketcher; 3D structure and spectra are interactive. Never invent inference results, conversations, or model availability.
 
 ## Architecture
 

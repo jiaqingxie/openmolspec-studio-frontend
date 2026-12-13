@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: openmolspec
 Version: 1.0.0
-Summary: OpenMolSpec data processing, validation, and release toolkit
+Summary: MindSpec data processing, validation, and release toolkit
 Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 Requires-Dist: numpy>=1.26
@@ -15,9 +15,9 @@ Requires-Dist: PyYAML>=6
 Requires-Dist: rdkit>=2023.9
 Requires-Dist: transformers==4.44.2
 
-# OpenMolSpec Studio
+# MindSpec Studio
 
-这是一个可直接运行的 OpenMolSpec Streamlit 工作台。前端、OpenMolSpec Python
+这是一个可直接运行的 MindSpec Streamlit 工作台。前端、MindSpec Python
 源码、模型 checkpoint、理论测试集和 Vib2Mol 缓存都位于同一个仓库根目录；入口是
 `app.py`。
 
@@ -49,5 +49,5 @@ OPENMOLSPEC_DEVICE=cuda:1 ./start.sh
 
 应用提供构象到 IR/Raman/H/C NMR、光谱到结构检索、光谱到 HOMO–LUMO gap，
 以及 Vib2Mol 结构生成四个工作流。输入格式、推理路径和模型说明见
-[`docs/studio_guide.md`](docs/studio_guide.md)，OpenMolSpec 核心项目的详细说明见
+[`docs/studio_guide.md`](docs/studio_guide.md)，MindSpec 核心项目的详细说明见
 [`docs/openmolspec_core.md`](docs/openmolspec_core.md)。

@@ -5,7 +5,7 @@ publication statistics and figures. They do not modify Gaussian source data.
 
 | Script | Purpose |
 |---|---|
-| `analyze_dataset_comparison.py` | Build descriptor caches and compare OpenMolSpec with public datasets |
+| `analyze_dataset_comparison.py` | Build descriptor caches and compare MindSpec with public datasets |
 | `plot_openmolspec_overview.py` | Draw the main cross-dataset overview figure |
 | `plot_dataset_statistics.py` | Draw supplementary scale/modality comparisons |
 | `plot_element_coverage.py` | Compare documented element coverage |

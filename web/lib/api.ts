@@ -1,3 +1,4 @@
+import { isPublicTool } from "./science.ts";
 import { BASE_PATH } from "./base-path.ts";
 import type {
   Attachment,
@@ -320,8 +321,7 @@ export const api = {
       });
     if (typeof raw?.connected !== "boolean" || !Array.isArray(raw.tools))
       throw new ApiError("服务状态暂不可用", "bad_response", 502);
-    const tools = raw.tools.filter((id): id is string =>
-      typeof id === "string" && !!id && !id.toLowerCase().includes("mechfrag"));
+    const tools = raw.tools.filter(isPublicTool);
     const byok = loadProviderSettings();
     const hasByok = Boolean(byok.api_key?.trim());
     const serverLlm = Boolean(raw.server_llm_configured);
@@ -364,10 +364,6 @@ export const api = {
       cache_entries:
         typeof raw.cache_entries === "number" ? raw.cache_entries : undefined,
       api_base: base,
-      rsi:
-        raw.rsi && typeof raw.rsi === "object"
-          ? (raw.rsi as ServiceStatus["rsi"])
-          : undefined,
       agent: {
         configured: raw.agent_available !== false && (serverLlm || hasByok),
         verified: Boolean(raw.connected) && (serverLlm || hasByok),

@@ -1,5 +1,5 @@
 build:
-  dataset_name: OpenMolSpec
+  dataset_name: MindSpec
   build_id: openmolspec-20260830
   created_utc: "2026-08-30"
   purpose: Rebuild the manifest and NMR artifact after ZINCV2 and PCQM4MV2 backfill calculations.

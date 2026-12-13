@@ -57,7 +57,7 @@ class ModelAssets:
             ),
             "谱图 → 结构检索": (
                 self.spectrum_lmdb is not None,
-                "OpenMolSpec theoretical test set",
+                "MindSpec theoretical test set",
             ),
             "谱图 → HOMO–LUMO gap": (
                 self.gap_checkpoint is not None,

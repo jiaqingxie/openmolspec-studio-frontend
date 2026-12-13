@@ -34,7 +34,6 @@ export const toolLabels: Record<string, string> = {
   "nmr.hsqc.transpeaknet": "预测 / 指认 2D HSQC 交叉峰",
   "nmr.assignment": "NMR 峰位原子指认",
   "nmr.solvent_transfer": "跨溶剂化学位移迁移",
-  "nmr.verify.closed_loop": "RSI 物理闭环验证打分",
   "nmr.retrieval.h.s2m": "¹H 氢谱 → 候选结构检索",
   "nmr.retrieval.c.s2m": "¹³C 碳谱 → 候选结构检索",
   "nmr.retrieval.hc.s2m": "¹H + ¹³C 联合结构检索",
@@ -95,7 +94,6 @@ export const toolLabels: Record<string, string> = {
   spectra_tasks: "查询可用 MCP 谱学工具",
   spectra_validate: "校验分子与谱图输入",
   spectra_predict: "调用 MindSpec 谱学模型",
-  spectra_verify_closed_loop: "执行 RSI 物理闭环验证",
   // Compatibility aliases
   get_capabilities: "检查计算能力",
   inspect_molecule: "解析分子结构",
@@ -110,24 +108,28 @@ export function formatToolName(name: string): string {
   return Object.prototype.hasOwnProperty.call(toolLabels, name) ? toolLabels[name] : name;
 }
 
+export function isPublicTool(id: unknown): id is string {
+  return typeof id === "string" && id.length > 0 &&
+    !id.toLowerCase().includes("mechfrag") &&
+    id !== "nmr.verify.closed_loop" && id !== "spectra_verify_closed_loop";
+}
+
 export function groupMindSpecTools(tools: string[]): {
   group: string;
   items: { id: string; label: string }[];
 }[] {
-  const safeTools = tools.filter(
-    (id) => !id.toLowerCase().includes("mechfrag"),
-  );
+  const safeTools = tools.filter(isPublicTool);
   const groups: Record<string, { id: string; label: string }[]> = {
     "核磁共振 (1D / 2D NMR)": [],
     "振动光谱 (IR / Raman)": [],
     "质谱 (MS / MS/MS)": [],
     "紫外可见光谱、色谱与信号处理": [],
-    "多模态检索与物理验证": [],
+    "多模态检索与分析": [],
   };
   for (const id of safeTools) {
     const entry = { id, label: formatToolName(id) };
-    if (id === "nmr.verify.closed_loop" || id.startsWith("spectroscopy.")) {
-      groups["多模态检索与物理验证"].push(entry);
+    if (id.startsWith("spectroscopy.")) {
+      groups["多模态检索与分析"].push(entry);
     } else if (id.startsWith("nmr.")) {
       groups["核磁共振 (1D / 2D NMR)"].push(entry);
     } else if (id.startsWith("vibrational.")) {
@@ -137,7 +139,7 @@ export function groupMindSpecTools(tools: string[]): {
     } else if (/^(uvvis|chromatography|signal)\./.test(id)) {
       groups["紫外可见光谱、色谱与信号处理"].push(entry);
     } else {
-      groups["多模态检索与物理验证"].push(entry);
+      groups["多模态检索与分析"].push(entry);
     }
   }
   return Object.entries(groups)

@@ -1,6 +1,6 @@
-# OpenMolSpec
+# MindSpec
 
-OpenMolSpec 是一个面向分子结构、光谱和量子化学性质联合建模的大规模数据集项目。当前正式 align 划分包含 1,000,000 条训练样本、10,390 条验证样本和 20,390 条测试样本，支持以下任务：
+MindSpec 是一个面向分子结构、光谱和量子化学性质联合建模的大规模数据集项目。当前正式 align 划分包含 1,000,000 条训练样本、10,390 条验证样本和 20,390 条测试样本，支持以下任务：
 
 - spectrum-to-structure：由 IR、Raman 或 NMR 光谱预测分子结构；
 - structure-to-spectrum：由分子结构预测光谱；
@@ -225,7 +225,7 @@ python -m unittest discover -s tests -v
 
 ### Vib2Conf-style staged pipeline
 
-OpenMolSpec 通过 `python -m openmolspec` 和 `configs/default.yaml` 按阶段组织数据生产：
+MindSpec 通过 `python -m openmolspec` 和 `configs/default.yaml` 按阶段组织数据生产：
 
 ```bash
 python -m openmolspec --config configs/default.yaml --stage manifest

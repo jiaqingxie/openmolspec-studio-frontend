@@ -457,7 +457,7 @@ def test_mcp_trusts_loopback_and_container_hosts_while_rejecting_rebinding(tmp_p
         for host in ("localhost:8001", "localhost", "127.0.0.1:8001", "chemistry:8001", "chemistry"):
             response = client.post("/mcp", headers={**headers, "Host": host}, json=initialization)
             assert response.status_code == 200, (host, response.text)
-            assert response.json()["result"]["serverInfo"]["name"] == "OpenMolSpec Chemistry"
+            assert response.json()["result"]["serverInfo"]["name"] == "MindSpec Chemistry"
         rejected = client.post("/mcp", headers={**headers, "Host": "untrusted.example:8001"}, json=initialization)
         assert rejected.status_code == 421
         origin = client.post("/mcp", headers={**headers, "Origin": "https://untrusted.example"}, json=initialization)

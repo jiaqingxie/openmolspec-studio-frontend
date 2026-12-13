@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openmolspec"
 version = "1.0.0"
-description = "OpenMolSpec data processing, validation, and release toolkit"
+description = "MindSpec data processing, validation, and release toolkit"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [

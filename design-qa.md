@@ -1,6 +1,6 @@
-# OpenMolSpec migration visual QA
+# MindSpec migration visual QA
 
-Date: 2026-11-02. Target is the user's screenshot as a visual reference, adapted to OpenMolSpec functionality and branding.
+Date: 2026-11-02. Target is the user's screenshot as a visual reference, adapted to MindSpec functionality and branding.
 
 ## Evidence and normalization
 
@@ -17,12 +17,12 @@ Date: 2026-11-02. Target is the user's screenshot as a visual reference, adapted
 1. **Fonts/typography:** preserved the reference's large Chinese serif heading and restrained sans-serif controls. Headline and branding copy intentionally describe molecular spectroscopy. Labels and titles wrap within mobile bounds.
 2. **Spacing/layout:** fixed pale sidebar, full-height paper canvas, centered heading and wide composer follow the reference composition. Mode, attachment, model and submit controls share the composer baseline. Suggestions remain below the input. Mobile uses a drawer and scrollable scientific panels rather than compressing desktop columns.
 3. **Colors/tokens:** warm near-white canvas, fine neutral borders, restrained scientific blue, muted secondary text, white composer and quiet selected-navigation state. Connection/unavailable states use text and controls, not color alone.
-4. **Assets:** standard Phosphor scientific/navigation icons, real RDKit structure drawings and local 3Dmol/Ketcher rendering. Third-party mascot, desktop-download promotion, unrelated navigation and legal copy are intentionally replaced by actual OpenMolSpec functions; no fake download controls or model imagery.
+4. **Assets:** standard Phosphor scientific/navigation icons, real RDKit structure drawings and local 3Dmol/Ketcher rendering. Third-party mascot, desktop-download promotion, unrelated navigation and legal copy are intentionally replaced by actual MindSpec functions; no fake download controls or model imagery.
 5. **Copy/content:** scientific domain, unavailable resources, units, file limits and model configuration states are explicit. No seeded chat history, invented model scores, or fabricated predictions. Screenshot branding is a reference, not a representation that this is the third-party product.
 
 ## Comparison history and fixes
 
-- Initial desktop/full-view and focused-input comparisons: composition matches the selected direction. Intentional differences are OpenMolSpec copy/icons, fewer relevant navigation items and an unconfigured-provider hint.
+- Initial desktop/full-view and focused-input comparisons: composition matches the selected direction. Intentional differences are MindSpec copy/icons, fewer relevant navigation items and an unconfigured-provider hint.
 - Mobile QA found the off-canvas sidebar remained in accessibility/keyboard traversal when closed. Added mobile hidden/visible and pointer-state rules. Final mobile AX tree excludes the closed sidebar and retains the open-menu control; opening the drawer and entering the workbench both pass.
 - Initial resize capture caught a drawer transition in progress; the stable mobile capture was recaptured rather than treating animation timing as a layout defect.
 - Final scientific-input review fixed XYZ re-embedding, stale context labels and dirty-SMILES selection. Recaptured/retested after a coordinated production rebuild. Uploading a water XYZ opens the persisted structure; selecting ethanol then editing ethylamine leaves the selected ethanol chip correctly labeled.

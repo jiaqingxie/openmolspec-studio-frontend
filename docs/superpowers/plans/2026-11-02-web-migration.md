@@ -1,4 +1,4 @@
-# OpenMolSpec Web Migration Implementation Plan
+# MindSpec Web Migration Implementation Plan
 
 > **For agentic workers:** Use the approved architecture below, implement bounded components in parallel, then integrate and independently review. Track checked steps here.
 
@@ -14,7 +14,7 @@
 
 - Work on `codex/next-fastapi-migration` in the current checkout; preserve existing unrelated generated-file changes.
 - Provider is a configurable OpenAI-compatible API; no browser keys and no fabricated inference/AI outputs.
-- Screenshot guides layout and spacing; adapt scientific functionality and OpenMolSpec branding.
+- Screenshot guides layout and spacing; adapt scientific functionality and MindSpec branding.
 - Loopback defaults, separate API and chemistry processes, configurable data directories and URLs.
 - Do not publish or push. Legacy numerical behavior remains covered by existing tests.
 

@@ -1,7 +1,7 @@
 # `openmolspec` package
 
 This is the unified Python package for turning Gaussian logs and source labels
-into OpenMolSpec records, validating them, constructing splits and assembling
+into MindSpec records, validating them, constructing splits and assembling
 releases. Application models and training workflows live separately in
 `benchmarks/`.
 

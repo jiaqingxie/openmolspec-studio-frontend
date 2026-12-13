@@ -38,7 +38,7 @@ def create_app(*, database_url: str | None = None, internal_key: str | None = No
         finally:
             await runtime.close()
 
-    application = FastAPI(title="OpenMolSpec Chemistry", version="2.0.0", lifespan=lifespan)
+    application = FastAPI(title="MindSpec Chemistry", version="2.0.0", lifespan=lifespan)
     current = lambda: application.state.runtime
     mcp = create_mcp(current, wait_seconds=max(0, min(mcp_wait_seconds, 60)))
     mcp_http = mcp.streamable_http_app()

@@ -165,8 +165,8 @@ class ChemistryRuntime:
                     "detail": "Equiformer Hessian/response and H/C NMR; harmonic theoretical spectra" if not missing
                     else "Missing: " + ", ".join(missing)},
                 "retrieve": {"available": dataset, "detail":
-                    "OpenMolSpec theoretical test-set retrieval; actual backend is recorded per result" if dataset
-                    else "Missing OpenMolSpec theoretical test-set LMDB"},
+                    "MindSpec theoretical test-set retrieval; actual backend is recorded per result" if dataset
+                    else "Missing MindSpec theoretical test-set LMDB"},
                 "predict_gap": {"available": gap, "detail":
                     "Vib2Conf theoretical HOMO–LUMO gap (eV)" if gap
                     else "Missing gap checkpoint or upstream Vib2Conf implementation"},

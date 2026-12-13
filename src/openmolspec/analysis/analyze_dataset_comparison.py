@@ -1,8 +1,8 @@
-"""Build statistical analyses comparing OpenMolSpec with reference datasets.
+"""Build statistical analyses comparing MindSpec with reference datasets.
 
 This script uses the current manifest and processing reports, and derives
 molecular descriptors from canonical SMILES with RDKit. It does not load the
-large OpenMolSpec pickle files.
+large MindSpec pickle files.
 
 Example:
     python -m openmolspec.analysis.analyze_dataset_comparison \
@@ -26,7 +26,7 @@ from tqdm import tqdm
 
 
 REFERENCE = pd.DataFrame({
-    "dataset": ["QM9S", "QMe14S", "ChEMBL IR/Raman", "SQuIRL", "ANI-1", "QM7-X", "QCML", "OpenMolSpec"],
+    "dataset": ["QM9S", "QMe14S", "ChEMBL IR/Raman", "SQuIRL", "ANI-1", "QM7-X", "QCML", "MindSpec"],
     "molecules": [133_885, 186_102, 220_000, 133_885, 57_462, np.nan, np.nan, np.nan],
     "configurations": [np.nan, np.nan, np.nan, np.nan, 20_000_000, 4_200_000, 33_500_000, np.nan],
 })
@@ -184,13 +184,13 @@ def ecdf(series: pd.Series) -> tuple[np.ndarray, np.ndarray]:
 
 def plot(desc: pd.DataFrame, source: pd.DataFrame, summary: dict, output: Path) -> None:
     reference = REFERENCE.copy()
-    reference.loc[reference["dataset"].eq("OpenMolSpec"), "molecules"] = summary["unique_inchikey"]
-    reference.loc[reference["dataset"].eq("OpenMolSpec"), "configurations"] = summary["trajectory_frames"]
+    reference.loc[reference["dataset"].eq("MindSpec"), "molecules"] = summary["unique_inchikey"]
+    reference.loc[reference["dataset"].eq("MindSpec"), "configurations"] = summary["trajectory_frames"]
     fig, axes = plt.subplots(2, 3, figsize=(17, 10), constrained_layout=True)
-    fig.suptitle("OpenMolSpec: chemical space, label density, and data quality", fontsize=17, fontweight="bold")
+    fig.suptitle("MindSpec: chemical space, label density, and data quality", fontsize=17, fontweight="bold")
     plt.rcParams.update({"font.size": 10, "figure.dpi": 140, "savefig.dpi": 300})
 
-    colors = ["#2f6fdb" if name == "OpenMolSpec" else "#a9b9cc" for name in reference["dataset"]]
+    colors = ["#2f6fdb" if name == "MindSpec" else "#a9b9cc" for name in reference["dataset"]]
     ax = axes[0, 0]
     ax.barh(reference["dataset"], reference["molecules"], color=colors)
     ax.set_xscale("log")
@@ -202,7 +202,7 @@ def plot(desc: pd.DataFrame, source: pd.DataFrame, summary: dict, output: Path) 
     ax = axes[0, 1]
     cfg = reference.dropna(subset=["configurations"])
     ax.barh(cfg["dataset"], cfg["configurations"],
-            color=["#2f6fdb" if x == "OpenMolSpec" else "#f3b46c" for x in cfg["dataset"]])
+            color=["#2f6fdb" if x == "MindSpec" else "#f3b46c" for x in cfg["dataset"]])
     ax.set_xscale("log")
     ax.set_title("B  Configurations / trajectory frames")
     ax.set_xlabel("Count (log scale)")
@@ -210,7 +210,7 @@ def plot(desc: pd.DataFrame, source: pd.DataFrame, summary: dict, output: Path) 
     ax.set_axisbelow(True)
 
     ax = axes[0, 2]
-    ax.set_title("C  OpenMolSpec chemical-space distributions")
+    ax.set_title("C  MindSpec chemical-space distributions")
     ax.axis("off")
     for bounds, column, color, label in [
         ([0.04, 0.16, 0.43, 0.70], "heavy_atom_count", "#2f6fdb", "Heavy atoms"),
@@ -261,7 +261,7 @@ def plot(desc: pd.DataFrame, source: pd.DataFrame, summary: dict, output: Path) 
     summary_labels = ["Unique molecules", "Tri-modal unique", "Trajectory frames"]
     summary_values = [summary["unique_inchikey"], summary["tri_modal_unique_inchikey"], summary["trajectory_frames"]]
     ax.axis("off")
-    ax.set_title("F  OpenMolSpec differentiators", pad=12)
+    ax.set_title("F  MindSpec differentiators", pad=12)
     y = .85
     for label, value in zip(summary_labels, summary_values):
         text = f"{value / 1e6:.2f}M" if value < 10_000_000 else f"{value / 1e6:.1f}M"
@@ -270,7 +270,7 @@ def plot(desc: pd.DataFrame, source: pd.DataFrame, summary: dict, output: Path) 
         y -= .19
     ax.text(.06, .12,
             "The strongest claim is not scale alone:\n"
-            "OpenMolSpec joins broad chemistry, three spectra,\n"
+            "MindSpec joins broad chemistry, three spectra,\n"
             "and force-field-relevant optimization paths.",
             transform=ax.transAxes, fontsize=10, color="#444")
 

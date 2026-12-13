@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a portable OpenMolSpec Studio archive with its runtime assets."""
+"""Build a portable MindSpec Studio archive with its runtime assets."""
 
 from __future__ import annotations
 

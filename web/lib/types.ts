@@ -14,18 +14,6 @@ export interface ProviderSettings {
   api_base_override?: string;
 }
 
-export interface RsiSummary {
-  enabled: boolean;
-  verifier_version?: string;
-  reward_formula?: string;
-  pass_threshold?: number;
-  online_runs_completed?: number;
-  closed_loop_verifications?: number;
-  verified_passed?: number;
-  mean_reward?: number;
-  ascend_npu_target?: string;
-}
-
 export interface Capabilities {
   device: string;
   root: string;
@@ -52,7 +40,6 @@ export interface ServiceStatus {
   server_llm_configured?: boolean;
   cache_entries?: number;
   api_base?: string;
-  rsi?: RsiSummary;
   chemistry: Capabilities | null;
   chemistry_error?: string | { code?: string; message?: string };
   agent: { configured: boolean; verified?: boolean; model: string | null };

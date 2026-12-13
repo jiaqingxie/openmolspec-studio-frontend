@@ -200,8 +200,7 @@ export function StatusDialog({
             </div>
           ) : (
             <p>
-              在线服务就绪后将显示完整的 1D/2D NMR、IR/Raman、MS/MS 与 RSI
-              闭环验证工具列表。分子绘图与本地光谱预览始终可用。
+              在线服务就绪后将显示 1D/2D NMR、IR/Raman 和 MS/MS 等工具。分子绘图与本地光谱预览始终可用。
             </p>
           )}
         </section>

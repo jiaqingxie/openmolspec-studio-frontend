@@ -1,6 +1,6 @@
 # molspec
 
-molspec 是基于 OpenMolSpec 计算能力的分子与谱学对话产品，采用 **Next.js + FastAPI + 独立化学计算服务 + MCP**。
+molspec 是基于 MindSpec 计算能力的分子与谱学对话产品，采用 **Next.js + FastAPI + 独立化学计算服务 + MCP**。
 前端以对话为入口，Agent 根据问题选择计算工具；支持 SMILES、Ketcher 分子编辑、交互式三维结构、理论谱图附件和结果展示。
 原有谱学模型、RDKit 构象处理、谱图解析和理论重建逻辑继续由 Python 计算服务执行。
 
@@ -45,7 +45,7 @@ OPENMOLSPEC_MOCK_SSO=1 ./start.sh
 | `OPENAI_BASE_URL` | OpenAI 兼容服务根地址，包含 `/v1`（若服务使用该前缀） |
 | `OPENAI_API_KEY` | 服务端密钥；不要求鉴权的本地服务可以留空 |
 | `OPENMOLSPEC_LLM_MODEL` | 支持 Chat Completions 流式工具调用的模型名称 |
-| `OPENMOLSPEC_ROOT` | 完整 OpenMolSpec 资产目录，包含原有 `runs/`、`benchmark_data/` 和模型实现 |
+| `OPENMOLSPEC_ROOT` | 完整 MindSpec 资产目录，包含原有 `runs/`、`benchmark_data/` 和模型实现 |
 | `OPENMOLSPEC_MAX_OUTPUT_TOKENS` | 单次模型请求的输出上限，默认 4096 |
 | `OPENMOLSPEC_RUN_TOKEN_LIMIT` | 每次分析的累计 token 上限，默认 64000，累计值依赖供应商报告 |
 | `OPENMOLSPEC_CALCULATION_WAIT_SECONDS` | 后端等待计算的时间预算，默认 1800 秒 |
@@ -54,7 +54,7 @@ OPENMOLSPEC_MOCK_SSO=1 ./start.sh
 分子编辑在浏览器内运行。登录后可以保存结构和谱图附件，也可以独立使用化学计算和 MCP 工具。网页 Agent 回复需要配置 LLM。
 没有 checkpoint 或测试数据时，工具返回明确的能力错误，不生成占位预测或虚构 Agent 回答。
 
-所有模型输出均属于 **OpenMolSpec 理论计算光谱域**。CPU 上的 Vib2Mol 路径可能使用
+所有模型输出均属于 **MindSpec 理论计算光谱域**。CPU 上的 Vib2Mol 路径可能使用
 理论测试集检索基线或已验证生成缓存；直接推理、缓存和检索来源会保留在结果中。
 输入格式和模型约定见 [谱学说明](docs/studio_guide.md)。
 

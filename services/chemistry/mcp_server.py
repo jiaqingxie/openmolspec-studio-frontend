@@ -18,7 +18,7 @@ def create_mcp(runtime: Callable[[], ChemistryRuntime], *, wait_seconds: float =
              "chemistry", "chemistry:*"]
     hosts.extend(item for item in re.split(r"[,\s]+", os.environ.get("OPENMOLSPEC_MCP_ALLOWED_HOSTS", "")) if item)
     server = FastMCP(
-        "OpenMolSpec Chemistry",
+        "MindSpec Chemistry",
         instructions="Theoretical-domain spectroscopy tools. Missing models fail explicitly. Use persisted input IDs; poll unfinished calculations with get_calculation.",
         stateless_http=True, json_response=True, streamable_http_path="/mcp",
         transport_security=TransportSecuritySettings(
