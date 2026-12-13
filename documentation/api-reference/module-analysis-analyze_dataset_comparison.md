@@ -1,6 +1,6 @@
 # openmolspec.analysis.analyze_dataset_comparison
 
-Build statistical analyses comparing OpenMolSpec with reference datasets.
+Build statistical analyses comparing MindSpec with reference datasets.
 
 | Name | Description |
 | --- | --- |

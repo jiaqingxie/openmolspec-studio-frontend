@@ -19,7 +19,7 @@ This is an evidence inventory, not a declaration of completed delivery. No train
 | Notebook demonstrations | `documentation/notebooks/`, `results/doc_notebook_execution.json` | 68 notebook files contain executed plain-Python demonstration outputs. IPC restrictions prevent Jupyter kernel validation. These demonstrations display recorded inference results; they do not rerun models. |
 | Read the Docs hosting | `results/readthedocs_publication_20261116.json` | Published at https://openmolspec-10.readthedocs.io/en/latest/ . Build 35915674 succeeded at the expected release commit; all 150 public page bodies and 68 notebook download hashes matched locally built artifacts. |
 | Frontend navigation | `openmolspec_ui/portal.py`, `app.py` | Four requested routes implemented and AppTest checked in the release Streamlit app; Full documentation now defaults to the verified RTD URL. Integration into the newer Next.js/FastAPI app on remote main remains pending. |
-| Dataset Download | `openmolspec_ui/portal.py`, `documentation/datasets.md` | Original distribution links and downloadable input templates/catalog provided. Public OpenMolSpec full-dataset URL remains unavailable; optional OPENMOLSPEC_DATASET_URL is not presented as a published release. |
+| Dataset Download | `openmolspec_ui/portal.py`, `documentation/datasets.md` | Original distribution links and downloadable input templates/catalog provided. Public MindSpec full-dataset URL remains unavailable; optional OPENMOLSPEC_DATASET_URL is not presented as a published release. |
 | GitHub push | Release commit `5e8ce72655105f4a6cd61859c9c98c0574d36955` | Pushed to origin/release/openmolspec-v1. GitHub Documentation and Benchmark integration checks passed. |
 
 ## Scope revision — 2026-11-16

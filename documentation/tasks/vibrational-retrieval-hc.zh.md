@@ -6,7 +6,7 @@
 
 ## 1,024 候选结构评测
 
-使用OpenMolSpec 四谱模型，每个查询的真结构均在库中。嵌入检索第一名命中 63/64，对前 16 名用 ITM 重排后命中 64/64。在预先选定的前 8 个查询上，对全库逐一做 ITM 打分，第一名命中 8/8。各模型共用查询和候选，其中 61 个查询有同分子式干扰结构。
+使用MindSpec 四谱模型，每个查询的真结构均在库中。嵌入检索第一名命中 63/64，对前 16 名用 ITM 重排后命中 64/64。在预先选定的前 8 个查询上，对全库逐一做 ITM 打分，第一名命中 8/8。各模型共用查询和候选，其中 61 个查询有同分子式干扰结构。
 
 ## 输入是什么
 
@@ -129,7 +129,7 @@ openSpec 模型通过 Vib2Mol 编码谱通道。生成使用 beam search 和分�
 [Notebook with executed figures](../notebooks/vibrational-retrieval-hc.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks vibrational.retrieval.hc --limit 8 --output results/vibrational-retrieval-hc-new.json
 ```
 
@@ -158,7 +158,7 @@ $$L_{\rm retrieval}=L_{\rm contrastive}+L_{\rm matching},\qquad L_{\rm generatio
 
 ## 参考文献
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

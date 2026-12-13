@@ -37,5 +37,5 @@
 [Evidence / 运行记录](../assets/examples/vibrational-retrieval-ir.json) · [MCP](../harness/mcp.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks vibrational.retrieval.ir --portable-root /path/to/openmolspec-studio-portable --limit 8 --output results/vibrational-retrieval-ir.json
+python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks vibrational.retrieval.ir --portable-root /path/to/openmolspec-studio-portable --limit 8 --output results/vibrational-retrieval-ir.json
 ```

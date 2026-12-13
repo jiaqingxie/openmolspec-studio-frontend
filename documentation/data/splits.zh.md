@@ -8,7 +8,7 @@
 | val | 250,836 |
 | test | 254,885 |
 
-其他实验视图采用固定 OpenMolSpec v1 骨架划分。下表统计各文件中的可用谱。
+其他实验视图采用固定 MindSpec v1 骨架划分。下表统计各文件中的可用谱。
 
 | 视图 | Train | Validation | Test |
 | --- | --- | --- | --- |
@@ -38,5 +38,5 @@ print(manifest["files"])
 
 ## 参考文献
 
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - OpenDataLab. WanJuan MolSpectra, version 1.0.3. Experimental molecular spectroscopy dataset. [Source](https://opendatalab.com/)

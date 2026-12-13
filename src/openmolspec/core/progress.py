@@ -16,7 +16,7 @@ from tqdm import tqdm
 
 
 T = TypeVar("T")
-_PREFIX = "[OpenMolSpec]"
+_PREFIX = "[MindSpec]"
 
 
 def progress_mode(stream: Optional[TextIO] = None) -> str:

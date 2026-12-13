@@ -6,7 +6,7 @@ Rank molecular structures by agreement with the input spectra.
 
 ## Retrieval from 1,024 candidates
 
-Using the OpenMolSpec four-channel checkpoint, with the reference present, embedding retrieval ranked it first for 63/64 queries. ITM rescoring of the top 16 gave 64/64. Exhaustive ITM scoring over all 1,024 candidates gave 8/8 on the prespecified first eight queries. Models shared identical queries and candidates. The pool contained same-formula distractors for 61 of the 64 queries.
+Using the MindSpec four-channel checkpoint, with the reference present, embedding retrieval ranked it first for 63/64 queries. ITM rescoring of the top 16 gave 64/64. Exhaustive ITM scoring over all 1,024 candidates gave 8/8 on the prespecified first eight queries. Models shared identical queries and candidates. The pool contained same-formula distractors for 61 of the 64 queries.
 
 ## What goes in
 
@@ -130,7 +130,7 @@ Report top-k accuracy for generation, and Recall@k/MRR for ranking.
 [Notebook with executed figures](../notebooks/spectroscopy-reranking-hc.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks spectroscopy.reranking.hc --limit 8 --output results/spectroscopy-reranking-hc-new.json
 ```
 
@@ -159,7 +159,7 @@ $$L_{\rm retrieval}=L_{\rm contrastive}+L_{\rm matching},\qquad L_{\rm generatio
 
 ## References
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

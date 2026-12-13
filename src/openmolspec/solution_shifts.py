@@ -194,7 +194,7 @@ def feature_matrix(rows):
 
 
 class SolutionShiftPredictor:
-    """Load a fitted OpenMolSpec solution model and predict shifts in input SMILES atom order."""
+    """Load a fitted MindSpec solution model and predict shifts in input SMILES atom order."""
 
     def __init__(self, model_dir):
         root = Path(model_dir)

@@ -1,6 +1,6 @@
 # Inversion：NMR 数值反演
 
-NMR 反演从时域测量恢复弛豫时间或扩散系数分布。本栏把 [NMRInversions.jl 的理论](https://aris-mav.github.io/NMRInversions.jl/stable/theory/)纳入 OpenMolSpec 流程。上游 Julia 包还提供其他求解算法与二维功能；下方 Python 接口实现一维数据的非负二次正则化反演。
+NMR 反演从时域测量恢复弛豫时间或扩散系数分布。本栏把 [NMRInversions.jl 的理论](https://aris-mav.github.io/NMRInversions.jl/stable/theory/)纳入 MindSpec 流程。上游 Julia 包还提供其他求解算法与二维功能；下方 Python 接口实现一维数据的非负二次正则化反演。
 
 ## 选择核函数
 

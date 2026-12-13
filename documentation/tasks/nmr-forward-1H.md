@@ -10,7 +10,7 @@ The two error columns give equal weight to each connectivity and include a 1 ppm
 | nmrexp_exp_10k | 991 | 0.560 ppm | 0.339 ppm | 86.0% |
 | nmrgym_test | 980 | 0.524 ppm | 0.417 ppm | 78.6% |
 
-[Run online](https://jiaqingxie.github.io/openmolspec.github.io/#tool-1h) · [Download model and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/peak-nmr-v2/openmolspec-1H.zip)
+[Run online](https://jiaqingxie.github.io/MindSpec.github.io/app/) · [Download model and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/peak-nmr-v2/openmolspec-1H.zip)
 
 After extracting the ZIP, install the SDK and run the example in the extracted directory.
 

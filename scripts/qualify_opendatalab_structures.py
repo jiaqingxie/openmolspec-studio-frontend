@@ -1,7 +1,7 @@
 """Normalize every distinct OpenDataLab structure and assign fixed v1 groups.
 
 The census index is the input, so repeated source records retain their counts.
-An achiral scaffold hash defines an OpenMolSpec split without altering any
+An achiral scaffold hash defines an MindSpec split without altering any
 upstream benchmark or source file. Checkpoints make CPU batches resumable.
 """
 import argparse
@@ -125,7 +125,7 @@ def main():
         'fixed_scaffold_split':{role:{'identities':db.execute(f'select count(*) from normalized_v2 where {eligible} and split=?',(role,)).fetchone()[0],
                                           'source_records':db.execute(f'select sum(records) from normalized_v2 where {eligible} and split=?',(role,)).fetchone()[0]} for role in ['train','val','test']},
         'split_policy':{'method':'standard-InChI round-trip, achiral Bemis–Murcko scaffold connectivity key; acyclic connectivity fallback','seed':2026,'ratios':[.8,.1,.1],
-                        'assignment':'Same algorithm as openmolspec.split.split_records; expected group proportions','scope':'New OpenMolSpec v1 identity partition; existing curated and external benchmark splits remain separately identified'},
+                        'assignment':'Same algorithm as openmolspec.split.split_records; expected group proportions','scope':'New MindSpec v1 identity partition; existing curated and external benchmark splits remain separately identified'},
         'valid_structure_spectral_entries':{k:db.execute(f'select sum({k}) from normalized_v2').fetchone()[0] for k in ['nmr','ms','ir','raman']}}
     from rdkit import rdBase
     report['rdkit_version']=rdBase.rdkitVersion

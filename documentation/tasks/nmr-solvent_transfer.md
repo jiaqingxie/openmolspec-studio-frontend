@@ -108,7 +108,7 @@ Evaluate H and C shifts separately using MAE in ppm.
 [Notebook with executed figures](../notebooks/nmr-solvent_transfer.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.solvent_transfer --limit 8 --output results/nmr-solvent_transfer-new.json
 ```
 

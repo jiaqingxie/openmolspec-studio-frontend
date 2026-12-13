@@ -1,6 +1,6 @@
-"""Plot documented element coverage of OpenMolSpec and public reference sets.
+"""Plot documented element coverage of MindSpec and public reference sets.
 
-OpenMolSpec is derived from the current descriptor cache. Reference element
+MindSpec is derived from the current descriptor cache. Reference element
 sets are restricted to datasets whose published descriptions state the
 element range explicitly. Hydrogen is shown as present chemically, including
 when it is implicit in a SMILES string.
@@ -43,12 +43,12 @@ PUBLIC_YEAR = {
     "ChEMBL IR/Raman": 2025,
     "QCML": 2025,
     "QMe14S": 2025,
-    "OpenMolSpec": 2026,
+    "MindSpec": 2026,
 }
 
 
 def openmolspec_elements(root: Path) -> set[str]:
-    """Collect the element coverage of the OpenMolSpec records."""
+    """Collect the element coverage of the MindSpec records."""
     path = root / "reports/analysis/chemical_descriptors.parquet"
     table = pd.read_parquet(path, columns=["elements"])
     result: set[str] = set()
@@ -63,7 +63,7 @@ def openmolspec_elements(root: Path) -> set[str]:
 def coverage_frame(open_elements: set[str]) -> pd.DataFrame:
     """Build a tabular element-coverage summary for the compared collections."""
     sets = dict(REFERENCE_ELEMENTS)
-    sets["OpenMolSpec"] = open_elements
+    sets["MindSpec"] = open_elements
     rows = []
     for dataset, elements in sets.items():
         rows.append({"dataset": dataset, **{element: int(element in elements) for element in ELEMENTS}})
@@ -103,7 +103,7 @@ def plot_coverage(frame: pd.DataFrame, output: Path) -> None:
 
     ax2 = fig.add_subplot(grid[0, 1])
     counts = frame["element_count"].sort_values()
-    colors = ["#2f6fdb" if name.startswith("OpenMolSpec") else "#a9b9cc" for name in counts.index]
+    colors = ["#2f6fdb" if name.startswith("MindSpec") else "#a9b9cc" for name in counts.index]
     ax2.barh(counts.index, counts.values, color=colors)
     ax2.set_title("Documented elements")
     ax2.set_xlabel("Count")
@@ -112,7 +112,7 @@ def plot_coverage(frame: pd.DataFrame, output: Path) -> None:
     for i, value in enumerate(counts.values):
         ax2.text(value + .15, i, str(int(value)), va="center", fontsize=9)
 
-    fig.suptitle("OpenMolSpec element-space comparison", fontsize=18, fontweight="bold")
+    fig.suptitle("MindSpec element-space comparison", fontsize=18, fontweight="bold")
     fig.text(
         0.01, -0.015,
         "Blue = element included in the comparison set. H is included for chemical coverage even when implicit in SMILES. "
@@ -134,7 +134,7 @@ def main() -> None:
     elements = openmolspec_elements(args.root)
     frame = coverage_frame(elements)
     plot_coverage(frame, output)
-    print("OpenMolSpec elements:", ", ".join(sorted(elements)))
+    print("MindSpec elements:", ", ".join(sorted(elements)))
     print(frame.to_string())
     print(f"Saved {output}")
 

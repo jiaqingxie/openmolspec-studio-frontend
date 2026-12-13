@@ -135,8 +135,8 @@ def main():
                          'split':'test','path':str(path),'sha256':sha256(path),**stats})
         print(name,stats['records'],flush=True)
     path=parent/'openmolspec-studio-portable/benchmark_data/release_v1_ks200k_hc_nmr_minmax/vib2mol/openspec_test.lmdb'
-    stats=census(read_lmdb(path),'OpenMolSpec')
-    datasets.append({'id':'openspec_test','ownership':'OpenMolSpec_computed_spectra','source':'OpenMolSpec calculated observables; source_dataset identifies molecular-library origins, not experimental spectra',
+    stats=census(read_lmdb(path),'MindSpec')
+    datasets.append({'id':'openspec_test','ownership':'MindSpec_computed_spectra','source':'MindSpec calculated observables; source_dataset identifies molecular-library origins, not experimental spectra',
                      'split':'test','path':str(path),'sha256':sha256(path),**stats})
     print('openspec_test',stats['records'],flush=True)
     raw=[]

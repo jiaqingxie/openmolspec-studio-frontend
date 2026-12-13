@@ -1,4 +1,4 @@
-"""Build molecule-level full and strictly aligned OpenMolSpec catalogs."""
+"""Build molecule-level full and strictly aligned MindSpec catalogs."""
 
 from __future__ import annotations
 

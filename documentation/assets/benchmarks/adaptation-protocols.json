@@ -31,7 +31,7 @@
   "vib": {
     "source": "runs/task-evaluation/vib-fit/manifest.json",
     "source_sha256": "41d0a9072e5d50a6d01d7a2548fd67e61382f61823333dbd716f28f22dff58ae",
-    "protocol": "Connectivity-disjoint internal adaptation of the packaged OpenMolSpec spectra",
+    "protocol": "Connectivity-disjoint internal adaptation of the packaged MindSpec spectra",
     "archive": "openspec_test.lmdb",
     "archive_sha256": "736a234607992865136b23b3d091b26323936f08377362a196fe97ceb3bdb6a1",
     "index_sha256": "1556554f5dce02fdf699df163277b7ae3e84c0b1fd210f377ef9116b1e4cf44b",

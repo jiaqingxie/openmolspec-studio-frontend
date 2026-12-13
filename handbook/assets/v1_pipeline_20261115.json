@@ -141,7 +141,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -281,7 +281,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -427,7 +427,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -573,7 +573,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -719,7 +719,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -865,7 +865,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -1011,7 +1011,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -1157,7 +1157,7 @@
         }
       ],
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -1340,11 +1340,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -1395,11 +1395,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -1450,11 +1450,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -1505,11 +1505,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -1560,11 +1560,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -1615,11 +1615,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -1670,11 +1670,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -1725,11 +1725,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -1780,13 +1780,13 @@
         "exact_rate": 0.125
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -1837,13 +1837,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -1894,13 +1894,13 @@
         "exact_rate": 0.1875
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -1951,13 +1951,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -2008,11 +2008,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -2063,11 +2063,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -2118,11 +2118,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -2173,11 +2173,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -2228,11 +2228,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -2283,11 +2283,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -2338,11 +2338,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -2393,11 +2393,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -2448,13 +2448,13 @@
         "exact_rate": 0.125
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -2505,13 +2505,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -2562,13 +2562,13 @@
         "exact_rate": 0.5625
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -2619,13 +2619,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -2676,11 +2676,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -2731,11 +2731,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -2786,11 +2786,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -2841,11 +2841,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -2896,11 +2896,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -2951,11 +2951,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -3006,11 +3006,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -3061,11 +3061,11 @@
       },
       "given_formula": false,
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
         "sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15"
       },
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {
@@ -3116,13 +3116,13 @@
         "exact_rate": 0.125
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrspec_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrspec_test/test.jsonl",
         "sha256": "256ca2d733db0103e99aad5855bc66b73e3a0bd2117ce2bd3204b63eff0f67a2"
       },
       "selection": {
@@ -3173,13 +3173,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/patent_test_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/patent_test_10k/test.jsonl",
         "sha256": "4f90649fce7bbc0d1aa92056baf46ff28ca15b95880f0af8c269b87057e5808a"
       },
       "selection": {
@@ -3230,13 +3230,13 @@
         "exact_rate": 0.75
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrexp_exp_10k/test.jsonl",
         "sha256": "e074dab3cc749e126bea8abc348a46f895dd033e5b45a21cacb28035741a2d11"
       },
       "selection": {
@@ -3287,13 +3287,13 @@
         "exact_rate": 0.0
       },
       "checkpoint": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
         "sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683"
       },
       "given_formula": true,
       "beam_size": 3,
       "dataset": {
-        "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/align_eval/nmrgym_test/test.jsonl",
+        "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/align_eval/nmrgym_test/test.jsonl",
         "sha256": "bf8cb0cdcaf19884349e15230206c6110a29b479b1a04bec7ec0b9e5bff3ff9b"
       },
       "selection": {

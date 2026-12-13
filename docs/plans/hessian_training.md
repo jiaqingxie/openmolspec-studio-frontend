@@ -60,7 +60,7 @@ predictions or IR/Raman intensities; those require additional inference/derivati
 
 This task follows Harmony's `models/equiformerV3.py` Hi/Hij heads and
 `pred_spectrum.py::assemble_cartesian_hessian` (reference checkout HEAD
-`a3c9d47`, inspected 2026-09-05). OpenMolSpec uses its pinned EquiformerV3
+`a3c9d47`, inspected 2026-09-05). MindSpec uses its pinned EquiformerV3
 backbone and an owned edge-output adapter; training does not import Harmony.
 
 - `Hi`: symmetric 3×3 diagonal blocks, one per atom, equivariant FFN head.

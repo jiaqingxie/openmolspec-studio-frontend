@@ -3,7 +3,7 @@
 ## 工作区结构
 
 ```text
-OpenMolSpec/
+MindSpec/
   data/align_eval/
     nmrspec_test/test.jsonl
     patent_test_10k/test.jsonl

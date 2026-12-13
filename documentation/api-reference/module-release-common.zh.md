@@ -1,6 +1,6 @@
 # openmolspec.release.common
 
-Shared helpers for versioned OpenMolSpec release construction.
+Shared helpers for versioned MindSpec release construction.
 
 | Name | Description |
 | --- | --- |

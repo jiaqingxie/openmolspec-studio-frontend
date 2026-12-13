@@ -1,4 +1,4 @@
-"""OpenMolSpec staged data-production entry point."""
+"""MindSpec staged data-production entry point."""
 
 import argparse
 import json

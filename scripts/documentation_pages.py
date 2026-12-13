@@ -52,10 +52,10 @@ def solution_task_page(nucleus, en):
         archive = '原固态权重的历史诊断保存在旧版笔记本中。'
     return (f'# {title}\n\n{intro}\n\n{accuracy}\n\n{limitation}\n\n'
             f'```python\nfrom openmolspec.model import SolutionShiftPredictor\n\n'
-            f'model = SolutionShiftPredictor("/path/to/OpenMolSpec/runs/solution-shifts-v1/{nucleus}")\n'
+            f'model = SolutionShiftPredictor("/path/to/MindSpec/runs/solution-shifts-v1/{nucleus}")\n'
             f'print(model.predict("{sample}", solvent="CDCl3")["environments"])\n```\n\n'
             f'```bash\npython -m pip install -e ".[solution-nmr]"\n'
-            f'python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks nmr.forward.{nucleus} '
+            f'python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks nmr.forward.{nucleus} '
             f'--limit 100000 --output results/{slug}-test.json\n```\n\n'
             f'{archive} [Notebook](../notebooks/{slug}.ipynb)\n')
 
@@ -102,7 +102,7 @@ def notebook(task,language):
         markdown('## '+('Visualize the result' if en else '查看结果图')+'\n\n'+caption(task,evidence=load_evidence(task.id),en=en)+'\n\n'+('Compare the prediction with the reference and inspect the returned structures or peak positions. The plot is generated directly from the records loaded above.' if en else '比较预测与参考，查看返回的结构或峰位置。图由上方读取的记录直接生成。'))
         count=min(3,len(load_evidence(id_)['examples'])) if id_ in ['nmr.generation.hc','ms.forward.glacier','ms.forward.iceberg'] else 1
         code(f"import matplotlib.pyplot as plt\nfor example_index in range({count}):\n    figure = render({id_!r}, evidence, example_index=example_index)\n    image = io.StringIO()\n    figure.savefig(image, format='svg', metadata={{'Date': None}})\n    display(SVG(image.getvalue()))\n    plt.close(figure)")
-        markdown(('## Run the model\n\nConfigure the runtime and weights following the task guide. Select this task in the benchmark runner to evaluate your dataset.' if en else '## 运行模型\n\n按任务指南配置环境和权重，在 benchmark runner 中选择本任务，即可评估自己的数据集。')+f'\n\n```bash\npython -m openmolspec_bench run --workspace /path/to/OpenMolSpec \\\n  --tasks {id_}{runtime_options} --limit 8 --output results/{slug}.json\n```\n\n[Task](../tasks/{slug}.md) · [Quick start](../quickstart.md)\n')
+        markdown(('## Run the model\n\nConfigure the runtime and weights following the task guide. Select this task in the benchmark runner to evaluate your dataset.' if en else '## 运行模型\n\n按任务指南配置环境和权重，在 benchmark runner 中选择本任务，即可评估自己的数据集。')+f'\n\n```bash\npython -m openmolspec_bench run --workspace /path/to/MindSpec \\\n  --tasks {id_}{runtime_options} --limit 8 --output results/{slug}.json\n```\n\n[Task](../tasks/{slug}.md) · [Quick start](../quickstart.md)\n')
         markdown(reference_list(reference_keys(task),en))
     else:markdown('Task deferred by the user. No model inference or new scientific score is presented.' if en else '用户已暂停此任务，本轮不运行模型，也不展示新的科学评分。')
     for i,c in enumerate(cells):c['id']=hashlib.sha256(f'{id_}:{language}:{i}'.encode()).hexdigest()[:12]
@@ -204,7 +204,7 @@ def build_pages(tasks,profile,profile_zh):
                     'multispectral.spectrallm.generation': ' --language-checkpoint /path/to/SpectraLLM_32B --language-data /path/to/QM9S.jsonl --device cuda',
                     'ms.annotation.mechfrag': ' --mechfrag-root /path/to/MechFrag-MS --mechfrag-study /path/to/locked-study',
                 }.get(task.id, ' --portable-root /path/to/openmolspec-studio-portable')
-                page += f'```bash\npython -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks {task.id}{options} --limit 8 --output results/{slug}.json\n```\n'
+                page += f'```bash\npython -m openmolspec_bench run --workspace /path/to/MindSpec --tasks {task.id}{options} --limit 8 --output results/{slug}.json\n```\n'
                 if source:
                     page += f'\n[Model / 模型]({source})\n'
             else:
@@ -227,7 +227,7 @@ def build_pages(tasks,profile,profile_zh):
                 page+=f'[Notebook with executed figures](../notebooks/{slug}.ipynb) · [Quick Start](../quickstart.md)\n\n'
                 extra=' --fp-inference-root /path/to/frozen-fp --allow-cross-domain-diagnostic' if task.id in ['nmr.forward.19F','nmr.forward.31P'] else ''
                 if task.id == 'nmr.hsqc.transpeaknet':extra = ' --transpeaknet-source /path/to/2dNMR'
-                page+=f'```bash\npython -m openmolspec_bench run --workspace /path/to/OpenMolSpec \\\n  --tasks {task.id}{extra} --limit 8 --output results/{slug}-new.json\n```\n\n'
+                page+=f'```bash\npython -m openmolspec_bench run --workspace /path/to/MindSpec \\\n  --tasks {task.id}{extra} --limit 8 --output results/{slug}-new.json\n```\n\n'
                 page+=training_section(task,en)+'\n'
                 if task.id.startswith('nmr.forward.'):
                     nucleus=task.id.rsplit('.',1)[-1]
@@ -280,7 +280,7 @@ def build_pages(tasks,profile,profile_zh):
             files[f'notebooks/{slug}{suffix}.ipynb']=json.dumps(notebook(task,language),ensure_ascii=False,indent=2)+'\n'
         # Retain protocol/publication details; these pages are maintained below.
         files[f'protocols{suffix}.md']=('# Evaluation protocols\n\n' if en else '# 评测协议\n\n')+('All published figures use actual recorded results. Each evidence JSON carries source report hashes. Execution success is separate from scientific validity. Small candidate-pool results, prepared-data split labels and matched-peak errors must not be described as independent generalization or atom-assignment accuracy.\n\nComplete IR/Raman/H/C input and missing-channel ablations are reported separately. Gap units are converted once from Hartree to eV. MS scores compare with all observed peaks under explicit acquisition conditions. The frozen-model figures contain no fitted calibration. A separate two-record-per-split SDK training integration check completed one encoder and one generator step with save/reload verification; it is not a performance benchmark.\n\n' if en else '所有公开结果图来自实际记录。证据 JSON 保留来源报告哈希。执行成功与科学有效性分开判断；小候选池、准备数据的 split 标签、峰匹配误差，不能宣传成独立泛化或实验原子指认准确率。\n\n完整 IR/Raman/H/C 输入与缺通道消融分别报告。Gap 从 Hartree 到 eV 仅转换一次。MS 在明确采集条件下与全部实测峰比较。冻结模型图没有拟合校准。另有独立的 SDK 训练接口检查：每个原始划分取两个记录，编码器与生成器各训练一步并验证保存重载；这不是性能基准。\n\n')+'[Dataset definitions](datasets.md) · [Model-by-model audit](model-audit.md)\n'
-        files[f'publication{suffix}.md']=('# Publication status\n\n' if en else '# 发布状态\n\n')+('[English](https://openmolspec.readthedocs.io/en/latest/) · [简体中文](https://openmolspec.readthedocs.io/en/latest/zh/index.html)\n\n')+('Read the Docs builds `release/openmolspec-v1` with the root `.readthedocs.yaml`, Sphinx and the classic RTD theme. The site includes categorized tasks, a real-results gallery, dataset distributions, model review and 90 bilingual notebook previews, including SDK inference, training preparation and theory simulations. Notebook publication never executes model code.\n\n' if en else 'Read the Docs 使用根目录 `.readthedocs.yaml` 构建 `release/openmolspec-v1` 分支，采用 Sphinx 与经典 RTD 主题。站点包括分类任务、真实结果图册、数据分布、模型与训练说明及 90 份双语教程预览（含暂停任务说明和数据分布 notebook）。发布构建不执行模型代码。\n\n')+'```bash\npython scripts/build_bilingual_docs.py --check\npython scripts/build_readthedocs.py --output site --strict\npython scripts/publish_readthedocs.py --apply --project openmolspec --wait 600\n```\n\n'+('Publish only after pushing the corresponding Git commit. The publication script verifies the exact remote commit and finished RTD build; public pages are checked separately.\n' if en else '先推送对应 Git 提交，再发布。发布脚本检查远端精确提交与完成的 RTD 构建，公开页面另行验证。\n')
+        files[f'publication{suffix}.md']=('# Publication status\n\n' if en else '# 发布状态\n\n')+('[English](https://jiaqingxie.github.io/MindSpec.github.io/docs/) · [简体中文](https://jiaqingxie.github.io/MindSpec.github.io/docs/zh/index.html)\n\n')+('Read the Docs builds `release/openmolspec-v1` with the root `.readthedocs.yaml`, Sphinx and the classic RTD theme. The site includes categorized tasks, a real-results gallery, dataset distributions, model review and 90 bilingual notebook previews, including SDK inference, training preparation and theory simulations. Notebook publication never executes model code.\n\n' if en else 'Read the Docs 使用根目录 `.readthedocs.yaml` 构建 `release/openmolspec-v1` 分支，采用 Sphinx 与经典 RTD 主题。站点包括分类任务、真实结果图册、数据分布、模型与训练说明及 90 份双语教程预览（含暂停任务说明和数据分布 notebook）。发布构建不执行模型代码。\n\n')+'```bash\npython scripts/build_bilingual_docs.py --check\npython scripts/build_readthedocs.py --output site --strict\npython scripts/publish_readthedocs.py --apply --project openmolspec --wait 600\n```\n\n'+('Publish only after pushing the corresponding Git commit. The publication script verifies the exact remote commit and finished RTD build; public pages are checked separately.\n' if en else '先推送对应 Git 提交，再发布。发布脚本检查远端精确提交与完成的 RTD 构建，公开页面另行验证。\n')
     for suffix,en in [('',True),('.zh',False)]:
         files[f'protocols{suffix}.md']+='\n'+overlap_notice(en)
     return {name:(content.rstrip()+'\n' if name.endswith('.md') else content) for name,content in files.items()}

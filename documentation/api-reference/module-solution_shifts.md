@@ -9,7 +9,7 @@ Atom-centred chemical-shift prediction for experimental solution NMR.
 | {py:func}`openmolspec.solution_shifts.site_features` | Return symmetry classes, nested rooted environments and sparse shell descriptors. |
 | {py:func}`openmolspec.solution_shifts.root_estimate` | Use the most specific local environment supported by at least two training observations. |
 | {py:func}`openmolspec.solution_shifts.feature_matrix` | Build a CSR matrix. Column zero is the optional solvent category. |
-| {py:class}`openmolspec.solution_shifts.SolutionShiftPredictor` | Load a fitted OpenMolSpec solution model and predict shifts in input SMILES atom order. |
+| {py:class}`openmolspec.solution_shifts.SolutionShiftPredictor` | Load a fitted MindSpec solution model and predict shifts in input SMILES atom order. |
 | {py:func}`openmolspec.solution_shifts.main` | Predict experimental chemical shifts from a SMILES and an optional solvent. |
 | {py:data}`openmolspec.solution_shifts.NUCLEI` | Module constant or schema value. |
 | {py:data}`openmolspec.solution_shifts.BINS` | Module constant or schema value. |
@@ -51,7 +51,7 @@ Atom-centred chemical-shift prediction for experimental solution NMR.
 
 .. py:class:: SolutionShiftPredictor(model_dir)
 
-   Load a fitted OpenMolSpec solution model and predict shifts in input SMILES atom order.
+   Load a fitted MindSpec solution model and predict shifts in input SMILES atom order.
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/solution_shifts.py#L196>`__
 

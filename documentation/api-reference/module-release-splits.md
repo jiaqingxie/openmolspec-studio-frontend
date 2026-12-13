@@ -1,6 +1,6 @@
 # openmolspec.release.splits
 
-Scaffold-disjoint official train/validation/test splits for OpenMolSpec.
+Scaffold-disjoint official train/validation/test splits for MindSpec.
 
 | Name | Description |
 | --- | --- |

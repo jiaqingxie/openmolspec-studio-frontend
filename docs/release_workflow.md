@@ -1,4 +1,4 @@
-# OpenMolSpec release workflow
+# MindSpec release workflow
 
 The release builder turns the generated Gaussian-derived artifacts into a
 versioned data product. It does not delete failed records or mutate source

@@ -1,6 +1,6 @@
 # Inversion
 
-NMR inversion estimates relaxation-time or diffusion-coefficient distributions from time-domain measurements. This section integrates the mathematical concepts described in [NMRInversions.jl](https://aris-mav.github.io/NMRInversions.jl/stable/theory/) into the OpenMolSpec workflow. The upstream Julia package offers additional algorithms and 2D functionality; the Python API below implements nonnegative quadratic regularization for 1D data.
+NMR inversion estimates relaxation-time or diffusion-coefficient distributions from time-domain measurements. This section integrates the mathematical concepts described in [NMRInversions.jl](https://aris-mav.github.io/NMRInversions.jl/stable/theory/) into the MindSpec workflow. The upstream Julia package offers additional algorithms and 2D functionality; the Python API below implements nonnegative quadratic regularization for 1D data.
 
 ## Choose the kernel
 
@@ -45,7 +45,7 @@ reconstruction = result.fitted_signal
 
 Inspect reconstruction, residual structure, distribution stability and sensitivity to alpha/grid. GCV, L-curves and discrepancy criteria are alternative selection strategies. The current Python API accepts alpha explicitly. Sparse L1 regularization and multi-exponential nonlinear fitting make different assumptions; consult the upstream package for its available solvers and automatic selection procedures.
 
-Run the [simulated inversion tutorial](../notebooks/theory-nmr-inversion.ipynb) to see known components, noisy observations and reconstructed distributions. For [the upstream Python/Julia integration](https://aris-mav.github.io/NMRInversions.jl/stable/python/), follow its installation instructions and API rather than treating OpenMolSpec as an identical implementation.
+Run the [simulated inversion tutorial](../notebooks/theory-nmr-inversion.ipynb) to see known components, noisy observations and reconstructed distributions. For [the upstream Python/Julia integration](https://aris-mav.github.io/NMRInversions.jl/stable/python/), follow its installation instructions and API rather than treating MindSpec as an identical implementation.
 
 ## References
 

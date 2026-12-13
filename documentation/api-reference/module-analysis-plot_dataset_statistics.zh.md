@@ -1,6 +1,6 @@
 # openmolspec.analysis.plot_dataset_statistics
 
-Compare OpenMolSpec with established QM and spectroscopy datasets.
+Compare MindSpec with established QM and spectroscopy datasets.
 
 | Name | Description |
 | --- | --- |
@@ -46,7 +46,7 @@ Compare OpenMolSpec with established QM and spectroscopy datasets.
 
    ::
 
-      ['QM9S', 'QMe14S', 'ChEMBL IR/Raman', 'SQuIRL', 'ANI-1', 'QM7-X', 'QCML', 'OpenMolSpec']
+      ['QM9S', 'QMe14S', 'ChEMBL IR/Raman', 'SQuIRL', 'ANI-1', 'QM7-X', 'QCML', 'MindSpec']
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_dataset_statistics.py#L13>`__
 
@@ -61,7 +61,7 @@ Compare OpenMolSpec with established QM and spectroscopy datasets.
        'ANI-1': 2017,
        'QM7-X': 2021,
        'QCML': 2025,
-       'OpenMolSpec': 2026}
+       'MindSpec': 2026}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_dataset_statistics.py#L17>`__
 

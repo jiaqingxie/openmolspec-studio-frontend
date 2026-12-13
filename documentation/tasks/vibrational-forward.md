@@ -4,7 +4,7 @@ Predict infrared and Raman spectra from atomic coordinates using the openSpec mo
 
 ## QM9S reference convention
 
-On 337 validation structures, each channel was compared across normal-mode and openSpec intensities, frequency corrections and broadening widths. The following scores weight each of 303 other molecular connectivities equally. All 640 structures came from the OpenMolSpec reserved QM9 split. The reference uses the source Hessian and response derivatives at each molecule’s optimized geometry.
+On 337 validation structures, each channel was compared across normal-mode and openSpec intensities, frequency corrections and broadening widths. The following scores weight each of 303 other molecular connectivities equally. All 640 structures came from the MindSpec reserved QM9 split. The reference uses the source Hessian and response derivatives at each molecule’s optimized geometry.
 
 | Channel | Native → selected cosine | Paired 95% interval for cosine gain | Native → selected intensity MAE |
 | --- | ---: | ---: | ---: |
@@ -15,7 +15,7 @@ IR uses mode activities, a frequency multiplier of 0.9975 and Gaussian σ of 2 c
 
 The QM9S profile returns 997 normalized intensities per channel on 500–4,000 cm⁻¹ for H/C/N/O/F molecules with up to nine heavy atoms. The computed reference uses a 0.965 harmonic frequency scale and 10 cm⁻¹ Lorentzian half-width. The Raman convention uses 532 nm at 298 K. Benchmarks used native QM9S coordinates. The website generates coordinates from the submitted SMILES. The original openSpec convention remains available for the 1,024-point grid.
 
-[Predict online](https://jiaqingxie.github.io/openmolspec.github.io/#tool-ir-raman) · [Download paired benchmark and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/vibrational-forward-v2/openmolspec-qm9s.zip)
+[Predict online](https://jiaqingxie.github.io/MindSpec.github.io/app/) · [Download paired benchmark and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/vibrational-forward-v2/openmolspec-qm9s.zip)
 
 Unzip the download, install the wheel with NumPy and SciPy, then run this command inside the extracted directory. Adding `--qm9s-fresh --portable-root /path/to/openmolspec-studio-portable` recomputes the four networks on the archived coordinates using the installed model runtime and original weights.
 
@@ -23,7 +23,7 @@ Unzip the download, install the wheel with NumPy and SciPy, then run this comman
 python -m openmolspec_bench run --tasks vibrational.forward --qm9s-bundle benchmark --limit 10000 --output qm9s-result.json
 ```
 
-The archive includes a transformed subset of QM9S by Zou et al., comprising the optimized coordinates, reconstructed reference spectra and OpenMolSpec predictions. [QM9S dataset](https://figshare.com/articles/dataset/QM9S_dataset/24235333) · [Underlying publication](https://doi.org/10.1038/s43588-023-00550-y) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+The archive includes a transformed subset of QM9S by Zou et al., comprising the optimized coordinates, reconstructed reference spectra and MindSpec predictions. [QM9S dataset](https://figshare.com/articles/dataset/QM9S_dataset/24235333) · [Underlying publication](https://doi.org/10.1038/s43588-023-00550-y) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## What goes in
 
@@ -137,7 +137,7 @@ Compare IR and Raman separately using cosine similarity and intensity MAE.
 [Notebook with executed figures](../notebooks/vibrational-forward.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks vibrational.forward --limit 8 --output results/vibrational-forward-new.json
 ```
 
@@ -169,7 +169,7 @@ $$L_{\rm tensor}=\sum_{q\in\{H_i,H_{ij},\partial\mu,\partial\alpha\}}\frac1{N_q}
 
 ## References
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

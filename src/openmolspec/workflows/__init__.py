@@ -1,1 +1,1 @@
-"""Composable OpenMolSpec data-production workflows."""
+"""Composable MindSpec data-production workflows."""

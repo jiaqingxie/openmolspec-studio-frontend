@@ -36,7 +36,7 @@ def primary_navigation(st):
 
 
 def dataset_page(st):
-    st.title("Data · OpenMolSpec v1.0")
+    st.title("Data · MindSpec v1.0")
     root = Path(__file__).resolve().parents[1]
     st.link_button("Browse sources, distributions and splits", documentation_url()+"data/index.html")
     for slug, label in [("nmr", "NMR"), ("ms", "MS"), ("vibrational", "IR / Raman"), ("multimodal", "Multimodal")]:
@@ -47,9 +47,9 @@ def dataset_page(st):
     st.write("获取原始数据与输入模板；下载后请保留来源、划分、单位和许可信息。")
     distribution = os.environ.get("OPENMOLSPEC_DATASET_URL")
     if distribution:
-        st.link_button("Download OpenMolSpec dataset", distribution)
+        st.link_button("Download MindSpec dataset", distribution)
     else:
-        st.info("OpenMolSpec 完整数据的公共下载地址尚未配置。以下为已知原始分发入口。")
+        st.info("MindSpec 完整数据的公共下载地址尚未配置。以下为已知原始分发入口。")
     for label, url in [("MassSpecGym · experimental MS/MS", "https://huggingface.co/datasets/roman-bushuiev/MassSpecGym"),
                        ("NMRNet · datasets and frozen weights", "https://zenodo.org/records/19142375"),
                        ("GLACIER / ICEBERG · pretrained model releases", "https://github.com/coleygroup/ms-pred"),

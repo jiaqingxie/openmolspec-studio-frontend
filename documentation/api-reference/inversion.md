@@ -4,4 +4,4 @@ orphan: true
 
 # API reference
 
-[OpenMolSpec API reference](module-inversion.md)
+[MindSpec API reference](module-inversion.md)

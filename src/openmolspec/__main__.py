@@ -1,4 +1,4 @@
-"""Run the OpenMolSpec data pipeline with ``python -m openmolspec``."""
+"""Run the MindSpec data pipeline with ``python -m openmolspec``."""
 
 from .cli import main
 

@@ -6,8 +6,8 @@ def training_section(task,en):
     if not task.enabled:return ''
     title='## Call and adapt this model' if en else '## 调用模型与微调'
     if id_ == 'nmr.hsqc.transpeaknet':
-        intro = ('From the OpenMolSpec source checkout, install the HSQC dependencies and get the frozen author release.' if en else
-                 '在 OpenMolSpec 源码目录中安装 HSQC 依赖，并下载作者发布的代码、权重和测试集。')
+        intro = ('From the MindSpec source checkout, install the HSQC dependencies and get the frozen author release.' if en else
+                 '在 MindSpec 源码目录中安装 HSQC 依赖，并下载作者发布的代码、权重和测试集。')
         commands = """python -m pip install -e '.[hsqc]'
 git clone https://github.com/siriusxiao62/2dNMR.git
 git -C 2dNMR checkout 2e93db82a9d627ac01109474e9b6e594065e3d56

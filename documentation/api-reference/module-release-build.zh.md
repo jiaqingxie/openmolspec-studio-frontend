@@ -1,6 +1,6 @@
 # openmolspec.release.build
 
-Build a frozen, leakage-safe and publication-ready OpenMolSpec release.
+Build a frozen, leakage-safe and publication-ready MindSpec release.
 
 | Name | Description |
 | --- | --- |

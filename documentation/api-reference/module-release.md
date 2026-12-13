@@ -1,6 +1,6 @@
 # openmolspec.release
 
-Versioned OpenMolSpec release construction utilities.
+Versioned MindSpec release construction utilities.
 
 | Name | Description |
 | --- | --- |

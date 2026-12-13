@@ -4,7 +4,7 @@ Generate structures from molecular spectra.
 
 ## Structure generation without a formula
 
-The default OpenMolSpec route takes only calculated IR and Raman intensities. A shift estimator fitted on 11,632 connectivities predicts H and C shift counts and positions for the frozen structure decoder. On 24 development molecules it recovered 3 structures at rank 1. Updating the decoder output weights recovered 0/24, as did the frozen decoder with empty NMR inputs. On a separate 24-molecule confirmation set, estimated shifts recovered 2/24 at rank 1, 5/24 in the first three and 6/24 in the first five. The frozen baseline recovered 0/24 at all three cutoffs. All scores compare canonical molecular structures without stereochemistry.
+The default MindSpec route takes only calculated IR and Raman intensities. A shift estimator fitted on 11,632 connectivities predicts H and C shift counts and positions for the frozen structure decoder. On 24 development molecules it recovered 3 structures at rank 1. Updating the decoder output weights recovered 0/24, as did the frozen decoder with empty NMR inputs. On a separate 24-molecule confirmation set, estimated shifts recovered 2/24 at rank 1, 5/24 in the first three and 6/24 in the first five. The frozen baseline recovered 0/24 at all three cutoffs. All scores compare canonical molecular structures without stereochemistry.
 
 ```python
 from openmolspec.model import Vib2Mol
@@ -18,7 +18,7 @@ The example figure and original evaluation table below use the earlier empty-NMR
 
 ## Xinyu Lu’s released dual-spectrum model
 
-The released VB-Mols MMM decoder takes IR, Raman and an independently supplied molecular formula. With 10 beams, the first candidate matched 24 of 24 sampled VB-Mols test structures and 0 of 24 sampled OpenMolSpec structures. Both panels use canonical SMILES with stereochemistry removed. [Author’s implementation](https://github.com/X1nyuLu/vib2mol)
+The released VB-Mols MMM decoder takes IR, Raman and an independently supplied molecular formula. With 10 beams, the first candidate matched 24 of 24 sampled VB-Mols test structures and 0 of 24 sampled MindSpec structures. Both panels use canonical SMILES with stereochemistry removed. [Author’s implementation](https://github.com/X1nyuLu/vib2mol)
 
 ```python
 from openmolspec.model import Vib2Mol
@@ -102,7 +102,7 @@ Report top-k accuracy for generation, and Recall@k/MRR for ranking.
 [Notebook with executed figures](../notebooks/vibrational-generation.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks vibrational.generation --limit 8 --output results/vibrational-generation-new.json
 ```
 
@@ -130,7 +130,7 @@ $$L_{\rm retrieval}=L_{\rm contrastive}+L_{\rm matching},\qquad L_{\rm generatio
 
 ## References
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

@@ -26,48 +26,48 @@ class ReadTheDocsPublicationTests(unittest.TestCase):
 
     def test_project_name_collision_does_not_modify_another_repository(self):
         client = Mock()
-        client.projects.return_value = [{"name": "OpenMolSpec", "slug": "openmolspec",
+        client.projects.return_value = [{"name": "MindSpec", "slug": "openmolspec",
                                          "repository": {"url": "https://github.com/example/other"}}]
         with self.assertRaisesRegex(publish.PublicationError, "another repository"):
-            publish.configure(client, "OpenMolSpec")
+            publish.configure(client, "MindSpec")
         client.request.assert_not_called()
 
     def test_existing_project_is_reused_and_configured(self):
         client = Mock()
-        project = {"name": "OpenMolSpec", "slug": "openmolspec",
+        project = {"name": "MindSpec", "slug": "openmolspec",
                    "repository": {"url": publish.REPOSITORY}, "default_branch": "main"}
         client.projects.return_value = [project]
         client.request.side_effect = [None, dict(project, default_branch=publish.BRANCH,
                                                 default_version="latest",
                                                 readthedocs_yaml_path=".readthedocs.yaml")]
         with contextlib.redirect_stdout(io.StringIO()):
-            endpoint, _ = publish.configure(client, "OpenMolSpec")
+            endpoint, _ = publish.configure(client, "MindSpec")
         self.assertEqual(endpoint, "/api/v3/projects/openmolspec/")
         self.assertEqual([c.args[0] for c in client.request.call_args_list], ["PATCH", "GET"])
 
     def test_canonical_name_is_selected_over_legacy_project_for_same_repository(self):
         client = Mock()
-        project = {"name": "OpenMolSpec", "slug": "openmolspec",
+        project = {"name": "MindSpec", "slug": "openmolspec",
                    "repository": {"url": publish.REPOSITORY},
                    "default_branch": publish.BRANCH, "default_version": "latest",
                    "readthedocs_yaml_path": ".readthedocs.yaml"}
-        client.projects.return_value = [dict(project, name="OpenMolSpec 1.0", slug="openmolspec-10"), project]
+        client.projects.return_value = [dict(project, name="MindSpec 1.0", slug="openmolspec-10"), project]
         client.request.return_value = project
         with contextlib.redirect_stdout(io.StringIO()):
-            endpoint, _ = publish.configure(client, "OpenMolSpec")
+            endpoint, _ = publish.configure(client, "MindSpec")
         self.assertEqual(endpoint, "/api/v3/projects/openmolspec/")
         client.request.assert_called_once_with("GET", endpoint)
 
     def test_new_project_uses_returned_slug_and_release_configuration(self):
         client = Mock()
         client.projects.return_value = []
-        project = {"name": "OpenMolSpec", "slug": "openmolspec-2",
+        project = {"name": "MindSpec", "slug": "openmolspec-2",
                    "repository": {"url": publish.REPOSITORY}}
         client.request.side_effect = [project, None, dict(project,
             default_branch=publish.BRANCH, default_version="latest",
             readthedocs_yaml_path=".readthedocs.yaml")]
         with contextlib.redirect_stdout(io.StringIO()):
-            endpoint, _ = publish.configure(client, "OpenMolSpec")
+            endpoint, _ = publish.configure(client, "MindSpec")
         self.assertEqual(endpoint, "/api/v3/projects/openmolspec-2/")
         calls = client.request.call_args_list
         self.assertEqual(calls[0].args[:2], ("POST", "/api/v3/projects/"))

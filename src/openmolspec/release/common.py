@@ -1,4 +1,4 @@
-"""Shared helpers for versioned OpenMolSpec release construction."""
+"""Shared helpers for versioned MindSpec release construction."""
 
 from __future__ import annotations
 

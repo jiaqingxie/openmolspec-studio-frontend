@@ -527,13 +527,13 @@
   ],
   "request": {
     "kind": "agent",
-    "prompt": "这是槲皮素在 CD3OD 中测得的 ¹³C NMR。请用 OpenMolSpec Harness 校验输入并执行峰到碳原子的指认。请简要报告匹配峰数和未匹配峰；分别列出 115.0、115.6 和 147.8 ppm 的首选碳原子（使用工具的零基编号）与预测位移。请按匹配数和这三行数据作答，使用工具输出的原子编号。我们稍后再核对实验原子标签。\n{\"smiles\":\"O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12\",\"nucleus\":\"13C\",\"solvent\":\"CD3OD\",\"peaks_ppm\":[94.5,98.2,103.0,115.0,115.6,121.9,124.5,135.7,145.0,147.8,156.1,160.7,163.9,176.8]}"
+    "prompt": "这是槲皮素在 CD3OD 中测得的 ¹³C NMR。请用 MindSpec Harness 校验输入并执行峰到碳原子的指认。请简要报告匹配峰数和未匹配峰；分别列出 115.0、115.6 和 147.8 ppm 的首选碳原子（使用工具的零基编号）与预测位移。请按匹配数和这三行数据作答，使用工具输出的原子编号。我们稍后再核对实验原子标签。\n{\"smiles\":\"O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12\",\"nucleus\":\"13C\",\"solvent\":\"CD3OD\",\"peaks_ppm\":[94.5,98.2,103.0,115.0,115.6,121.9,124.5,135.7,145.0,147.8,156.1,160.7,163.9,176.8]}"
   },
   "provenance": {
     "provider": "OpenAI-compatible API",
     "base_url": "https://hapiopen.cc/v1",
     "model_requested": "deepseek-v4.1-flash",
-    "controller": "OpenMolSpec online_api.Service.agent",
+    "controller": "MindSpec online_api.Service.agent",
     "mcp": "python -m openmolspec.mcp",
     "enabled_tasks": [
       "nmr.assignment"

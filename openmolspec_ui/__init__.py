@@ -1,4 +1,4 @@
-"""OpenMolSpec Streamlit application helpers."""
+"""MindSpec Streamlit application helpers."""
 
 from .config import ModelAssets, discover_assets
 

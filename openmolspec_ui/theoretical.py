@@ -19,7 +19,7 @@ def harmonic_modes(
     positions_angstrom: np.ndarray,
     masses_amu: np.ndarray,
 ) -> HarmonicModes:
-    """Solve internal harmonic modes using OpenMolSpec's rigid-mode projection."""
+    """Solve internal harmonic modes using MindSpec's rigid-mode projection."""
     hessian = np.asarray(hessian_ev_angstrom2, dtype=np.float64)
     positions = np.asarray(positions_angstrom, dtype=np.float64)
     masses = np.asarray(masses_amu, dtype=np.float64)
@@ -120,7 +120,7 @@ def reconstruct_spectra(
     depolar: np.ndarray,
     *, qm9s_modes: bool = False,
 ) -> dict[str, Any]:
-    """Rebuild OpenMolSpec-style theoretical IR/Raman spectra from tensors."""
+    """Rebuild MindSpec-style theoretical IR/Raman spectra from tensors."""
     from ase.data import atomic_masses
     from openmolspec.core.constants import SPECTRUM_PARAMETERS
     from openmolspec.parsing.gaussian import lorentzian_broadening, raman_intensity

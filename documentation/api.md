@@ -1,6 +1,6 @@
 # Python SDK
 
-OpenMolSpec provides streaming datasets, spectroscopy model classes, training plans and benchmark runners. This guide explains how these interfaces fit together. Follow [Quick start](quickstart.md) for installation and your first prediction.
+MindSpec provides streaming datasets, spectroscopy model classes, training plans and benchmark runners. This guide explains how these interfaces fit together. Follow [Quick start](quickstart.md) for installation and your first prediction.
 
 ## Dataset objects
 
@@ -73,7 +73,7 @@ Use the H/C JSONL schema for `format="nmr_jsonl"`. For heteronuclear shifts, opt
 | `Vib2Mol` | Spectra → structures or candidate ranking | [openSpec](tasks/vibrational-generation-hc.md) |
 | `MSPredictor` | Molecule + acquisition conditions → MS/MS | [ms-pred](tasks/ms-forward-glacier.md) |
 
-Select each model’s dependencies through `python=`. This lets a lightweight OpenMolSpec client call the environment containing the author model implementation and its weights.
+Select each model’s dependencies through `python=`. This lets a lightweight MindSpec client call the environment containing the author model implementation and its weights.
 
 ### NMRNet
 
@@ -163,7 +163,7 @@ from openmolspec.task import list_tasks
 from openmolspec.benchmark import Benchmark
 
 print(list_tasks(group="nmr"))
-benchmark = Benchmark(workspace="/path/to/OpenMolSpec",
+benchmark = Benchmark(workspace="/path/to/MindSpec",
     python="/path/to/nmr-env/bin/python", alignment_checkpoint="alignment.pt", nmr_python="/path/to/nmr-env/bin/python")
 report = benchmark.run("nmr.retrieval.hc.s2m", datasets=["nmrspec_test"],
     limit=64, output="results/my-retrieval.json")
@@ -173,10 +173,10 @@ Use [Benchmarks](benchmarks.md) for task metrics and experiment configurations. 
 
 ## References
 
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Xu, F., Guo, W., Wang, F., Yao, L., Wang, H., Tang, F., Gao, Z., Zhang, L., E, W., Tian, Z.-Q., et al. Toward a unified benchmark and framework for deep learning-based prediction of nuclear magnetic resonance chemical shifts. Nature Computational Science 5, 292–300 (2025). doi:10.1038/s43588-025-00783-z. [Source](https://doi.org/10.1038/s43588-025-00783-z)
 - Yang, L., Yang, Z., Xie, J., Wang, Y., Gao, B., Fu, T., Wei, X., Sun, J., Wu, J., He, C., Li, Y. & Gu, Q. NMRTrans: Structure Elucidation from Experimental NMR Spectra via Set Transformers. arXiv:2602.10158 (2026). [Source](https://arxiv.org/abs/2602.10158)
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
 - Wang, R.-X., Wang, R. & Coley, C. W. GLACIER: Rethinking Mass Spectrum Prediction as an Object Detection Problem. NeurIPS 2026. arXiv:2606.29161 (2026). [Source](https://arxiv.org/abs/2606.29161)
 - Wang, R., Manjrekar, M., Mahjour, B., Avila-Pacheco, J., et al. Neural Spectral Prediction for Structure Elucidation with Tandem Mass Spectrometry. bioRxiv (2025). doi:10.1101/2025.05.28.656653. [Source](https://doi.org/10.1101/2025.05.28.656653)
 - NMRInversions.jl contributors. NMRInversions.jl: inversion of NMR relaxation and diffusion measurements. Software and theory documentation. Accessed 18 November 2026. [Source](https://github.com/aris-mav/NMRInversions.jl)

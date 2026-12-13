@@ -116,8 +116,8 @@ Start with a real saved example, then run a model when its external weights and 
 Use Python 3.11 or newer for the documentation environment. The public documentation follows the release branch below; the newer frontend on `main` has a different application layout.
 
 ```bash
-git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git
-cd openmolspec-studio-frontend
+git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git MindSpec
+cd MindSpec
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install -r requirements-docs-examples.txt
 ```
@@ -136,8 +136,8 @@ This command reads the actual 128-sample frozen gap predictions, recomputes MAE/
 文档环境使用 Python 3.11 或更新版本。线上手册对应下面的 release 分支；`main` 上较新的前端具有不同应用结构。
 
 ```bash
-git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git
-cd openmolspec-studio-frontend
+git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git MindSpec
+cd MindSpec
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install -r requirements-docs-examples.txt
 ```
@@ -169,7 +169,7 @@ PY
     text+=('Model runtimes are separate from the lightweight documentation environment. Install the original model dependencies in their own environments. See [dataset sources](datasets.md) and [model suitability](model-audit.md) before choosing a task. The expected workspace is:\n\n' if en else '模型运行环境与轻量文档环境分开。按模型作者的依赖建立独立环境；选择任务前先看[数据来源](datasets.md)和[模型适用性](model-audit.md)。工作区组织如下：\n\n')
     text+='''```text
 workspace/
-  OpenMolSpec/
+  MindSpec/
     studio/                     # this checkout
     data/align_eval/<dataset>/test.jsonl
     runs/<run-id>/best.pt        # existing NMR encoder/generator
@@ -180,7 +180,7 @@ workspace/
 ```bash
 python -m openmolspec_bench list
 python -m openmolspec_bench run \
-  --workspace /path/to/workspace/OpenMolSpec \
+  --workspace /path/to/workspace/MindSpec \
   --portable-root /path/to/workspace/openmolspec-studio-portable \
   --tasks vibrational.gap.ir_raman_hc \
   --limit 32 --sampling reservoir --seed 42 --device cpu \
@@ -191,7 +191,7 @@ python -m openmolspec_bench run \
     text+=('Run this command with a Python interpreter containing the original model dependencies. The complete-input task needs IR, Raman and both H/C channels with the checkpoint reference. Each output path must be new. `--limit` controls example count; it does not train or change the model.\n\nFor NMR assignment, explicitly select the dataset, model root and NMR runtime:\n\n' if en else '使用已装好原模型依赖的 Python 执行上面的命令。完整输入任务需要 IR、Raman、H/C 及相容参考。输出文件必须是新路径。`--limit` 只控制样本数，不会训练或改变模型。\n\n运行 NMR 指认时，还要明确数据集、模型目录和 NMR 专用 Python：\n\n')
     text+='''```bash
 python -m openmolspec_bench run \
-  --workspace /path/to/workspace/OpenMolSpec \
+  --workspace /path/to/workspace/MindSpec \
   --models-root /path/to/workspace/models \
   --nmr-python /path/to/nmr-runtime/bin/python \
   --tasks nmr.assignment --datasets nmrspec_test \
@@ -215,12 +215,12 @@ python -m openmolspec_bench run \
 def datasets_page(en):
     d=json.loads((ROOT/'documentation/assets/dataset_audit.json').read_text())
     text=('# Datasets: contents, scale and provenance\n\n' if en else '# 数据集：内容、规模与来源\n\n')
-    text+=('OpenMolSpec brings together experimental spectra curated from OpenDataLab / WanJuan, calculated spectra produced by the team, and externally maintained benchmarks. The OpenDataLab-derived corpus is experimental, as confirmed by the project owner; curation does not imply that our team performed the original measurements. A locally prepared file is not automatically a dataset created by us. Counts below use explicit units and verification scopes.\n\n' if en else 'OpenMolSpec 包括从 OpenDataLab / WanJuan 清洗整理的实验谱、团队构建的计算谱，以及接入的外部基准。项目负责人已明确 OpenDataLab 这条数据主线来自实验测量；团队贡献是清洗整理，不是原始测量。本地整理的文件不会自动变成“我们自建的数据”。下列数字均标明计数单位和核验范围。\n\n')
-    text+=('## 1. OpenMolSpec calculated data\n\nThe documented frozen-candidate release contains **1,158,074 full molecules** deduplicated by full InChIKey, **1,030,780 aligned molecules** with IR/Raman/NMR, and **32,333,251 optimization trajectory frames** with energies/forces. Frames are not additional molecules. These are release-snapshot figures from the project data description; the full release files are not mounted in this workspace and were not independently recounted here.\n\n' if en else '## 1. OpenMolSpec 自建计算数据\n\n项目冻结候选版本记录：按完整 InChIKey 去重的 **1,158,074 个 full 分子**，同时具有 IR/Raman/NMR 的 **1,030,780 个 align 分子**，以及带能量/力的 **32,333,251 个优化轨迹帧**。轨迹帧不能另算成分子。以上是项目数据说明中的版本快照；当前工作区未挂载完整 release 文件，因此本次没有把这些总量重新全盘计数。\n\n')
+    text+=('MindSpec brings together experimental spectra curated from OpenDataLab / WanJuan, calculated spectra produced by the team, and externally maintained benchmarks. The OpenDataLab-derived corpus is experimental, as confirmed by the project owner; curation does not imply that our team performed the original measurements. A locally prepared file is not automatically a dataset created by us. Counts below use explicit units and verification scopes.\n\n' if en else 'MindSpec 包括从 OpenDataLab / WanJuan 清洗整理的实验谱、团队构建的计算谱，以及接入的外部基准。项目负责人已明确 OpenDataLab 这条数据主线来自实验测量；团队贡献是清洗整理，不是原始测量。本地整理的文件不会自动变成“我们自建的数据”。下列数字均标明计数单位和核验范围。\n\n')
+    text+=('## 1. MindSpec calculated data\n\nThe documented frozen-candidate release contains **1,158,074 full molecules** deduplicated by full InChIKey, **1,030,780 aligned molecules** with IR/Raman/NMR, and **32,333,251 optimization trajectory frames** with energies/forces. Frames are not additional molecules. These are release-snapshot figures from the project data description; the full release files are not mounted in this workspace and were not independently recounted here.\n\n' if en else '## 1. MindSpec 自建计算数据\n\n项目冻结候选版本记录：按完整 InChIKey 去重的 **1,158,074 个 full 分子**，同时具有 IR/Raman/NMR 的 **1,030,780 个 align 分子**，以及带能量/力的 **32,333,251 个优化轨迹帧**。轨迹帧不能另算成分子。以上是项目数据说明中的版本快照；当前工作区未挂载完整 release 文件，因此本次没有把这些总量重新全盘计数。\n\n')
     text+='| Aligned split | Molecules in release snapshot |\n| --- | ---: |\n| Train | 1,000,000 |\n| Validation | 10,390 |\n| Test | 20,390 |\n\n'
     r=next(r for r in d['datasets'] if r['id']=='openspec_test')
     text+=(f'The local test LMDB **was fully scanned**: {r["records"]:,} records and {r["unique_canonical_isomeric_smiles"]:,} distinct RDKit canonical isomeric SMILES. The stored-model representation and identity definition differ from the release InChIKey counts; these two numbers must not be substituted for each other. There are 20,388 H+C records and two C-only records. All 20,390 contain IR and Raman arrays.\n\n' if en else f'本次**完整扫描**了本地测试 LMDB：实际有 **{r["records"]:,} 条记录**、**{r["unique_canonical_isomeric_smiles"]:,} 个不同的 RDKit 规范异构 SMILES**。模型文件中的表示及身份口径与 release 的 InChIKey 口径不同，二者不能互换。20,388 条同时具有 H/C，另有 2 条仅含 C；20,390 条都包含 IR 与 Raman 数组。\n\n')
-    text+='![OpenMolSpec test distribution](assets/gallery/dataset-openspec-test.png)\n\n'
+    text+='![MindSpec test distribution](assets/gallery/dataset-openspec-test.png)\n\n'
     text+=('The source labels (QM9, ZINC, SDBS, etc.) identify the original molecular libraries. IR/Raman/NMR observables in this LMDB are calculated; a source label does not turn them into experimental spectra.\n\n| Field | Shape / unit / meaning |\n| --- | --- |\n| `sample_id`, `source_dataset`, `inchikey` | Record identity, molecular-library origin, stored structural identifier |\n| `ir`, `raman` | 1024 normalized values per channel; 400–4000 cm⁻¹ |\n| `nmr_h_shifts_ppm`, `nmr_c_shifts_ppm` | Variable-length per-atom ppm arrays; unassigned, no J splitting |\n| `nmr_reference_id` | Reference convention required to match the checkpoint |\n| `gap`, `homo`, `lumo`, `energy` | Stored quantum-chemical quantities; gap in Hartree, converted once to eV for evaluation |\n\n' if en else 'QM9、ZINC、SDBS 等 source 标签表示原始分子库来源。这份 LMDB 的 IR/Raman/NMR 观测量是计算得到的，不能因为来源叫 SDBS 或 NISTIR 就称为实测谱。\n\n| 字段 | 形状 / 单位 / 含义 |\n| --- | --- |\n| `sample_id`、`source_dataset`、`inchikey` | 记录 ID、原分子库来源、保存的结构标识 |\n| `ir`、`raman` | 每通道 1024 个归一化值；400–4000 cm⁻¹ |\n| `nmr_h_shifts_ppm`、`nmr_c_shifts_ppm` | 变长逐原子 ppm 数组；未指认，不含 J 裂分 |\n| `nmr_reference_id` | 必须与 checkpoint 一致的参考约定 |\n| `gap`、`homo`、`lumo`、`energy` | 保存的量化性质；gap 原单位 Hartree，评测时仅转换一次为 eV |\n\n')
     text+=('## 2. Team-curated experimental NMR from OpenDataLab / WanJuan\n\nThis experimental corpus is curated from OpenDataLab / WanJuan patent measurements. Original measurements and citations remain attributable to their sources. The public provider version and redistribution scope still require release-level verification. The standard-InChI view has **2,680,271 identities**: 2,174,218 train, 250,984 validation and 255,069 test. It preserves **2,722,790 H records** and **252,158 C records**; one molecule can have several measurements. Counts come from the existing complete-corpus verification report, whose digest is included in this audit.\n\n' if en else '## 2. OpenDataLab / WanJuan：团队整理的实验 NMR\n\n这条实验数据主线来自 OpenDataLab / WanJuan 专利测量，团队负责清洗和整理，原始测量及引用仍归属其来源。正式发布还需核实提供方版本和可再分发范围。standard-InChI 视图有 **2,680,271 个结构身份**：训练 2,174,218、验证 250,984、测试 255,069。保留 **2,722,790 条 H 记录**和 **252,158 条 C 记录**，一个分子可能有多条测量。这些数字来自已有的全库核验报告，报告哈希也保存在本次审计中。\n\n')
     text+='![Patent corpus split and modality distribution](assets/gallery/dataset-patent-corpus.png)\n\n'
@@ -238,7 +238,7 @@ def datasets_page(en):
     text+='![External NMRExp nuclei](assets/gallery/dataset-nmrexp-nuclei.png)\n\n'
     text+=('MassSpecGym is an external dataset. Our GLACIER/ICEBERG evaluation selected 32 distinct molecules and scored 31 spectra per model, skipping one missing-condition record. Those 31 are a small evaluated subset, not the dataset size.\n\n## Access and reproducibility\n\n' if en else 'MassSpecGym 是外部数据。本项目 GLACIER/ICEBERG 实验选择 32 个不同分子，每个模型评分 31 条谱，因条件缺失跳过 1 条。31 只是实际评测子集大小，不是全数据量。\n\n## 获取与复现\n\n')
     text+='- [MassSpecGym original distribution](https://huggingface.co/datasets/roman-bushuiev/MassSpecGym)\n- [NMRNet data / weights](https://zenodo.org/records/19142375)\n- [NMRNet++ data / weights](https://zenodo.org/records/18232165)\n- [This audit: counts, histograms, schemas, file hashes and real examples](assets/dataset_audit.json)\n\n'
-    text+=('A verified public full OpenMolSpec release URL is not available here yet. The downloadable audit and task examples are available now; they do not replace full data distribution. Public redistribution must follow the original sources. Our computed release snapshot, curated patent view and external evaluation subsets overlap conceptually and must not be summed into a single "total molecules" number.\n' if en else '这里尚无经过验证的 OpenMolSpec 完整公开数据下载地址。当前可下载审计统计和任务真实示例，但它们不等于完整数据发布。数据分发应遵循原始来源要求。计算数据版本、专利整理视图和外部评测子集有不同口径及父子关系，不能简单相加成一个“总分子数”。\n')
+    text+=('A verified public full MindSpec release URL is not available here yet. The downloadable audit and task examples are available now; they do not replace full data distribution. Public redistribution must follow the original sources. Our computed release snapshot, curated patent view and external evaluation subsets overlap conceptually and must not be summed into a single "total molecules" number.\n' if en else '这里尚无经过验证的 MindSpec 完整公开数据下载地址。当前可下载审计统计和任务真实示例，但它们不等于完整数据发布。数据分发应遵循原始来源要求。计算数据版本、专利整理视图和外部评测子集有不同口径及父子关系，不能简单相加成一个“总分子数”。\n')
     return text
 
 
@@ -259,7 +259,7 @@ def assessment(task,en):
     if id_=='vibrational.forward':return ('Correct Xinyu Hessian/response route and paired geometry. Two examples demonstrate execution only; evaluate a held-out geometry set before adaptation.' if en else '使用正确的 Xinyu Hessian/response 路径及成对几何。两例只证明流程执行；先做独立构象集评测。')
     if '.gap.' in id_ and not id_.endswith('_hc'):return ('Dedicated IR, Raman and dual-spectrum regressors achieved 0.382, 0.318 and 0.288 eV MAE on 3,381 reserved connectivities. The training-mean baseline gave 0.749 eV.' if en else 'IR、Raman 和双谱专用回归模型在 3,381 个留出连通结构上的 MAE 为 0.382、0.318 和 0.288 eV，训练均值基线为 0.749 eV。')
     if id_ in ('vibrational.retrieval','spectroscopy.reranking'):return ('Among 1,024 candidates with the reference included, the released dual-spectrum checkpoint ranked 1/64 first and the project checkpoint ranked 0/64 first. Rescoring the top 16 preserved both counts.' if en else '1,024 个候选含真结构，原作者双谱权重和项目权重仅给 IR+Raman 时分别命中 1/64、0/64。对前 16 名做 ITM 重排后命中数相同。')
-    if id_=='vibrational.generation':return ('With a supplied formula, Xinyu Lu’s dual-spectrum decoder recovered 24/24 VB-Mols structures and 0/24 OpenMolSpec structures. See the task page for formula-free adaptation and disjoint test panels.' if en else '给定分子式时，Xinyu 的双谱模型在 VB-Mols 命中 24/24，在 OpenMolSpec 命中 0/24。任务页另列无分子式适配和独立评测。')
+    if id_=='vibrational.generation':return ('With a supplied formula, Xinyu Lu’s dual-spectrum decoder recovered 24/24 VB-Mols structures and 0/24 MindSpec structures. See the task page for formula-free adaptation and disjoint test panels.' if en else '给定分子式时，Xinyu 的双谱模型在 VB-Mols 命中 24/24，在 MindSpec 命中 0/24。任务页另列无分子式适配和独立评测。')
     if '.gap.' in id_:return ('Complete inputs and units are aligned; 0.131446 eV MAE beats the 0.899940 eV mean baseline on 128 samples. Broader independent evaluation is the next step, not immediate fine-tuning.' if en else '完整输入和单位已对齐；128 样本 MAE 0.131446 eV，优于均值基线 0.899940 eV。下一步是更大独立评测，无证据要求立即微调。')
     if '.generation' in id_:return ('On the initial 64-query panel, preserving decoded order gave 48 first-place hits and ITM gave 44. Both orders achieved 14/24 on a second panel.' if en else '原 64 个查询保留解码顺序命中 48 个第一名，ITM 命中 44 个。另 24 个独立查询上两种排序都命中 14 个第一名。')
     return ('In the 1,024-candidate library, all four spectral inputs ranked 63/64 references first and ITM rescoring of the top 16 ranked 64/64 first. All queries had their reference in the library.' if en else '在 1,024 个候选中给四个谱通道时，嵌入检索第一名命中 63/64，前 16 名 ITM 重排命中 64/64。每个查询的真结构都在库内。')

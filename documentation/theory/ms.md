@@ -16,7 +16,7 @@ The [isotope tutorial](../notebooks/theory-ms-isotopes.ipynb) normalizes a carbo
 
 MS/MS selects a precursor and records product ions after activation. Fragmentation depends on molecular graph, charge localization, adduct, collision energy, instrument and acquisition mode. Relative intensities can change substantially across conditions. Numerical energy values from different instrument conventions are not automatically equivalent.
 
-GLACIER and ICEBERG in OpenMolSpec require explicit acquisition inputs. MAGMa proposes mass-compatible fragments on a specified graph. A fragment mass match supports a candidate explanation; multiple pathways or isomers may remain possible.
+GLACIER and ICEBERG in MindSpec require explicit acquisition inputs. MAGMa proposes mass-compatible fragments on a specified graph. A fragment mass match supports a candidate explanation; multiple pathways or isomers may remain possible.
 
 ## Comparing spectra
 

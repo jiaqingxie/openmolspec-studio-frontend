@@ -1,6 +1,6 @@
 # openmolspec.cli
 
-OpenMolSpec staged data-production entry point.
+MindSpec staged data-production entry point.
 
 | Name | Description |
 | --- | --- |

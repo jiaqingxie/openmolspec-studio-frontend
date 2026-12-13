@@ -67,7 +67,7 @@ def nmr_examples(dataset, weights):
                 observed=measured, predicted=[s['predicted_ppm'] for s in aligned['sites']],
                 source='nmrshiftdb2', source_id=f'{key} / {line_num}', source_url='https://nmrshiftdb.nmr.uni-koeln.de/',
                 dataset_sha256=manifest['output_sha256'], record_line=line_num, split='test',
-                model='OpenMolSpec assigned-site predictor', weights=model.config, reference=reference,
+                model='MindSpec assigned-site predictor', weights=model.config, reference=reference,
                 matched=[{'obs':a['observed_ppm'],'pred':a['predicted_ppm'],'atoms':a['atom_indices']}
                          for a in aligned['assignments']], tolerance=tolerance))
             seen.add((nucleus,key))

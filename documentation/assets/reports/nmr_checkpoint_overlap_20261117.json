@@ -29,13 +29,13 @@
   },
   "models": {
     "align": {
-      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
       "run_id": "f90bd7f743574d18a7f72ae72ce95e59",
       "checkpoint_sha256": "94e8cf0b1b53863f8909e4eb1317bd5dfbdf396a435cfead0d25d15403fd9f15",
       "initialization_checkpoint": null,
       "splits": {
         "train": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/mix_align_v2/train.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/mix_align_v2/train.jsonl",
           "sha256": "8b9b6e4c06c379c973e462a9ba79b86f25c37e9e0d10681f3e6078449b98b5e4",
           "checkpoint_recorded_sha256": "8b9b6e4c06c379c973e462a9ba79b86f25c37e9e0d10681f3e6078449b98b5e4",
           "checkpoint_fingerprint_matches": true,
@@ -66,7 +66,7 @@
           }
         },
         "val": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/mix_align_v2/val.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/mix_align_v2/val.jsonl",
           "sha256": "af3e008a5fb67fceeffa9a6042dc643768e379e4a760949ad158f11b1a61414a",
           "checkpoint_recorded_sha256": "af3e008a5fb67fceeffa9a6042dc643768e379e4a760949ad158f11b1a61414a",
           "checkpoint_fingerprint_matches": true,
@@ -99,13 +99,13 @@
       }
     },
     "generation_predecessor": {
-      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/aa2fea19535f4b4ab7f472c53480316b/best.pt",
+      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/aa2fea19535f4b4ab7f472c53480316b/best.pt",
       "run_id": "aa2fea19535f4b4ab7f472c53480316b",
       "checkpoint_sha256": "51870601f5e3dbd3c0453ddeb924c466778bfb8ee32c6e9bb19ad08633712838",
-      "initialization_checkpoint": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
+      "initialization_checkpoint": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/f90bd7f743574d18a7f72ae72ce95e59/best.pt",
       "splits": {
         "train": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/mix_align_v2/train.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/mix_align_v2/train.jsonl",
           "sha256": "8b9b6e4c06c379c973e462a9ba79b86f25c37e9e0d10681f3e6078449b98b5e4",
           "checkpoint_recorded_sha256": "8b9b6e4c06c379c973e462a9ba79b86f25c37e9e0d10681f3e6078449b98b5e4",
           "checkpoint_fingerprint_matches": true,
@@ -136,7 +136,7 @@
           }
         },
         "val": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/mix_align_v2/val.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/mix_align_v2/val.jsonl",
           "sha256": "af3e008a5fb67fceeffa9a6042dc643768e379e4a760949ad158f11b1a61414a",
           "checkpoint_recorded_sha256": "af3e008a5fb67fceeffa9a6042dc643768e379e4a760949ad158f11b1a61414a",
           "checkpoint_fingerprint_matches": true,
@@ -169,13 +169,13 @@
       }
     },
     "generate": {
-      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
+      "checkpoint": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/bebaecf2bca248f1a47eaa01f403002a/best.pt",
       "run_id": "bebaecf2bca248f1a47eaa01f403002a",
       "checkpoint_sha256": "a06cedbc201d2a4de8e7bece351884aca8c3b1aca68328bf487cd5a87a20f683",
-      "initialization_checkpoint": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/aa2fea19535f4b4ab7f472c53480316b/best.pt",
+      "initialization_checkpoint": "/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/aa2fea19535f4b4ab7f472c53480316b/best.pt",
       "splits": {
         "train": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/g1_all/train.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/g1_all/train.jsonl",
           "sha256": "d06c16ee1e21ba4e3d6fe7c5a8037211bedb05997bd4940646b15875f87cdfb7",
           "checkpoint_recorded_sha256": "bd2aa8f2f11f127462927b368569521f8ec0d38952955ef19bfd73b590f7e165",
           "checkpoint_fingerprint_matches": false,
@@ -206,7 +206,7 @@
           }
         },
         "val": {
-          "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/g1_all/val.jsonl",
+          "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/g1_all/val.jsonl",
           "sha256": "0d8d4db22df307431563d98ab301d7c5b6b76b587ef86c9b83774ece2973d3cf",
           "checkpoint_recorded_sha256": "0d8d4db22df307431563d98ab301d7c5b6b76b587ef86c9b83774ece2973d3cf",
           "checkpoint_fingerprint_matches": true,
@@ -240,7 +240,7 @@
     }
   },
   "generation_fingerprint_discrepancy": {
-    "checkpoint_digest_matches_other_file": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/data/g1_ne/train.jsonl",
+    "checkpoint_digest_matches_other_file": "/mnt/shared-storage-user/xiejiaqing/MindSpec/data/g1_ne/train.jsonl",
     "other_file_sha256": "bd2aa8f2f11f127462927b368569521f8ec0d38952955ef19bfd73b590f7e165",
     "matches_recorded_train_digest": true,
     "run_log_data_directory": "data/g1_all",

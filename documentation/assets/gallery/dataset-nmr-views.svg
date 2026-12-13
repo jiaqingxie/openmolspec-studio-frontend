@@ -350,7 +350,7 @@ z
    <text style="font-size: 9.2px; font-family: 'Arial'; text-anchor: start; fill: #6a7889" x="59.904" y="399.815988" transform="rotate(-0 59.904 399.815988)">Prepared evaluation views overlap other data and model-training files. These counts are not additive measures of new molecules.</text>
   </g>
   <g id="text_23">
-   <text style="font-weight: 700; font-size: 9px; font-family: 'Arial'; text-anchor: start; fill: #20334b" x="59.904" y="421.2" transform="rotate(-0 59.904 421.2)">OpenMolSpec</text>
+   <text style="font-weight: 700; font-size: 9px; font-family: 'Arial'; text-anchor: start; fill: #20334b" x="59.904" y="421.2" transform="rotate(-0 59.904 421.2)">MindSpec</text>
   </g>
   <g id="text_24">
    <text style="font-size: 9px; font-family: 'Arial'; text-anchor: end; fill: #6a7889" x="880.128" y="421.2" transform="rotate(-0 880.128 421.2)">Recorded results</text>

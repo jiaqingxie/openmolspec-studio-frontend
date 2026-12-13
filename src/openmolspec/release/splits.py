@@ -1,4 +1,4 @@
-"""Scaffold-disjoint official train/validation/test splits for OpenMolSpec."""
+"""Scaffold-disjoint official train/validation/test splits for MindSpec."""
 
 from __future__ import annotations
 

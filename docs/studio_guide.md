@@ -1,6 +1,6 @@
-# OpenMolSpec Studio
+# MindSpec Studio
 
-OpenMolSpec Studio 是面向当前仓库数据与模型的精简 Streamlit 前端。它参考
+MindSpec Studio 是面向当前仓库数据与模型的精简 Streamlit 前端。它参考
 `git@github.com:X1nyuLu/ramancloud-alpha.git` 的分子输入与谱图交互，但只保留四个工作流：
 
 - 三维构象 → IR / Raman / ¹H NMR / ¹³C NMR；
@@ -8,7 +8,7 @@ OpenMolSpec Studio 是面向当前仓库数据与模型的精简 Streamlit 前�
 - 理论 IR / Raman / 可选计算 H/C NMR → HOMO–LUMO gap；
 - 理论光谱 → Vib2Mol 分子结构候选。
 
-本应用只面向 OpenMolSpec **理论计算光谱域**。IR/Raman 来自量化频率计算标签及其固定
+本应用只面向 MindSpec **理论计算光谱域**。IR/Raman 来自量化频率计算标签及其固定
 展宽流程，H/C NMR 是 TMS 参考的计算化学位移；不使用实验光谱训练结果或将实验谱与
 理论谱混合。数据记录中的 `source_dataset` 表示分子身份来源，不表示页面读取了该来源的
 实验谱图。
@@ -45,7 +45,7 @@ OPENMOLSPEC_DEVICE=cpu .venv/bin/streamlit run app.py
 
 理论 IR / Raman 文件可以是一列强度，也可以是两列 `wavenumber, intensity`。两列文件需要覆盖
 400–4000 cm⁻¹ 中至少两个点。应用会排序、去重、线性插值为 1024 点，并按单条谱图、
-单模态执行 min–max 归一化，与 OpenMolSpec benchmark 保持一致。
+单模态执行 min–max 归一化，与 MindSpec benchmark 保持一致。
 
 ¹H / ¹³C NMR 输入为 ppm 峰位列表，可用逗号、空格或换行分隔。分子结构支持 Ketcher
 二维绘制、SMILES 和 XYZ；绘制结果会转换为 SMILES，再由 RDKit 生成并优化三维构象。
@@ -62,9 +62,9 @@ OPENMOLSPEC_DEVICE=cpu .venv/bin/streamlit run app.py
 
 理论 IR/Raman 重建先将 Hi/Hij 装配为完整 Cartesian Hessian，质量加权并几何移除平移与
 转动自由度，求解正则模；随后把预测的 `∂μ/∂R` 和 `∂α/∂R` 投影到各振动模，得到 IR 与
-Raman activity。最终沿用 OpenMolSpec 的 `0.965` 频率缩放、400–4000 cm⁻¹ / 1024 点网格、
+Raman activity。最终沿用 MindSpec 的 `0.965` 频率缩放、400–4000 cm⁻¹ / 1024 点网格、
 IR 20 cm⁻¹ 与 Raman 12 cm⁻¹ Lorentz 展宽，以及 298 K、532 nm Raman 强度约定。输出按
-OpenMolSpec benchmark 的 per-record/per-modality min–max 规则归一化。该流程是 1M 理论模型
+MindSpec benchmark 的 per-record/per-modality min–max 规则归一化。该流程是 1M 理论模型
 的代理推理，不会在网页请求期间启动 Gaussian。
 
 检索的 CPU 回退同样使用 NMR：¹H 与 ¹³C 分别采用适合其化学位移尺度的双向高斯峰集合

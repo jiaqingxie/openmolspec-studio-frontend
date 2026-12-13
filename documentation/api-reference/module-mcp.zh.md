@@ -4,7 +4,7 @@ MCP stdio tools backed by the same Spectra Harness used in Python.
 
 | Name | Description |
 | --- | --- |
-| {py:func}`openmolspec.mcp.create_server` | Create the OpenMolSpec MCP server and register its spectroscopy tools. |
+| {py:func}`openmolspec.mcp.create_server` | Create the MindSpec MCP server and register its spectroscopy tools. |
 | {py:func}`openmolspec.mcp.main` | Start the ``openmolspec-mcp`` stdio service. |
 
 ```{eval-rst}
@@ -12,7 +12,7 @@ MCP stdio tools backed by the same Spectra Harness used in Python.
 
 .. py:function:: create_server()
 
-   Create the OpenMolSpec MCP server and register its spectroscopy tools.
+   Create the MindSpec MCP server and register its spectroscopy tools.
 
    :returns: Server exposing ``spectra_tasks``, ``spectra_datasets``,
              ``spectra_validate`` and ``spectra_predict``. Prediction and validation

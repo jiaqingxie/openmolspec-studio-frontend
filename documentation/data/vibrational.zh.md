@@ -21,7 +21,7 @@ spectrum = data["train"].head(1)[0]
 print(spectrum["wavenumber_cm1"])
 ```
 
-## OpenMolSpec 计算测试视图
+## MindSpec 计算测试视图
 
 openSpec 测试视图包含 20,390 条记录。每条提供 400–4,000 cm⁻¹ 网格上的 1,024 点 IR 与 Raman 强度、分子结构和性质目标。H/C 位移保留权重对应的参考标识。LMDB 中能隙单位为 Hartree，乘一次 27.211386245988 得到 eV；`GapModel.predict` 返回 eV。
 
@@ -42,4 +42,4 @@ print(len(record["ir"]), len(record["raman"]))  # 1024 1024
 - OpenDataLab. WanJuan MolSpectra, version 1.0.3. Experimental molecular spectroscopy dataset. [Source](https://opendatalab.com/)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)

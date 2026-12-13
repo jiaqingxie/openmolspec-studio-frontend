@@ -19,7 +19,7 @@ benchmark have been implemented.
 - Quick Start covers a first reproducible figure without model downloads,
   notebook execution, original model runtimes and result interpretation.
 - Dataset pages separate OpenDataLab / WanJuan experimental measurements curated
-  by the team, computed OpenMolSpec data and external benchmark sources.
+  by the team, computed MindSpec data and external benchmark sources.
 
 ## Evidence and scientific limits
 
@@ -29,7 +29,7 @@ cross-solvent, gap, vibrational-generation and conformer/spectrum results are
 retained with source hashes. No model training or fitted calibration was run.
 
 The data audit scanned all four local NMR evaluation files and the complete
-OpenMolSpec test LMDB. Parent experimental-corpus counts and full computed-release
+MindSpec test LMDB. Parent experimental-corpus counts and full computed-release
 counts retain their original summary/snapshot scope; they were not independently
 recounted from the full release in this update. OpenDataLab experimental provenance
 was clarified by the project owner. Provider versions, redistribution scope and

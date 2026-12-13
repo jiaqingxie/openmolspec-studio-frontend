@@ -90,7 +90,7 @@ def main() -> int:
             "--transpeaknet-source", str(ROOT / ".runtime/transpeaknet-source"),
             "--model-python", "/mnt/shared-storage-user/xiejiaqing/miniconda3/envs/nmr/bin/python",
             "--solution-python", "/mnt/shared-storage-user/xiejiaqing/miniconda3/envs/azr/bin/python",
-            "--assignment-model-root", "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/forward-tuning",
+            "--assignment-model-root", str(ROOT.parent / "runs/forward-tuning"),
         ]
         log_fh = log_path.open("w", encoding="utf-8")
         proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log_fh, stderr=subprocess.STDOUT)

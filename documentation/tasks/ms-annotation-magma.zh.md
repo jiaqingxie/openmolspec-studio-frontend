@@ -308,7 +308,7 @@ MAGMa 枚举分子图的碎片，并与实测峰的质量进行匹配。每条�
 [Notebook with executed figures](../notebooks/ms-annotation-magma.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks ms.annotation.magma --limit 8 --output results/ms-annotation-magma-new.json
 ```
 

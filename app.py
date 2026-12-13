@@ -31,7 +31,7 @@ from openmolspec_ui.portal import (OnlinePredictionService, primary_navigation, 
 
 
 st.set_page_config(
-    page_title="OpenMolSpec v1.0",
+    page_title="MindSpec v1.0",
     page_icon=str(Path(__file__).parent / "documentation/assets/brand/mark.svg"),
     layout="wide",
     initial_sidebar_state="expanded",
@@ -368,7 +368,7 @@ def structure_to_spectrum_page() -> None:
             width="stretch",
         )
         st.markdown(
-            '<div class="model-note">所有输出均对应 OpenMolSpec 理论计算域，不使用实验光谱。'
+            '<div class="model-note">所有输出均对应 MindSpec 理论计算域，不使用实验光谱。'
             "IR/Raman 由四个 1M EquiformerV3 模型依次预测 Hi、Hij、∂μ/∂R、∂α/∂R，"
             "再通过质量加权正则模、0.965 频率缩放和 Lorentz 展宽重建；H/C NMR 使用 1M 原子级模型。"
             "NMR 峰位尚未分配给实验峰，也不包含 J coupling。</div>",
@@ -381,7 +381,7 @@ def retrieval_page() -> None:
         page_hero(
             "02 / SPECTRAL RETRIEVAL",
             "输入理论谱图，发现候选分子",
-            "输入应来自 OpenMolSpec 同域理论计算；IR/Raman 与计算 H/C 位移共同用于 test set 分子库检索。",
+            "输入应来自 MindSpec 同域理论计算；IR/Raman 与计算 H/C 位移共同用于 test set 分子库检索。",
         ),
         unsafe_allow_html=True,
     )
@@ -495,7 +495,7 @@ def generation_page() -> None:
         page_hero(
             "04 / SPECTRUM TO GENERATION",
             "从理论光谱出发，生成分子结构",
-            "Vib2Mol 从 OpenMolSpec 理论 IR、Raman 与计算 H/C 位移生成结构，并由 matching head 重新排序。",
+            "Vib2Mol 从 MindSpec 理论 IR、Raman 与计算 H/C 位移生成结构，并由 matching head 重新排序。",
         ),
         unsafe_allow_html=True,
     )

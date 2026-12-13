@@ -27,7 +27,7 @@ def bar(label, n, base, new, units, axis):
 
 
 def page(n, body):
-    return f"<section><header><b>MindSpec</b>　／　模型评测<span>2026.12.13</span></header>{body}<footer>OpenMolSpec　·　高精度候选版　{read('release')['revision']}<span>{n} / 2</span></footer></section>"
+    return f"<section><header><b>MindSpec</b>　／　模型评测<span>2026.12.13</span></header>{body}<footer>MindSpec　·　高精度候选版　{read('release')['revision']}<span>{n} / 2</span></footer></section>"
 
 
 STYLE = """

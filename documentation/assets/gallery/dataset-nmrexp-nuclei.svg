@@ -747,7 +747,7 @@ L 880.128 354.888
    <text style="font-size: 9.2px; font-family: 'Arial'; text-anchor: start; fill: #6a7889" x="59.904" y="412.847988" transform="rotate(-0 59.904 412.847988)">External authors retain credit for the measurements and original curation. Nucleus-specific spectral records are not unique-molecule counts.</text>
   </g>
   <g id="text_25">
-   <text style="font-weight: 700; font-size: 9px; font-family: 'Arial'; text-anchor: start; fill: #20334b" x="59.904" y="435.24" transform="rotate(-0 59.904 435.24)">OpenMolSpec</text>
+   <text style="font-weight: 700; font-size: 9px; font-family: 'Arial'; text-anchor: start; fill: #20334b" x="59.904" y="435.24" transform="rotate(-0 59.904 435.24)">MindSpec</text>
   </g>
   <g id="text_26">
    <text style="font-size: 9px; font-family: 'Arial'; text-anchor: end; fill: #6a7889" x="880.128" y="435.24" transform="rotate(-0 880.128 435.24)">Recorded results</text>

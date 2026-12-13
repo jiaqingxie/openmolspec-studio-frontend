@@ -24,7 +24,7 @@
 [Evidence / 运行记录](../assets/examples/multispectral-spectrallm-generation.json) · [MCP](../harness/mcp.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks multispectral.spectrallm.generation --language-checkpoint /path/to/SpectraLLM_32B --language-data /path/to/QM9S.jsonl --device cuda --limit 8 --output results/multispectral-spectrallm-generation.json
+python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks multispectral.spectrallm.generation --language-checkpoint /path/to/SpectraLLM_32B --language-data /path/to/QM9S.jsonl --device cuda --limit 8 --output results/multispectral-spectrallm-generation.json
 ```
 
 [Model / 模型](https://github.com/OPilgrim/SpectraLLM)

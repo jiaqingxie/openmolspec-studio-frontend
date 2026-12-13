@@ -2,7 +2,7 @@
   "completed": true,
   "transport": "stdio",
   "server": {
-    "name": "OpenMolSpec v1.0",
+    "name": "MindSpec v1.0",
     "title": null,
     "version": "1.0",
     "description": null,

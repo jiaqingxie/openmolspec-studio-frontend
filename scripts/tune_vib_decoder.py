@@ -183,7 +183,7 @@ def fit(a):
             dict(
                 task="Formula-free dual-spectrum to SMILES",
                 parameter="Final linear map of the molecular decoder; selected by validation next-token cross entropy",
-                source="Connectivity-disjoint adaptation within packaged OpenMolSpec calculated spectra",
+                source="Connectivity-disjoint adaptation within packaged MindSpec calculated spectra",
                 base_sha256=digest,
                 lmdb_sha256=data_hash,
                 exclusions_sha256=exclusion_hash,

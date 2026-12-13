@@ -308,7 +308,7 @@ Report matched-peak coverage and mass errors in ppm.
 [Notebook with executed figures](../notebooks/ms-annotation-magma.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks ms.annotation.magma --limit 8 --output results/ms-annotation-magma-new.json
 ```
 

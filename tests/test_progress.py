@@ -25,7 +25,7 @@ class ProgressTest(unittest.TestCase):
         text = output.getvalue()
         self.assertEqual(values, [0, 1, 2])
         self.assertNotIn("\r", text)
-        self.assertIn("[OpenMolSpec] Manifest test: started", text)
+        self.assertIn("[MindSpec] Manifest test: started", text)
         self.assertIn("3/3 (100.0%)", text)
         self.assertIn("Manifest test: completed", text)
 

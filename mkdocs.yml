@@ -1,4 +1,4 @@
-site_name: OpenMolSpec v1.0
+site_name: MindSpec v1.0
 site_description: Pretrained spectroscopy tasks, reproducible evaluation, and online prediction
 site_url: !ENV [READTHEDOCS_CANONICAL_URL, 'http://localhost:8000/']
 repo_url: https://github.com/jiaqingxie/openmolspec-studio-frontend

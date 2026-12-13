@@ -105,13 +105,13 @@ The full ZIP gives one vote to each of 479 spectra. The author notebook gives on
 [Notebook with executed figures](../notebooks/nmr-hsqc-transpeaknet.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.hsqc.transpeaknet --transpeaknet-source /path/to/2dNMR --limit 8 --output results/nmr-hsqc-transpeaknet-new.json
 ```
 
 ## Call and adapt this model
 
-From the OpenMolSpec source checkout, install the HSQC dependencies and get the frozen author release.
+From the MindSpec source checkout, install the HSQC dependencies and get the frozen author release.
 
 ```bash
 python -m pip install -e '.[hsqc]'

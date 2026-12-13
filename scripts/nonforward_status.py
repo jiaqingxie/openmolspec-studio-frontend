@@ -139,7 +139,7 @@ for channel, item in refs.get("channels", {}).items():
 
 for label, file, score in [
     ("Xinyu 双谱+分子式 VB-Mols", "vib_generation_native_vbmols", "beam"),
-    ("Xinyu 双谱+分子式 OpenMolSpec", "vib_generation_native_dual_formula", "beam"),
+    ("Xinyu 双谱+分子式 MindSpec", "vib_generation_native_dual_formula", "beam"),
     ("双谱生成适配，无分子式", "vib_generation_dual_adapted24", "canonical_beam_order"),
     (
         "双谱解码器微调，无分子式",

@@ -170,7 +170,7 @@
 [Notebook with executed figures](../notebooks/nmr-assignment.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.assignment --limit 8 --output results/nmr-assignment-new.json
 ```
 

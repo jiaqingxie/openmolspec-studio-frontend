@@ -295,6 +295,13 @@
  }
  function openStructure(smiles,task='nmr.forward.13C'){
   if(busy)return false;
+  if(!workspace){
+   const spectrum=task==='vibrational.forward'?'IR / Raman':task==='ms.forward.glacier'?'MS/MS':task.split('.').pop()+' NMR';
+   const zh=document.documentElement.lang.startsWith('zh');
+   const prompt=zh?'请预测分子 '+smiles+' 的 '+spectrum+' 谱。':'Predict the '+spectrum+' spectrum of '+smiles+'.';
+   location.href='app/?prompt='+encodeURIComponent(prompt);
+   return true;
+  }
   window.mindspecStudio?.setStudioTab('workbench',{scroll:true});
   switchTab('structure');
   const selector=$('#tool-task'),input=$('#tool-smiles');
@@ -955,6 +962,7 @@
   }
   const response=el('div','tool-response');response.append(trace,output);workspace.append(form,response);if(name==='agent')showAvailability();
  }
+ if (!workspace) return;
  document.querySelectorAll('[data-tool-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.toolTab));switchTab('structure');
  async function loadLinkedExample(){
   if(busy)return;

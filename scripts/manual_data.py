@@ -48,7 +48,7 @@ def pages(en):
         '31P':t('Phosphorus chemical shifts and phosphorus-containing structures.','磷化学位移及含磷分子结构。')}
     text='# '+t('Data','数据')+'\n\n'
     text+=t('Use the dataset interface to load experimental measurements and calculated spectra. This guide describes the cleaned data, their fields, experimental conditions and train/validation/test files.\n\n','通过统一的数据接口加载实验测量与计算光谱。本节介绍清洗后可用的数据、字段、实验条件，以及训练、验证和测试文件。\n\n')
-    text+='## '+t('OpenMolSpec experimental collection','OpenMolSpec 实验数据集')+'\n\n'
+    text+='## '+t('MindSpec experimental collection','MindSpec 实验数据集')+'\n\n'
     rows=[('[H/C NMR](nmr.md)',t('Experimental NMR','实验 NMR'),t('Proton/carbon shifts, structures, formulas, spectral text and acquisition metadata.','氢碳化学位移、结构、分子式、谱文本与采集信息。'),f'{nmr["counts"]["h_spectra"]+nmr["counts"]["c_spectra"]:,}',f'{nmr["molecular_identities"]:,}')]
     for modality in ['11B','19F','29Si','31P','MS','IR','Raman']:
         v=views[modality];guide='nmr' if modality in ['11B','19F','29Si','31P'] else 'ms' if modality=='MS' else 'vibrational'
@@ -68,7 +68,7 @@ def pages(en):
         ('MassBank','MS/MS',t('Numerical MS2 spectra with valid molecular structures.','含有效分子结构的数值 MS2 谱。'),*totals('massbank_ms2'))])
     text+='## '+t('Computed spectra','计算光谱')+'\n\n'
     text+=table(headers,[
-        ('OpenMolSpec / openSpec test','IR / Raman / NMR',t('IR/Raman spectra for 20,390 calculation records, with H/C shifts and molecular properties.','20,390 条计算记录对应的 IR/Raman 谱，附 H/C 位移及分子性质。'),*totals('openspec_test')),
+        ('MindSpec / openSpec test','IR / Raman / NMR',t('IR/Raman spectra for 20,390 calculation records, with H/C shifts and molecular properties.','20,390 条计算记录对应的 IR/Raman 谱，附 H/C 位移及分子性质。'),*totals('openspec_test')),
         ('QMe14S','IR / Raman',t('184,252 finite, nonconstant IR/Raman pairs across 14 elements.','覆盖 14 种元素的 184,252 对有限、非常数 IR/Raman 谱。'),*totals('qme14s_paired'))])
     text+=t('Each IR/Raman channel counts as one spectrum. Molecules are deduplicated within the same selected records. [Download the counts](../assets/dataset-counts.json).\n\n','IR 与 Raman 每个通道分别计为一条谱，分子数量按同一视图的结构身份去重统计。[下载分列计数](../assets/dataset-counts.json)。\n\n')
     text+='## '+t('Load a dataset','加载数据')+'\n\n'
@@ -119,7 +119,7 @@ def pages(en):
     text+=t('Records contain `wavenumber_cm1`, the molecular structure, source spectrum label and acquisition metadata. `intensities` is included when measured intensities are available. Each spectrum has at least two finite positive peak positions. To construct a dense input, choose a wavenumber grid and broadening width and save those parameters with the array.\n\n','记录包含 `wavenumber_cm1`、分子结构、原谱型标签和采集信息；有实测强度时同时保存 `intensities`。每条谱至少有两个有限正峰位置。构建密集输入时，应选择波数网格和展宽宽度，并将参数与数组一起保存。\n\n')
     text+='![Experimental IR and Raman peak positions](../assets/gallery/data-cleaned-vibrational.png)\n\n'
     text+='```python\nfrom openmolspec.dataset import molspectra\n\ndata = molspectra("opendatalab_ir", root="data/experimental")\nspectrum = data["train"].head(1)[0]\nprint(spectrum["wavenumber_cm1"])\n```\n\n'
-    text+='## '+t('OpenMolSpec computed test view','OpenMolSpec 计算测试视图')+'\n\n'
+    text+='## '+t('MindSpec computed test view','MindSpec 计算测试视图')+'\n\n'
     text+=t('The openSpec test view contains 20,390 records. Each record provides IR and Raman arrays with 1,024 intensities on a 400–4,000 cm⁻¹ axis, a molecular structure and property targets. H/C shifts retain the checkpoint reference identifier. The HOMO–LUMO gap is stored in Hartree in the LMDB; multiply once by 27.211386245988 to obtain eV. `GapModel.predict` returns eV.\n\n','openSpec 测试视图包含 20,390 条记录。每条提供 400–4,000 cm⁻¹ 网格上的 1,024 点 IR 与 Raman 强度、分子结构和性质目标。H/C 位移保留权重对应的参考标识。LMDB 中能隙单位为 Hartree，乘一次 27.211386245988 得到 eV；`GapModel.predict` 返回 eV。\n\n')
     text+='```python\nfrom openmolspec.dataset import molspectra\n\ndata = molspectra("openspec_test", root="data/openspec_test.lmdb", trusted=True)\nrecord = data["test"].head(1)[0]\nprint(len(record["ir"]), len(record["raman"]))  # 1024 1024\n```\n\n'
     text+='## QMe14S\n\n'+t('The aligned view contains 184,252 pairs with finite, nonconstant IR and Raman values in both channels. The original resource covers 14 elements and provides response information for studying structure–spectrum relationships. The numerical arrays are aligned with the molecular filenames.\n','对齐视图包含 184,252 对 IR/Raman，两通道均为有限且非常数值。原资源覆盖 14 种元素，并提供研究结构与光谱关系所需的响应信息。数值数组已与分子文件名对应。\n')
@@ -134,7 +134,7 @@ def pages(en):
     text='# '+t('Dataset splits','数据集划分')+'\n\n'
     text+=t('The cleaned H/C files retain the prepared train, validation and test roles. Their standard molecular identities do not overlap across files.\n\n','清洗后的 H/C 文件保留原有训练、验证和测试角色，各文件之间的标准分子身份没有交集。\n\n')
     text+=table(['Split',t('Molecules','分子数')],[(role,f'{v["records"]:,}') for role,v in nmr['files'].items()])
-    text+=t('Other experimental views use the fixed OpenMolSpec v1 scaffold partition. The table gives usable spectra in each file.\n\n','其他实验视图采用固定 OpenMolSpec v1 骨架划分。下表统计各文件中的可用谱。\n\n')
+    text+=t('Other experimental views use the fixed MindSpec v1 scaffold partition. The table gives usable spectra in each file.\n\n','其他实验视图采用固定 MindSpec v1 骨架划分。下表统计各文件中的可用谱。\n\n')
     text+=table([t('View','视图'),'Train','Validation','Test'],[(m,*[f'{v["splits"][r]:,}' for r in ['train','val','test']]) for m,v in views.items()])
     text+='## '+t('Create your own split','创建自己的划分')+'\n\n'
     text+='```python\nfrom openmolspec.split import split_records\n\nmanifest = split_records(\n    data["train"], "my-scaffold-dataset", method="scaffold",\n    seed=2026, ratios=(.8, .1, .1),\n    source="OpenDataLab", domain="experimental")\nprint(manifest["files"])\n```\n\n'

@@ -1,10 +1,10 @@
 # openmolspec.analysis.plot_element_coverage
 
-Plot documented element coverage of OpenMolSpec and public reference sets.
+Plot documented element coverage of MindSpec and public reference sets.
 
 | Name | Description |
 | --- | --- |
-| {py:func}`openmolspec.analysis.plot_element_coverage.openmolspec_elements` | Collect the element coverage of the OpenMolSpec records. |
+| {py:func}`openmolspec.analysis.plot_element_coverage.openmolspec_elements` | Collect the element coverage of the MindSpec records. |
 | {py:func}`openmolspec.analysis.plot_element_coverage.coverage_frame` | Build a tabular element-coverage summary for the compared collections. |
 | {py:func}`openmolspec.analysis.plot_element_coverage.plot_coverage` | Draw the element-coverage comparison. |
 | {py:func}`openmolspec.analysis.plot_element_coverage.main` | Run the plot element coverage command-line workflow. |
@@ -17,7 +17,7 @@ Plot documented element coverage of OpenMolSpec and public reference sets.
 
 .. py:function:: openmolspec_elements(root: Path) -> set[str]
 
-   Collect the element coverage of the OpenMolSpec records.
+   Collect the element coverage of the MindSpec records.
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_element_coverage.py#L50>`__
 
@@ -66,7 +66,7 @@ Plot documented element coverage of OpenMolSpec and public reference sets.
        'ChEMBL IR/Raman': 2025,
        'QCML': 2025,
        'QMe14S': 2025,
-       'OpenMolSpec': 2026}
+       'MindSpec': 2026}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_element_coverage.py#L38>`__
 ```

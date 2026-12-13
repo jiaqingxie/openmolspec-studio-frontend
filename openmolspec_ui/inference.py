@@ -41,7 +41,7 @@ class _DatasetIndex:
 
 
 class OpenMolSpecService:
-    """Local inference facade over the adjacent OpenMolSpec workspace."""
+    """Local inference facade over the adjacent MindSpec workspace."""
 
     def __init__(self, assets: ModelAssets, device: str | None = None):
         self.assets = assets
@@ -318,7 +318,7 @@ class OpenMolSpecService:
         if self._dataset is not None:
             return self._dataset
         if self.assets.spectrum_lmdb is None:
-            raise ModelUnavailable("没有发现用于检索的 OpenMolSpec test LMDB。")
+            raise ModelUnavailable("没有发现用于检索的 MindSpec test LMDB。")
         from openmolspec_bench.data import readonly_lmdb
         environment = readonly_lmdb(self.assets.spectrum_lmdb)
         ir, raman, nmr_h, nmr_c, records = [], [], [], [], []
@@ -565,7 +565,7 @@ class OpenMolSpecService:
 
     def sample_spectrum(self) -> tuple[SpectralInput, dict[str, Any]]:
         if self.assets.spectrum_lmdb is None:
-            raise ModelUnavailable("没有发现 OpenMolSpec 示例数据。")
+            raise ModelUnavailable("没有发现 MindSpec 示例数据。")
         from openmolspec_bench.data import readonly_lmdb
         environment = readonly_lmdb(self.assets.spectrum_lmdb)
         with environment.begin() as transaction:
@@ -580,7 +580,7 @@ class OpenMolSpecService:
                     selected = (key, item)
                     break
             if selected is None:
-                raise ModelUnavailable("OpenMolSpec theoretical test set 为空。")
+                raise ModelUnavailable("MindSpec theoretical test set 为空。")
             key, item = selected
         environment.close()
         record = {

@@ -128,7 +128,7 @@ Report Recall@1/5/10 and mean reciprocal rank together with the candidate count.
 [Notebook with executed figures](../notebooks/nmr-retrieval-c-s2m.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.retrieval.c.s2m --limit 8 --output results/nmr-retrieval-c-s2m-new.json
 ```
 

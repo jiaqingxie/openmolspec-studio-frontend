@@ -1,6 +1,6 @@
-"""Draw the main OpenMolSpec Align overview figure.
+"""Draw the main MindSpec Align overview figure.
 
-The figure compares OpenMolSpec with representative public molecular
+The figure compares MindSpec with representative public molecular
 datasets and summarizes the strict Align catalog. Total atom counts include
 hydrogen and are never inferred from implicit-H SMILES. Functional-group
 prevalence is computed as non-exclusive molecule-level SMARTS presence.
@@ -33,7 +33,7 @@ DATASETS = [
     "SQuIRL",
     "Multimodal Spec.",
     "SpecX Large",
-    "OpenMolSpec",
+    "MindSpec",
 ]
 YEARS = {
     "QM9S": 2023,
@@ -42,7 +42,7 @@ YEARS = {
     "SQuIRL": 2026,
     "Multimodal Spec.": 2024,
     "SpecX Large": 2026,
-    "OpenMolSpec": 2026,
+    "MindSpec": 2026,
 }
 
 FIDELITY_LEVELS = [
@@ -59,7 +59,7 @@ DATASET_FIDELITY = {
     "ChEMBL IR/Raman": 3,
     "QM9S": 4,
     "QMe14S": 4,
-    "OpenMolSpec": 5,
+    "MindSpec": 5,
     "SQuIRL": 6,
 }
 FIDELITY_PROTOCOLS = {
@@ -68,12 +68,12 @@ FIDELITY_PROTOCOLS = {
     "ChEMBL IR/Raman": "PBEPBE/6-31G",
     "QM9S": "B3LYP/def-TZVP",
     "QMe14S": "B3LYP/TZVP",
-    "OpenMolSpec": "B3LYP-D3(BJ)/6-311+G(d,p) vibration; OPBE/6-311+G(2d,p) NMR",
+    "MindSpec": "B3LYP-D3(BJ)/6-311+G(d,p) vibration; OPBE/6-311+G(2d,p) NMR",
     "SQuIRL": "ωB97X-D/aug-cc-pVTZ IR",
 }
 
 # Approximate headline values from the comparison used by the repository.
-# OpenMolSpec counts are replaced at runtime by the frozen local release.
+# MindSpec counts are replaced at runtime by the frozen local release.
 MOLECULE_COUNTS = {
     "QM9S": 133_885,
     "QMe14S": 186_102,
@@ -92,7 +92,7 @@ SPECTRAL_COVERAGE = {
     "SQuIRL": ("●", "–", "–", "–", "–"),
     "Multimodal Spec.": ("○", "–", "○", "○", "–"),
     "SpecX Large": ("○", "●", "○", "○", "○"),
-    "OpenMolSpec": ("●", "●", "●", "–", "–"),
+    "MindSpec": ("●", "●", "●", "–", "–"),
 }
 
 ELEMENT_SYMBOLS = {
@@ -345,10 +345,10 @@ def _fidelity_panel(
     annotation_offsets: dict[str, tuple[float, float]],
 ) -> None:
     values = dict(counts)
-    values["OpenMolSpec"] = openmolspec_count
+    values["MindSpec"] = openmolspec_count
     names = [name for name in DATASETS if name in values]
     for name in names:
-        highlighted = name == "OpenMolSpec"
+        highlighted = name == "MindSpec"
         fidelity = DATASET_FIDELITY[name]
         axis.scatter(
             fidelity,
@@ -582,7 +582,7 @@ def plot_overview(
             "ChEMBL IR/Raman": (7, 7),
             "QM9S": (-7, -8),
             "QMe14S": (7, 8),
-            "OpenMolSpec": (7, 8),
+            "MindSpec": (7, 8),
             "SQuIRL": (-7, 8),
         },
     )
@@ -610,7 +610,7 @@ def plot_overview(
         axis.axvline(boundary, color="#DDE4EC", linewidth=0.8, zorder=1)
     for row, dataset in enumerate(DATASETS):
         for column, symbol in enumerate(coverage[row]):
-            if dataset == "OpenMolSpec" and symbol == "●":
+            if dataset == "MindSpec" and symbol == "●":
                 color = BLUE
             elif symbol == "●":
                 color = "#5D79A0"

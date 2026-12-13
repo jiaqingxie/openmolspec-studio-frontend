@@ -137,7 +137,7 @@ NMRTransformer 的谱编码器将峰表转为表征，分子解码器通过 beam
 [Notebook with executed figures](../notebooks/nmr-generation-c.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.generation.c --limit 8 --output results/nmr-generation-c-new.json
 ```
 

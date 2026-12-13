@@ -31,7 +31,7 @@
 [Evidence / 运行记录](../assets/examples/spectroscopy-qa.json) · [MCP](../harness/mcp.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks spectroscopy.qa --language-checkpoint /path/to/SpecMol-7B --language-data /path/to/test.jsonl --device cuda --limit 8 --output results/spectroscopy-qa.json
+python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks spectroscopy.qa --language-checkpoint /path/to/SpecMol-7B --language-data /path/to/test.jsonl --device cuda --limit 8 --output results/spectroscopy-qa.json
 ```
 
 [Model / 模型](https://github.com/Eurekashen/SpecMol)

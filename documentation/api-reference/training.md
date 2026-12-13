@@ -4,4 +4,4 @@ orphan: true
 
 # API reference
 
-[OpenMolSpec API reference](module-training.md)
+[MindSpec API reference](module-training.md)

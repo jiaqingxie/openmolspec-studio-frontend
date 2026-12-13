@@ -5,7 +5,7 @@ def pages(en):
     suffix='' if en else '.zh';out={}
     out[f'theory/index{suffix}.md']=(r'''# Spectroscopy theory
 
-Spectra connect physical observables to molecular structure, dynamics and acquisition conditions. These chapters explain the quantities behind OpenMolSpec task inputs, outputs and losses.
+Spectra connect physical observables to molecular structure, dynamics and acquisition conditions. These chapters explain the quantities behind MindSpec task inputs, outputs and losses.
 
 | Topic | Concepts | Executable tutorial |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Spectra connect physical observables to molecular structure, dynamics and acquis
 All four tutorials execute numerical simulations with declared parameters. Experimental and computed dataset examples live under [Data](../data/index.md).
 ''' if en else r'''# 谱学理论
 
-谱学把可测信号与分子结构、动力学和采集条件联系起来。本栏解释 OpenMolSpec 任务输入、输出与损失函数背后的物理量，并提供可修改参数的数值模拟。
+谱学把可测信号与分子结构、动力学和采集条件联系起来。本栏解释 MindSpec 任务输入、输出与损失函数背后的物理量，并提供可修改参数的数值模拟。
 
 | 专题 | 核心内容 | 可执行教程 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ The unit is ppm. A frequency separation in Hz depends on the spectrometer freque
 
 In the weak-coupling limit, scalar coupling splits resonances; a first-order $n+1$ pattern applies only for the relevant set of equivalent spin-½ neighbours. Strong coupling, magnetic inequivalence, exchange and overlap can invalidate this rule. Peak integration relates to populations under suitable acquisition and relaxation conditions. A reported multiplet centre, a picked line and an atomwise shift are different objects.
 
-OpenMolSpec preserves shift prose and, when available, multiplicity, integration, coupling constants, solvent and frequency. H/C forward prediction returns atomwise shifts. Matching an unassigned experimental peak set to those predictions yields candidate assignments; symmetry and experimental correlation spectra determine how these should be interpreted.
+MindSpec preserves shift prose and, when available, multiplicity, integration, coupling constants, solvent and frequency. H/C forward prediction returns atomwise shifts. Matching an unassigned experimental peak set to those predictions yields candidate assignments; symmetry and experimental correlation spectra determine how these should be interpreted.
 
 ## Time-domain signal and Fourier transform
 
@@ -76,7 +76,7 @@ $$\delta = 10^6(\nu-\nu_\mathrm{ref})/\nu_\mathrm{ref}.$$
 
 弱耦合近似下，标量耦合导致共振裂分；常见的 $n+1$ 规则只适用于相关的一组等价自旋 ½ 邻核。强耦合、磁不等价、交换和峰重叠都可能使简单规则失效。适当采集与弛豫条件下，积分可反映核数或相对含量。多重峰中心、单条裂分线、逐原子化学位移是不同的数据对象。
 
-OpenMolSpec 保留位移原文，以及可获得的裂分、积分、耦合常数、溶剂和仪器频率。H/C 正向模型输出逐原子位移。将未指认实验峰与预测位移匹配，可以提出候选指认；需要结合对称性与实验相关谱解释。
+MindSpec 保留位移原文，以及可获得的裂分、积分、耦合常数、溶剂和仪器频率。H/C 正向模型输出逐原子位移。将未指认实验峰与预测位移匹配，可以提出候选指认；需要结合对称性与实验相关谱解释。
 
 ## 时域信号与傅里叶变换
 
@@ -115,7 +115,7 @@ The [isotope tutorial](../notebooks/theory-ms-isotopes.ipynb) normalizes a carbo
 
 MS/MS selects a precursor and records product ions after activation. Fragmentation depends on molecular graph, charge localization, adduct, collision energy, instrument and acquisition mode. Relative intensities can change substantially across conditions. Numerical energy values from different instrument conventions are not automatically equivalent.
 
-GLACIER and ICEBERG in OpenMolSpec require explicit acquisition inputs. MAGMa proposes mass-compatible fragments on a specified graph. A fragment mass match supports a candidate explanation; multiple pathways or isomers may remain possible.
+GLACIER and ICEBERG in MindSpec require explicit acquisition inputs. MAGMa proposes mass-compatible fragments on a specified graph. A fragment mass match supports a candidate explanation; multiple pathways or isomers may remain possible.
 
 ## Comparing spectra
 
@@ -143,7 +143,7 @@ For vectors $x$ and $y$, cosine similarity is $(x\cdot y)/(\|x\|\|y\|)$. Peak to
 
 MS/MS 先选择前体离子，再记录活化后的产物离子。碎裂受分子图、荷电位置、加合物、碰撞能量、仪器和采集模式影响。相同结构在不同条件下的相对强度可以明显变化；不同仪器给出的能量数值不能直接视为同一物理条件。
 
-OpenMolSpec 中的 GLACIER、ICEBERG 需要明确采集条件。MAGMa 在指定分子图上提出质量相容的候选碎片；质量匹配可以支持候选解释，但不唯一确定实际碎裂路径。
+MindSpec 中的 GLACIER、ICEBERG 需要明确采集条件。MAGMa 在指定分子图上提出质量相容的候选碎片；质量匹配可以支持候选解释，但不唯一确定实际碎裂路径。
 
 ## 谱图比较
 
@@ -223,7 +223,7 @@ $L$ 可选 Gaussian 或 Lorentzian。Gaussian 的标准差与半峰全宽满足 
 ''')
     out[f'inversion/index{suffix}.md']=(r'''# Inversion
 
-NMR inversion estimates relaxation-time or diffusion-coefficient distributions from time-domain measurements. This section integrates the mathematical concepts described in [NMRInversions.jl](https://aris-mav.github.io/NMRInversions.jl/stable/theory/) into the OpenMolSpec workflow. The upstream Julia package offers additional algorithms and 2D functionality; the Python API below implements nonnegative quadratic regularization for 1D data.
+NMR inversion estimates relaxation-time or diffusion-coefficient distributions from time-domain measurements. This section integrates the mathematical concepts described in [NMRInversions.jl](https://aris-mav.github.io/NMRInversions.jl/stable/theory/) into the MindSpec workflow. The upstream Julia package offers additional algorithms and 2D functionality; the Python API below implements nonnegative quadratic regularization for 1D data.
 
 ## Choose the kernel
 
@@ -268,10 +268,10 @@ reconstruction = result.fitted_signal
 
 Inspect reconstruction, residual structure, distribution stability and sensitivity to alpha/grid. GCV, L-curves and discrepancy criteria are alternative selection strategies. The current Python API accepts alpha explicitly. Sparse L1 regularization and multi-exponential nonlinear fitting make different assumptions; consult the upstream package for its available solvers and automatic selection procedures.
 
-Run the [simulated inversion tutorial](../notebooks/theory-nmr-inversion.ipynb) to see known components, noisy observations and reconstructed distributions. For [the upstream Python/Julia integration](https://aris-mav.github.io/NMRInversions.jl/stable/python/), follow its installation instructions and API rather than treating OpenMolSpec as an identical implementation.
+Run the [simulated inversion tutorial](../notebooks/theory-nmr-inversion.ipynb) to see known components, noisy observations and reconstructed distributions. For [the upstream Python/Julia integration](https://aris-mav.github.io/NMRInversions.jl/stable/python/), follow its installation instructions and API rather than treating MindSpec as an identical implementation.
 ''' if en else r'''# Inversion：NMR 数值反演
 
-NMR 反演从时域测量恢复弛豫时间或扩散系数分布。本栏把 [NMRInversions.jl 的理论](https://aris-mav.github.io/NMRInversions.jl/stable/theory/)纳入 OpenMolSpec 流程。上游 Julia 包还提供其他求解算法与二维功能；下方 Python 接口实现一维数据的非负二次正则化反演。
+NMR 反演从时域测量恢复弛豫时间或扩散系数分布。本栏把 [NMRInversions.jl 的理论](https://aris-mav.github.io/NMRInversions.jl/stable/theory/)纳入 MindSpec 流程。上游 Julia 包还提供其他求解算法与二维功能；下方 Python 接口实现一维数据的非负二次正则化反演。
 
 ## 选择核函数
 

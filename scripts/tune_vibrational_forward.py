@@ -122,7 +122,7 @@ def main():
     if len(set(r["key"] for r in records)) != len(records):
         raise ValueError("Duplicate vibrational identity")
     report = dict(
-        reference="QM9S optimized coordinates and same-record Hessian, dipole and polarizability derivatives on OpenMolSpec-reserved connectivities; harmonic factor 0.965, Lorentzian HWHM 10 cm^-1, Raman 532 nm and 298 K",
+        reference="QM9S optimized coordinates and same-record Hessian, dipole and polarizability derivatives on MindSpec-reserved connectivities; harmonic factor 0.965, Lorentzian HWHM 10 cm^-1, Raman 532 nm and 298 K",
         validation_identities=int(val.sum()),
         test_identities=int((~val).sum()),
         reference_sha256=sha256(a.input),

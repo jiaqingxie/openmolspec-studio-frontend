@@ -10320,7 +10320,7 @@
     "kind": "vibrational",
     "sample_id": "NISTIR-11730",
     "input": {
-      "path": "/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/studio/tests/fixtures/NISTIR-11730.log",
+      "path": "/mnt/shared-storage-user/xiejiaqing/MindSpec/studio/tests/fixtures/NISTIR-11730.log",
       "sha256": "894857d2c85d7106e5613540c593ff5a2ca3e2c90bed289575d38227086c2df1"
     },
     "atoms": 13,

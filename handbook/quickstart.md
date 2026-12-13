@@ -3,8 +3,8 @@
 需要 Python 3.10 或更新版本。推荐使用独立虚拟环境。
 
 ```bash
-git clone https://github.com/jiaqingxie/openmolspec-studio-frontend.git
-cd openmolspec-studio-frontend
+git clone https://github.com/jiaqingxie/openmolspec-studio-frontend.git MindSpec
+cd MindSpec
 python3 -m venv .venv
 .venv/bin/python -m pip install -e . -r requirements.txt
 ```
@@ -20,7 +20,7 @@ python3 -m venv .venv
 
 ```bash
 export OPENMOLSPEC_ROOT=/path/to/openmolspec-studio-portable
-export OPENMOLSPEC_BENCH_ROOT=/path/to/OpenMolSpec
+export OPENMOLSPEC_BENCH_ROOT=/path/to/MindSpec
 export OPENMOLSPEC_DEVICE=cpu
 .venv/bin/streamlit run app.py
 ```
@@ -29,11 +29,11 @@ export OPENMOLSPEC_DEVICE=cpu
 
 ## 首次模型评测
 
-`--workspace` 指向含 `data/align_eval/` 和 `runs/` 的 OpenMolSpec 数据工作区。
+`--workspace` 指向含 `data/align_eval/` 和 `runs/` 的 MindSpec 数据工作区。
 
 ```bash
 .venv/bin/python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --tasks nmr.retrieval.hc.s2m nmr.generation.hc \
   --datasets nmrspec_test --limit 32 --device cpu \
   --output results/my_first_run.json

@@ -697,7 +697,7 @@
       0.1
     ],
     "assignment": "Same algorithm as openmolspec.split.split_records; expected group proportions",
-    "scope": "New OpenMolSpec v1 identity partition; existing curated and external benchmark splits remain separately identified"
+    "scope": "New MindSpec v1 identity partition; existing curated and external benchmark splits remain separately identified"
   },
   "valid_structure_spectral_entries": {
     "nmr": 13716645,

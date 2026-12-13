@@ -1,4 +1,4 @@
-"""Compare OpenMolSpec with established QM and spectroscopy datasets."""
+"""Compare MindSpec with established QM and spectroscopy datasets."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-DATASETS = ["QM9S", "QMe14S", "ChEMBL IR/Raman", "SQuIRL", "ANI-1", "QM7-X", "QCML", "OpenMolSpec"]
+DATASETS = ["QM9S", "QMe14S", "ChEMBL IR/Raman", "SQuIRL", "ANI-1", "QM7-X", "QCML", "MindSpec"]
 # Year of the first public release/publication used for this comparison.
-# OpenMolSpec is marked as 2026 because this is the current project release
+# MindSpec is marked as 2026 because this is the current project release
 # context, not because a journal publication has already appeared.
 PUBLIC_YEAR = {
     "QM9S": 2023,
@@ -22,7 +22,7 @@ PUBLIC_YEAR = {
     "ANI-1": 2017,
     "QM7-X": 2021,
     "QCML": 2025,
-    "OpenMolSpec": 2026,
+    "MindSpec": 2026,
 }
 MOLECULES = [133_885, 186_102, 220_000, 133_885, 57_462, None, None, 1_164_603]
 CONFIGURATIONS = [None, None, None, None, 20_000_000, 4_200_000, 33_500_000, 32_333_251]
@@ -37,7 +37,7 @@ COVERAGE = np.array([
     [0, 0, 0, 1, 0, 1],  # ANI-1
     [0, 0, 0, 1, 1, 1],  # QM7-X
     [0, 0, 0, 1, 1, 1],  # QCML
-    [1, 1, 1, 1, 1, 1],  # OpenMolSpec
+    [1, 1, 1, 1, 1, 1],  # MindSpec
 ])
 
 
@@ -83,11 +83,11 @@ def plot_comparison(root: Path, output: Path) -> None:
     })
     fig, axes = plt.subplots(2, 2, figsize=(14, 10), constrained_layout=True)
     fig.suptitle(
-        "OpenMolSpec versus established molecular QM and spectroscopy datasets",
+        "MindSpec versus established molecular QM and spectroscopy datasets",
         fontsize=16, fontweight="bold",
     )
     display_names = np.array([f"{name} ({PUBLIC_YEAR[name]})" for name in DATASETS])
-    colors = ["#2f6fdb" if name == "OpenMolSpec" else "#a9b9cc" for name in DATASETS]
+    colors = ["#2f6fdb" if name == "MindSpec" else "#a9b9cc" for name in DATASETS]
 
     # A. Molecule scale.
     ax = axes[0, 0]
@@ -99,7 +99,7 @@ def plot_comparison(root: Path, output: Path) -> None:
     ax.set_xlabel("Molecules (log scale)")
     ax.grid(axis="x", alpha=0.25, which="both")
     ax.set_axisbelow(True)
-    ax.text(0.98, 0.04, f"OpenMolSpec: {unique_molecules / 1e6:.2f}M",
+    ax.text(0.98, 0.04, f"MindSpec: {unique_molecules / 1e6:.2f}M",
             transform=ax.transAxes, ha="right", va="bottom",
             bbox={"boxstyle": "round", "facecolor": "#eef4ff", "edgecolor": "#2f6fdb"})
 
@@ -113,7 +113,7 @@ def plot_comparison(root: Path, output: Path) -> None:
     ax.set_xlabel("Configurations or frames (log scale)")
     ax.grid(axis="x", alpha=0.25, which="both")
     ax.set_axisbelow(True)
-    ax.text(0.98, 0.04, f"OpenMolSpec: {trajectory_frames / 1e6:.1f}M frames",
+    ax.text(0.98, 0.04, f"MindSpec: {trajectory_frames / 1e6:.1f}M frames",
             transform=ax.transAxes, ha="right", va="bottom",
             bbox={"boxstyle": "round", "facecolor": "#fff5e8", "edgecolor": "#f4a261"})
 
@@ -130,10 +130,10 @@ def plot_comparison(root: Path, output: Path) -> None:
                     color="white" if COVERAGE[i, j] else "#75808c", fontsize=13,
                     fontweight="bold")
 
-    # D. OpenMolSpec-specific differentiators.
+    # D. MindSpec-specific differentiators.
     ax = axes[1, 1]
     ax.axis("off")
-    ax.set_title("D  OpenMolSpec differentiators", pad=12)
+    ax.set_title("D  MindSpec differentiators", pad=12)
     lines = [
         ("1.16M", "unique canonical molecules"),
         (f"{tri_modal_unique / 1e6:.2f}M", "unique IR + Raman + NMR molecules"),

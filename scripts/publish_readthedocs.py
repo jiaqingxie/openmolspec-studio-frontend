@@ -1,4 +1,4 @@
-"""Create/configure OpenMolSpec on RTD and trigger a build (standard library only).
+"""Create/configure MindSpec on RTD and trigger a build (standard library only).
 
 Default: print the plan, without network or credentials. Use --apply to publish.
 READTHEDOCS_TOKEN or an interactive hidden prompt supplies credentials; credentials
@@ -165,7 +165,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Create/configure the project and trigger a build")
     parser.add_argument("--direct", action="store_true", help="Bypass environment HTTP proxies")
-    parser.add_argument("--name", default="OpenMolSpec")
+    parser.add_argument("--name", default="MindSpec")
     parser.add_argument("--project", help="Reuse this existing account project slug")
     parser.add_argument("--expected-commit", help="Defaults to this checkout's HEAD")
     parser.add_argument("--wait", type=int, default=0, help="Seconds to watch the triggered build")

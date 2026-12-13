@@ -1,4 +1,4 @@
-"""OpenMolSpec spectroscopy datasets, model interfaces and learning workflows."""
+"""MindSpec spectroscopy datasets, model interfaces and learning workflows."""
 
 __version__ = "1.0.0"
 

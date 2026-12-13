@@ -10,7 +10,7 @@
 | nmrexp_exp_10k | 991 | 0.560 ppm | 0.339 ppm | 86.0% |
 | nmrgym_test | 980 | 0.524 ppm | 0.417 ppm | 78.6% |
 
-[在线预测](https://jiaqingxie.github.io/openmolspec.github.io/#tool-1h) · [下载模型与 SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/peak-nmr-v2/openmolspec-1H.zip)
+[在线预测](https://jiaqingxie.github.io/MindSpec.github.io/app/) · [下载模型与 SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/peak-nmr-v2/openmolspec-1H.zip)
 
 解压 ZIP，在解压目录中安装 SDK 并运行示例。
 

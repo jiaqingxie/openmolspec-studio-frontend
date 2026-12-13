@@ -1,12 +1,12 @@
-# OpenMolSpec
+# MindSpec
 
-项目网页：[OpenMolSpec v1.0](https://jiaqingxie.github.io/openmolspec.github.io/)。可直接打开[中文版](https://jiaqingxie.github.io/openmolspec.github.io/?lang=zh)。工作台列出各任务的输入与输出，数据探索支持按 SMILES 查实验谱、调用预测、对照计算谱与实测峰。首页使用同一份蔗糖样品的氢谱、碳谱及 HSQC；智能体工作流图与三个真实案例可直接回放。网站构建见 [website/README.md](website/README.md)，推理服务部署见 [online_api/README.md](online_api/README.md)。
+项目网页：[MindSpec v1.0](https://jiaqingxie.github.io/MindSpec.github.io/)。可直接打开[中文版](https://jiaqingxie.github.io/MindSpec.github.io/?lang=zh)。工作台列出各任务的输入与输出，数据探索支持按 SMILES 查实验谱、调用预测、对照计算谱与实测峰。首页使用同一份蔗糖样品的氢谱、碳谱及 HSQC；智能体工作流图与三个真实案例可直接回放。网站构建见 [website/README.md](website/README.md)，推理服务部署见 [online_api/README.md](online_api/README.md)。
 
 面向化学谱学的数据集与深度学习平台。v1.0 通过 Python 包 `openmolspec` 提供数据加载、模型调用、训练准备、自主训练与评测。NMRTransformer 已完成编码器和生成器的微型真实训练、保存、重载与重复推理检查；模型效果按各任务的实际评测范围报告。用法见 [Python SDK](documentation/api.zh.md)，功能入口见 [文档目录](documentation/index.zh.md)。
 
-OpenDataLab / WanJuan 清洗所得数据是团队整理的外部实验谱，与 OpenMolSpec 计算谱及接入的外部基准分别报告。当前工作台支持实验 H/C NMR 候选检索与 SMILES 生成，并保留计算 IR/Raman、谱图到性质和 Vib2Mol 工作流。
+OpenDataLab / WanJuan 清洗所得数据是团队整理的外部实验谱，与 MindSpec 计算谱及接入的外部基准分别报告。当前工作台支持实验 H/C NMR 候选检索与 SMILES 生成，并保留计算 IR/Raman、谱图到性质和 Vib2Mol 工作流。
 
-随网站发布的完整手册：[English](https://jiaqingxie.github.io/openmolspec.github.io/docs/index.html) · [简体中文](https://jiaqingxie.github.io/openmolspec.github.io/docs/zh/index.html)。[Read the Docs](https://openmolspec.readthedocs.io/en/latest/) 独立构建。采用 Sphinx 和经典 `sphinx_rtd_theme`，提供左侧层级目录、全文搜索、上下篇导航和语言切换。包含 84 个经 Jupyter 内核执行的教程预览及下载；项目网页保留 43 张真实结果与数据分布图。源文件位于 [documentation/](documentation/index.md)；旧 [handbook/](handbook/index.md) 保留历史记录。
+随网站发布的完整手册：[English](https://jiaqingxie.github.io/MindSpec.github.io/docs/index.html) · [简体中文](https://jiaqingxie.github.io/MindSpec.github.io/docs/zh/index.html)。[Read the Docs](https://jiaqingxie.github.io/MindSpec.github.io/docs/) 独立构建。采用 Sphinx 和经典 `sphinx_rtd_theme`，提供左侧层级目录、全文搜索、上下篇导航和语言切换。包含 84 个经 Jupyter 内核执行的教程预览及下载；项目网页保留 43 张真实结果与数据分布图。源文件位于 [documentation/](documentation/index.md)；旧 [handbook/](handbook/index.md) 保留历史记录。
 
 ## 安装与启动
 
@@ -15,7 +15,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[production,models]" -r requirements.txt
 export OPENMOLSPEC_ARIAL_FONT=/path/to/installed/Arial.ttf
 export OPENMOLSPEC_ROOT=/path/to/openmolspec-studio-portable
-export OPENMOLSPEC_BENCH_ROOT=/path/to/OpenMolSpec
+export OPENMOLSPEC_BENCH_ROOT=/path/to/MindSpec
 export OPENMOLSPEC_DEVICE=cpu
 .venv/bin/streamlit run app.py
 ```
@@ -27,7 +27,7 @@ export OPENMOLSPEC_DEVICE=cpu
 ```bash
 python -m openmolspec_bench list
 python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --tasks nmr.retrieval.hc.s2m nmr.generation.hc \
   --datasets nmrspec_test --limit 32 --device cpu \
   --output results/my_smoke.json
@@ -37,7 +37,7 @@ python -m openmolspec_bench run \
 
 详情见[任务目录](handbook/tasks.md)、[数据格式](handbook/data.md)、[评测口径](handbook/benchmark.md)、[Studio 操作](handbook/studio.md)及[结果](handbook/results.md)。旧核心项目说明仍位于 [docs/openmolspec_core.md](docs/openmolspec_core.md)。
 
-³¹P 与 ¹⁹F 的 CPU 预测器接收 SMILES 和可选溶剂。当前选出的 ³¹P 模型在 4,248 种留出分子上的观测 MAE 为 4.27 ppm，分子等权 MAE 为 5.54 ppm。[在线预测 ³¹P](https://jiaqingxie.github.io/openmolspec.github.io/#tool-31p) · [同划分模型比较](documentation/tasks/nmr-forward-31P.zh.md)。¹⁹F 的 GNN 与树模型组合在 14,330 种留出结构上的观测 MAE 为 5.92 ppm，分子等权 MAE 为 5.62 ppm。[¹⁹F 模型卡](documentation/tasks/nmr-forward-19F.zh.md)。权重位置、模型调研、按骨架和谱源拆分的误差、历史标签复核及复现命令见[实验报告](docs/SOLUTION_NMR_RESEARCH.zh.md)。
+³¹P 与 ¹⁹F 的 CPU 预测器接收 SMILES 和可选溶剂。当前选出的 ³¹P 模型在 4,248 种留出分子上的观测 MAE 为 4.27 ppm，分子等权 MAE 为 5.54 ppm。[在线预测 ³¹P](https://jiaqingxie.github.io/MindSpec.github.io/app/) · [同划分模型比较](documentation/tasks/nmr-forward-31P.zh.md)。¹⁹F 的 GNN 与树模型组合在 14,330 种留出结构上的观测 MAE 为 5.92 ppm，分子等权 MAE 为 5.62 ppm。[¹⁹F 模型卡](documentation/tasks/nmr-forward-19F.zh.md)。权重位置、模型调研、按骨架和谱源拆分的误差、历史标签复核及复现命令见[实验报告](docs/SOLUTION_NMR_RESEARCH.zh.md)。
 
 ## 构建使用手册
 
@@ -59,7 +59,7 @@ Read the Docs 使用 `.readthedocs.yaml` 构建 `release/openmolspec-v1` 分支�
 
 当前模型来源和接入条件见 [后续模型核查](docs/ACTIVE_MODEL_FOLLOWUP.md)。
 
-二维 HSQC 从 SMILES 和溶剂预测交叉峰，使用 TransPeakNet 作者权重和 OpenMolSpec 位移校准。2DNMRGym 官方 eval 的 479 张谱中，双轴命中率为 51.1%，碳指认正确率为 66.4%。万卷 21 份局部峰表的 95 个已报告峰中命中 35 个。TransPeakNet 专家档案和 2DNMRGym 共用这 479 张谱，按一个基准计数。[两组基准、逐谱预测与复现命令](results/hsqc_benchmarks/README.md) · [模型与原作者权重复现](documentation/tasks/nmr-hsqc-transpeaknet.zh.md)
+二维 HSQC 从 SMILES 和溶剂预测交叉峰，使用 TransPeakNet 作者权重和 MindSpec 位移校准。2DNMRGym 官方 eval 的 479 张谱中，双轴命中率为 51.1%，碳指认正确率为 66.4%。万卷 21 份局部峰表的 95 个已报告峰中命中 35 个。TransPeakNet 专家档案和 2DNMRGym 共用这 479 张谱，按一个基准计数。[两组基准、逐谱预测与复现命令](results/hsqc_benchmarks/README.md) · [模型与原作者权重复现](documentation/tasks/nmr-hsqc-transpeaknet.zh.md)
 
 正向预测涵盖六种一维核、二维 HSQC、IR / Raman 和两个 MS/MS 后端。各项完整测试集规模、参考类型、指标与脚本入口见[正向预测汇总](documentation/benchmarks.zh.md)与[论文结果整理](docs/manuscript/forward_prediction_results.md)。 [同一万卷分子的 ¹H、³¹P 和 HSQC 脚本](scripts/example_forward_wanjuan.py) · [实测与预测对照图](docs/figures/forward_wanjuan_example.pdf)
 

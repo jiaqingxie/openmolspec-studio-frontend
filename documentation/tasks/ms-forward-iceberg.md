@@ -128,7 +128,7 @@ Compare the predicted and measured spectra using cosine and entropy similarity.
 [Notebook with executed figures](../notebooks/ms-forward-iceberg.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks ms.forward.iceberg --limit 8 --output results/ms-forward-iceberg-new.json
 ```
 

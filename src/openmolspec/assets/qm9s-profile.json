@@ -9,7 +9,7 @@
       2.0
     ]
   },
-  "reference": "QM9S optimized coordinates and same-record Hessian, dipole and polarizability derivatives on OpenMolSpec-reserved connectivities; harmonic factor 0.965, Lorentzian HWHM 10 cm^-1, Raman 532 nm and 298 K",
+  "reference": "QM9S optimized coordinates and same-record Hessian, dipole and polarizability derivatives on MindSpec-reserved connectivities; harmonic factor 0.965, Lorentzian HWHM 10 cm^-1, Raman 532 nm and 298 K",
   "checkpoints": {
     "Hi": "6ab36626e9fcdd1c4d475f570f38ed416d96e897656314bf8940af2cf6a0aa76",
     "Hij": "7f2a32d96cc51da0e7741b8b1fe95924debc53f3bc55d87a64b044ac65a50589",

@@ -1,4 +1,4 @@
-"""Build a frozen, leakage-safe and publication-ready OpenMolSpec release.
+"""Build a frozen, leakage-safe and publication-ready MindSpec release.
 
 Example:
     python -m openmolspec.release.build \

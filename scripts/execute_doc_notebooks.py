@@ -76,7 +76,7 @@ def main():
     spec_dir = runtime / "kernels/openmolspec-docs"
     spec_dir.mkdir(parents=True, exist_ok=True)
     (spec_dir / "kernel.json").write_text(json.dumps({"argv": [sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
-                                                    "display_name": "OpenMolSpec docs", "language": "python"}))
+                                                    "display_name": "MindSpec docs", "language": "python"}))
     os.environ["JUPYTER_PATH"] = str(runtime)
     os.environ["IPYTHONDIR"] = str(runtime / "ipython")
     os.environ["JUPYTER_RUNTIME_DIR"] = str(runtime / "runtime")

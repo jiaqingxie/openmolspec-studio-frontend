@@ -4,17 +4,17 @@ This tutorial takes you from installation to loading an NMR record, predicting c
 
 ## Use the website
 
-Open the [workspace](https://jiaqingxie.github.io/openmolspec.github.io/#tool) to choose a task and inspect its inputs and outputs. The [sucrose example](https://jiaqingxie.github.io/openmolspec.github.io/#tool-sucrose) loads 11 measured (¹³C, ¹H) HSQC pairs from BMRB bmse000119 in D₂O. Its ¹H and ¹³C traces come from the same sample.
+Open the [workspace](https://jiaqingxie.github.io/MindSpec.github.io/app/) to choose a task and inspect its inputs and outputs. The [sucrose example](https://jiaqingxie.github.io/MindSpec.github.io/#introduction) loads 11 measured (¹³C, ¹H) HSQC pairs from BMRB bmse000119 in D₂O. Its ¹H and ¹³C traces come from the same sample.
 
-In [Explore](https://jiaqingxie.github.io/openmolspec.github.io/#dataset), choose a spectrum type and enter SMILES. An exact structure match returns experimental records with provenance. An available predictor handles missing NMR, IR or Raman records. For MS/MS prediction, specify acquisition conditions in the workspace. Browse the paired examples for site-based NMR R² and peak matching. The [Harness gallery](https://jiaqingxie.github.io/openmolspec.github.io/#agent-demo) opens recorded calls without an API key. Live questions require a configured model provider.
+In [Explore](https://jiaqingxie.github.io/MindSpec.github.io/#dataset), choose a spectrum type and enter SMILES. An exact structure match returns experimental records with provenance. An available predictor handles missing NMR, IR or Raman records. For MS/MS prediction, specify acquisition conditions in the workspace. Browse the paired examples for site-based NMR R² and peak matching. Use the workspace to ask questions in English or Chinese.
 
-## 1. Install OpenMolSpec
+## 1. Install MindSpec
 
 Use Python 3.10 or newer. Create an environment and install the package with data-format and plotting dependencies.
 
 ```bash
-git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git
-cd openmolspec-studio-frontend
+git clone --branch release/openmolspec-v1 https://github.com/jiaqingxie/openmolspec-studio-frontend.git MindSpec
+cd MindSpec
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip

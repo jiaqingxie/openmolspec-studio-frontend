@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parent = Path(__file__).resolve().parents[3]
     parser.add_argument("--model-root", type=Path, default=parent / "models/MolSpect-7B")
-    parser.add_argument("--workspace", type=Path, default=parent / "OpenMolSpec")
+    parser.add_argument("--workspace", type=Path, default=parent / "MindSpec")
     parser.add_argument("--dataset", default="nmrspec_test")
     parser.add_argument("--limit", type=int, default=4)
     parser.add_argument("--threads", type=int, default=4)

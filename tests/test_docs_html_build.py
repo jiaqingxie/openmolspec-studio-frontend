@@ -22,7 +22,7 @@ class DocumentationBuildTests(unittest.TestCase):
             (manual / 'zh').mkdir(parents=True)
             (manual / 'guide.html').touch()
             (root / 'app.js').touch()
-            ids = ['tool-workspace', 'agent-demo', 'explore-lab', 'measured-records',
+            ids = ['studio', 'capabilities', 'explore-lab', 'measured-records',
                    'dataset-filter', 'dataset-search', 'dataset-records', 'dataset-detail', 'preview-count']
             html = ''.join(f'<div id="{name}"></div>' for name in ids)
             html += '<a href="docs/guide.html"></a><script src="app.js?v=2"></script>'
@@ -33,7 +33,7 @@ class DocumentationBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'dataset-filter'):
                 validate_portal(html.replace('dataset-filter', 'missing'), root, manual)
             with self.assertRaisesRegex(ValueError, 'Duplicate'):
-                validate_portal(html+'<div id="agent-demo"></div>', root, manual)
+                validate_portal(html+'<div id="studio"></div>', root, manual)
 
     def test_child_pages_belong_to_page_not_references_or_deferred_section(self):
         from sphinx.application import Sphinx

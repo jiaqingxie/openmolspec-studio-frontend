@@ -122,7 +122,7 @@ def _find_peak_model_root(nucleus: str) -> Path | None:
         here.parents[3] / "runs/peak-models-selected" / nucleus,
         here.parents[2] / "runs/peak-models-selected" / nucleus,
         Path("/root/workspace/openmolspec-ckpts/peak-models-selected") / nucleus,
-        Path("/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/runs/peak-models-selected") / nucleus,
+        Path("/mnt/shared-storage-user/xiejiaqing/MindSpec/runs/peak-models-selected") / nucleus,
     ]
     for path in candidates:
         if (path / "model.json").is_file():

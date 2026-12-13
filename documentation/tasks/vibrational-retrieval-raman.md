@@ -37,5 +37,5 @@ Report query count, library size, Top-1/5 hits and mean reciprocal rank.
 [Evidence / 运行记录](../assets/examples/vibrational-retrieval-raman.json) · [MCP](../harness/mcp.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks vibrational.retrieval.raman --portable-root /path/to/openmolspec-studio-portable --limit 8 --output results/vibrational-retrieval-raman.json
+python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks vibrational.retrieval.raman --portable-root /path/to/openmolspec-studio-portable --limit 8 --output results/vibrational-retrieval-raman.json
 ```

@@ -12,7 +12,7 @@ The unit is ppm. A frequency separation in Hz depends on the spectrometer freque
 
 In the weak-coupling limit, scalar coupling splits resonances; a first-order $n+1$ pattern applies only for the relevant set of equivalent spin-½ neighbours. Strong coupling, magnetic inequivalence, exchange and overlap can invalidate this rule. Peak integration relates to populations under suitable acquisition and relaxation conditions. A reported multiplet centre, a picked line and an atomwise shift are different objects.
 
-OpenMolSpec preserves shift prose and, when available, multiplicity, integration, coupling constants, solvent and frequency. H/C forward prediction returns atomwise shifts. Matching an unassigned experimental peak set to those predictions yields candidate assignments; symmetry and experimental correlation spectra determine how these should be interpreted.
+MindSpec preserves shift prose and, when available, multiplicity, integration, coupling constants, solvent and frequency. H/C forward prediction returns atomwise shifts. Matching an unassigned experimental peak set to those predictions yields candidate assignments; symmetry and experimental correlation spectra determine how these should be interpreted.
 
 ## Time-domain signal and Fourier transform
 

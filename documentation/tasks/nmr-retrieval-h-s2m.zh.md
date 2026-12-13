@@ -128,7 +128,7 @@
 [Notebook with executed figures](../notebooks/nmr-retrieval-h-s2m.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.retrieval.h.s2m --limit 8 --output results/nmr-retrieval-h-s2m-new.json
 ```
 

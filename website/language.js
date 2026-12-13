@@ -1,16 +1,6 @@
 (() => {
   'use strict';
   const phrases = {
-    'Could not read the peak list. Please select the file again.':'无法读取峰表，请重新选择文件。',
-    'Enter an adduct, a non-negative collision energy and an instrument.':'请填写加合物、非负碰撞能和仪器。',
-    'Could not load the example. Please try again.':'样例加载失败，请重试。',
-    'Please wait for the current run to finish.':'请等待当前任务完成。',
-    'Preview data could not be loaded. Please reload this page.':'预览数据加载失败，请刷新页面。',
-    'Waiting for the service to reconnect before retrying this submission.':'请等待服务重新连接后再重试这次提交。',
-    'Reconnecting to the submitted run…':'正在重新连接已提交的任务…',
-    'Open this run':'打开此任务',
-    'MindSpec tools & LLM agent online':'谱学工具及大模型智能体已连接',
-    'MindSpec tools & Harness online (Direct / BYOK API)':'谱学工具与智能体已连接（直连或自带 API）',
     'MindSpec · 书生·析微':'书生·析微 · MindSpec',
     'Skip to content':'跳到正文','书生·析微首页':'书生·析微首页','Open navigation':'展开导航','Main navigation':'主导航',
     'Benchmarks':'评测','Workspace':'工作台','Explore':'数据探索','Datasets':'数据集','Documentation':'使用文档','Agent Harness':'Agent Harness 智能体',
@@ -166,36 +156,4 @@
       else if(!change.target.closest(excluded)){const key=change.attributeName;translateValue(change.target,key,change.target.getAttribute(key),s=>change.target.setAttribute(key,s));}
     }
   }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[...attrs,'href']});
-})();
-
-
-;(function(){
-  function applyRsiZh(){
-    var zh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
-    var navRsi = document.querySelector('nav a[href="#rsi"]');
-    if(navRsi) navRsi.textContent = zh ? 'RSI 自进化' : 'RSI Loop';
-    var chatBtn = document.querySelector('.hero-btn-glass');
-    if(chatBtn) chatBtn.innerHTML = zh ? '智能体对话 <span aria-hidden="true">→</span>' : 'Agent Chat <span aria-hidden="true">→</span>';
-    var rsiLink = document.querySelector('.hero-text-link[href="#rsi"]');
-    if(rsiLink) rsiLink.innerHTML = zh ? '体验 RSI 物理验证 <span aria-hidden="true">↗</span>' : 'Try RSI Verifier <span aria-hidden="true">↗</span>';
-    var rsiTitle = document.getElementById('rsi-title');
-    if(rsiTitle) rsiTitle.textContent = zh ? '波谱驱动的递归自进化闭环（RSI）' : 'Closed-loop RSI for spectroscopy';
-    var rsiLead = document.querySelector('#rsi .section-heading > p');
-    if(rsiLead) rsiLead.textContent = zh
-      ? '将每一次候选结构与谱峰指认锚定在分子式、¹H 积分守恒与正向波谱模拟 MAE 上，把在线调用自动转化为华为昇腾 910B2 双卡微调的高置信数据飞轮。'
-      : 'Every proposed molecule is scored against deterministic chemical laws, ¹H integral conservation, and forward-simulation MAE—turning online usage into verified SFT/DPO data for Huawei Ascend 910B2 NPU fine-tuning.';
-    var rsiDocCard = document.querySelector('#documentation a[href*="rsi.html"]');
-    if(rsiDocCard){
-      rsiDocCard.setAttribute('href', zh ? 'docs/zh/rsi.html' : 'docs/rsi.html');
-      var h3 = rsiDocCard.querySelector('h3');
-      var p = rsiDocCard.querySelector('p');
-      if(h3) h3.innerHTML = zh ? 'RSI 闭环自进化 <span aria-hidden="true">↗</span>' : 'RSI Closed Loop <span aria-hidden="true">↗</span>';
-      if(p) p.textContent = zh ? '物理 R1/R2/R3 验证器、轨迹导出与昇腾 910B2 增量微调文档。' : 'Physical R1/R2/R3 verifier, SFT/DPO export, and Ascend 910B2 NPU loop.';
-    }
-  }
-  document.addEventListener('DOMContentLoaded', function(){
-    applyRsiZh();
-    var obs = new MutationObserver(applyRsiZh);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  });
 })();

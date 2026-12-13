@@ -1,12 +1,12 @@
-# OpenMolSpec
+# MindSpec
 
 Chemical spectroscopy and deep learning
 
-OpenMolSpec 是面向分子谱学的 Python 工具包。你可以加载实验与计算数据集，预测谱图和分子性质，通过谱图解析结构，也可以用自己的数据训练模型。支持 NMR、质谱、红外与拉曼光谱。
+MindSpec 是面向分子谱学的 Python 工具包。你可以加载实验与计算数据集，预测谱图和分子性质，通过谱图解析结构，也可以用自己的数据训练模型。支持 NMR、质谱、红外与拉曼光谱。
 
 ## 开始使用
 
-从[快速开始](quickstart.md)安装 OpenMolSpec，依次学习数据加载、模型预测和训练。[教程](notebooks/index.md)配有逐步说明、代码、输出和图。
+从[快速开始](quickstart.md)安装 MindSpec，依次学习数据加载、模型预测和训练。[教程](notebooks/index.md)配有逐步说明、代码、输出和图。
 
 ```python
 from openmolspec.dataset import molspectra
@@ -68,4 +68,3 @@ GLACIER 预测与 14 个实测峰对比：余弦相似度 0.869，熵相似度 0
 - [API 参考](api-reference/index.md): 类、函数、参数、返回值和调用示例。
 - [基准评测](benchmarks.md): 基准数据、评测流程、指标与结果。
 - [Agent Harness](harness.md): 通过 Python、命令行或 Agent 调用谱学工具。
-- [递归自进化闭环（RSI）](rsi.zh.md)：物理波谱闭环验证器（`R1/R2/R3`）、高质量轨迹导出与昇腾 910B2 增量微调。

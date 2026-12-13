@@ -7,7 +7,7 @@ from pathlib import Path
 def benchmark_page(st):
     from openmolspec_bench.catalog import records
 
-    st.title("OpenMolSpec v1.0 · 谱学任务与评测")
+    st.title("MindSpec v1.0 · 谱学任务与评测")
     st.write("查看任务覆盖、现有模型适配状态和可复现的小样本结果。")
     tasks = records()
     families = sorted({task["family"] for task in tasks})

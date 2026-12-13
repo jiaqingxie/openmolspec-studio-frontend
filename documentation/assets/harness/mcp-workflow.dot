@@ -1,6 +1,6 @@
 digraph SpectraHarness {
   graph [bgcolor="white", pad=".20", nodesep=".35", ranksep=".52", fontname="Helvetica", fontsize=17,
-         labelloc=t, label="OpenMolSpec  |  Agent tool calls"];
+         labelloc=t, label="MindSpec  |  Agent tool calls"];
   node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin=".15,.12",
         color="#466178", fillcolor="#EFF4F7", fontcolor="#18384B"];
   edge [color="#526D80", fontcolor="#365363", fontname="Helvetica", fontsize=10, arrowsize=.72];

@@ -37,7 +37,7 @@ def model_card(nucleus, english):
         lines.append(
             f"| {dataset} | {d['distinct_eligible_paired_connectivities']:,} | {models['nmrnetpp']['count_penalized_error_ppm']:.3f} ppm | {m['count_penalized_error_ppm']:.3f} ppm | {m['matched_fraction']:.1%} |"
         )
-    site = "https://jiaqingxie.github.io/openmolspec.github.io/#tool-" + nucleus.lower()
+    site = "https://jiaqingxie.github.io/MindSpec.github.io/app/" + nucleus.lower()
     kit = f"https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/peak-nmr-v2/openmolspec-{nucleus}.zip"
     links = (
         f"[Run online]({site}) · [Download model and SDK]({kit})"

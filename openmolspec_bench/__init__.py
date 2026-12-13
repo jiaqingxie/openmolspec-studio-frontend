@@ -1,3 +1,3 @@
-"""Evaluation-only integration for OpenMolSpec v1.0."""
+"""Evaluation-only integration for MindSpec v1.0."""
 
 __version__ = "1.0.0"

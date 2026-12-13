@@ -132,7 +132,7 @@ Direct-connect hosts do not need the helpers.
 Use the [author repository at commit `2e93db8`](https://github.com/siriusxiao62/2dNMR/tree/2e93db82a9d627ac01109474e9b6e594065e3d56)
 for TransPeakNet. The adapter checks the original 2D checkpoint digest and loads
 only tensors. Supply SMILES and solvent to predict cross-peaks. Include `hsqc_peaks`
-to match measured peaks using OpenMolSpec's distance window. Its assignments preserve original
+to match measured peaks using MindSpec's distance window. Its assignments preserve original
 SMILES atom order and explicitly return unmatched peaks. The `--transpeaknet-source`
 and `--solvent-library` workflows are available when those local assets are configured.
 
@@ -335,4 +335,4 @@ MechFrag-MS uses `OPENMOLSPEC_MECHFRAG_ROOT` for its checkout and `OPENMOLSPEC_M
 
 For cross-solvent shifts, the packaged carbon ridge model takes a source shift and two solvents. The default proton reference lookup also requires a query SMILES and an operator-configured `--solvent-library`. A library query excludes references with the query's connectivity.
 
-For experimental peak-to-atom assignments with the held-out site model, pass `--assignment-model-root /path/to/OpenMolSpec/runs/forward-tuning` and select the model interpreter with `--solution-python`. The two checkpoint folders are `1H-assigned` and `13C-assigned`. The tool takes measured peaks in ppm, the nucleus and a SMILES string.
+For experimental peak-to-atom assignments with the held-out site model, pass `--assignment-model-root /path/to/MindSpec/runs/forward-tuning` and select the model interpreter with `--solution-python`. The two checkpoint folders are `1H-assigned` and `13C-assigned`. The tool takes measured peaks in ppm, the nucleus and a SMILES string.

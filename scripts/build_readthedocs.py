@@ -90,8 +90,10 @@ def stage_sources(target, sources, locale):
             from build_api_reference import GROUPS as API_GROUPS
             content = add_toctree(content, ['category-'+key for key,_,_ in API_GROUPS])
         elif relative.parent.as_posix()=='api-reference' and relative.stem.startswith('category-'):
-            from build_api_reference import category,inventory,slug
-            content = add_toctree(content,[slug(row['module']) for row in inventory() if category(row['module'])==relative.stem[len('category-'):]])
+            # The published module list belongs to the bundled API reference.
+            # New Python files may not have generated reference pages yet.
+            modules = re.findall(r'\]\((module-[\w-]+)\.md\)', content)
+            content = add_toctree(content, modules)
         elif relative.as_posix() == 'data/index.md':
             content = add_toctree(content, ['nmr', 'ms', 'vibrational', 'multimodal', 'splits', 'comparison'])
         elif relative.as_posix() == 'theory/index.md':

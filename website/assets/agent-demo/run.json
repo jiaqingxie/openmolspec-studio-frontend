@@ -3,7 +3,7 @@
   "status": "completed",
   "created_at": 1794956114.34667,
   "result": {
-    "answer": "## 能力发现结果\n\nOpenMolSpec 当前开放 6 个任务：\n\n| 任务 ID | 内容 | 模态 |\n|---|---|---|\n| `nmr.forward.1H` | 结构 → ¹H 峰列表 | ¹H |\n| `nmr.forward.13C` | 结构 → ¹³C 峰列表 | ¹³C |\n| `nmr.assignment` | H/C 实测峰 → 原子指认 | ¹H, ¹³C |\n| `vibrational.gap.ir_raman_hc` | IR+Raman+H/C NMR → HOMO–LUMO 能隙 | IR, Raman, ¹H, ¹³C |\n| `vibrational.retrieval.hc` | IR+Raman+H/C → 结构检索 | IR, Raman, ¹H, ¹³C |\n| `vibrational.generation.hc` | IR+Raman+H/C → SMILES | IR, Raman, ¹H, ¹³C |\n\n## 输入校验\n\n- 任务：`nmr.forward.13C`，输入 `{\"smiles\":\"CCO\"}`\n- 结果：`valid = true`（请求契约通过，才允许调用模型）\n\n## 运行结果\n\n模型：NMRNet liquid C fold 0（冻结权重，`training_performed: false`，即未做训练/微调；退出码 0）\n\n| 原子索引（零基，RDKit AddHs(CCO)） | 对应原子 | 预测位移 |\n|---|---|---|\n| 0 | 甲基碳 CH₃ | 17.774 ppm |\n| 1 | 亚甲基碳 CH₂ | 57.774 ppm |\n\n单位：**ppm**（化学位移，未给出参考标度外的进一步换算）\n\n## 解释\n\n- **原子 0（CH₃，甲基碳）**：≈ 17.8 ppm。甲基碳离电负性的氧较远，只受相邻 CH₂ 的弱的 β-位影响，因此出现在脂肪族碳的高场区，符合\"末端甲基约 10–20 ppm\"的经验范围。\n- **原子 1（CH₂，与羟基相连的亚甲基碳）**：≈ 57.8 ppm。该碳直接与电负性较强的氧成键（α-碳），氧的吸电子效应使碳核去屏蔽，位移显著向低场移动，符合醇类 α-碳\"约 50–65 ppm\"的经验范围。\n- 注意：氧原子（索引 2）不属于 ¹³C 观测对象，因此结果中只有 `atom_indices: [0, 1]` 两个碳峰。\n\n## 说明与限制\n\n- 该结果来自直接推理的冻结检查点，工具返回的校验范围仅为\"请求契约、执行与序列化输出一致性\"，**科学准确性仍需参考实验数据比对**。\n- 如需与实测谱图逐一对应（而非仅做正向预测），可提供实测 ¹H/¹³C 峰位（ppm），改用 `nmr.assignment` 任务做原子指认；若还想知道 ¹H 谱，可用 `nmr.forward.1H` 以同一 SMILES 运行。",
+    "answer": "## 能力发现结果\n\nMindSpec 当前开放 6 个任务：\n\n| 任务 ID | 内容 | 模态 |\n|---|---|---|\n| `nmr.forward.1H` | 结构 → ¹H 峰列表 | ¹H |\n| `nmr.forward.13C` | 结构 → ¹³C 峰列表 | ¹³C |\n| `nmr.assignment` | H/C 实测峰 → 原子指认 | ¹H, ¹³C |\n| `vibrational.gap.ir_raman_hc` | IR+Raman+H/C NMR → HOMO–LUMO 能隙 | IR, Raman, ¹H, ¹³C |\n| `vibrational.retrieval.hc` | IR+Raman+H/C → 结构检索 | IR, Raman, ¹H, ¹³C |\n| `vibrational.generation.hc` | IR+Raman+H/C → SMILES | IR, Raman, ¹H, ¹³C |\n\n## 输入校验\n\n- 任务：`nmr.forward.13C`，输入 `{\"smiles\":\"CCO\"}`\n- 结果：`valid = true`（请求契约通过，才允许调用模型）\n\n## 运行结果\n\n模型：NMRNet liquid C fold 0（冻结权重，`training_performed: false`，即未做训练/微调；退出码 0）\n\n| 原子索引（零基，RDKit AddHs(CCO)） | 对应原子 | 预测位移 |\n|---|---|---|\n| 0 | 甲基碳 CH₃ | 17.774 ppm |\n| 1 | 亚甲基碳 CH₂ | 57.774 ppm |\n\n单位：**ppm**（化学位移，未给出参考标度外的进一步换算）\n\n## 解释\n\n- **原子 0（CH₃，甲基碳）**：≈ 17.8 ppm。甲基碳离电负性的氧较远，只受相邻 CH₂ 的弱的 β-位影响，因此出现在脂肪族碳的高场区，符合\"末端甲基约 10–20 ppm\"的经验范围。\n- **原子 1（CH₂，与羟基相连的亚甲基碳）**：≈ 57.8 ppm。该碳直接与电负性较强的氧成键（α-碳），氧的吸电子效应使碳核去屏蔽，位移显著向低场移动，符合醇类 α-碳\"约 50–65 ppm\"的经验范围。\n- 注意：氧原子（索引 2）不属于 ¹³C 观测对象，因此结果中只有 `atom_indices: [0, 1]` 两个碳峰。\n\n## 说明与限制\n\n- 该结果来自直接推理的冻结检查点，工具返回的校验范围仅为\"请求契约、执行与序列化输出一致性\"，**科学准确性仍需参考实验数据比对**。\n- 如需与实测谱图逐一对应（而非仅做正向预测），可提供实测 ¹H/¹³C 峰位（ppm），改用 `nmr.assignment` 任务做原子指认；若还想知道 ¹H 谱，可用 `nmr.forward.1H` 以同一 SMILES 运行。",
     "model": "deepseek-v4.1-flash",
     "usage": [
       {
@@ -475,19 +475,19 @@
       "id": 26,
       "type": "answer",
       "data": {
-        "content": "## 能力发现结果\n\nOpenMolSpec 当前开放 6 个任务：\n\n| 任务 ID | 内容 | 模态 |\n|---|---|---|\n| `nmr.forward.1H` | 结构 → ¹H 峰列表 | ¹H |\n| `nmr.forward.13C` | 结构 → ¹³C 峰列表 | ¹³C |\n| `nmr.assignment` | H/C 实测峰 → 原子指认 | ¹H, ¹³C |\n| `vibrational.gap.ir_raman_hc` | IR+Raman+H/C NMR → HOMO–LUMO 能隙 | IR, Raman, ¹H, ¹³C |\n| `vibrational.retrieval.hc` | IR+Raman+H/C → 结构检索 | IR, Raman, ¹H, ¹³C |\n| `vibrational.generation.hc` | IR+Raman+H/C → SMILES | IR, Raman, ¹H, ¹³C |\n\n## 输入校验\n\n- 任务：`nmr.forward.13C`，输入 `{\"smiles\":\"CCO\"}`\n- 结果：`valid = true`（请求契约通过，才允许调用模型）\n\n## 运行结果\n\n模型：NMRNet liquid C fold 0（冻结权重，`training_performed: false`，即未做训练/微调；退出码 0）\n\n| 原子索引（零基，RDKit AddHs(CCO)） | 对应原子 | 预测位移 |\n|---|---|---|\n| 0 | 甲基碳 CH₃ | 17.774 ppm |\n| 1 | 亚甲基碳 CH₂ | 57.774 ppm |\n\n单位：**ppm**（化学位移，未给出参考标度外的进一步换算）\n\n## 解释\n\n- **原子 0（CH₃，甲基碳）**：≈ 17.8 ppm。甲基碳离电负性的氧较远，只受相邻 CH₂ 的弱的 β-位影响，因此出现在脂肪族碳的高场区，符合\"末端甲基约 10–20 ppm\"的经验范围。\n- **原子 1（CH₂，与羟基相连的亚甲基碳）**：≈ 57.8 ppm。该碳直接与电负性较强的氧成键（α-碳），氧的吸电子效应使碳核去屏蔽，位移显著向低场移动，符合醇类 α-碳\"约 50–65 ppm\"的经验范围。\n- 注意：氧原子（索引 2）不属于 ¹³C 观测对象，因此结果中只有 `atom_indices: [0, 1]` 两个碳峰。\n\n## 说明与限制\n\n- 该结果来自直接推理的冻结检查点，工具返回的校验范围仅为\"请求契约、执行与序列化输出一致性\"，**科学准确性仍需参考实验数据比对**。\n- 如需与实测谱图逐一对应（而非仅做正向预测），可提供实测 ¹H/¹³C 峰位（ppm），改用 `nmr.assignment` 任务做原子指认；若还想知道 ¹H 谱，可用 `nmr.forward.1H` 以同一 SMILES 运行。"
+        "content": "## 能力发现结果\n\nMindSpec 当前开放 6 个任务：\n\n| 任务 ID | 内容 | 模态 |\n|---|---|---|\n| `nmr.forward.1H` | 结构 → ¹H 峰列表 | ¹H |\n| `nmr.forward.13C` | 结构 → ¹³C 峰列表 | ¹³C |\n| `nmr.assignment` | H/C 实测峰 → 原子指认 | ¹H, ¹³C |\n| `vibrational.gap.ir_raman_hc` | IR+Raman+H/C NMR → HOMO–LUMO 能隙 | IR, Raman, ¹H, ¹³C |\n| `vibrational.retrieval.hc` | IR+Raman+H/C → 结构检索 | IR, Raman, ¹H, ¹³C |\n| `vibrational.generation.hc` | IR+Raman+H/C → SMILES | IR, Raman, ¹H, ¹³C |\n\n## 输入校验\n\n- 任务：`nmr.forward.13C`，输入 `{\"smiles\":\"CCO\"}`\n- 结果：`valid = true`（请求契约通过，才允许调用模型）\n\n## 运行结果\n\n模型：NMRNet liquid C fold 0（冻结权重，`training_performed: false`，即未做训练/微调；退出码 0）\n\n| 原子索引（零基，RDKit AddHs(CCO)） | 对应原子 | 预测位移 |\n|---|---|---|\n| 0 | 甲基碳 CH₃ | 17.774 ppm |\n| 1 | 亚甲基碳 CH₂ | 57.774 ppm |\n\n单位：**ppm**（化学位移，未给出参考标度外的进一步换算）\n\n## 解释\n\n- **原子 0（CH₃，甲基碳）**：≈ 17.8 ppm。甲基碳离电负性的氧较远，只受相邻 CH₂ 的弱的 β-位影响，因此出现在脂肪族碳的高场区，符合\"末端甲基约 10–20 ppm\"的经验范围。\n- **原子 1（CH₂，与羟基相连的亚甲基碳）**：≈ 57.8 ppm。该碳直接与电负性较强的氧成键（α-碳），氧的吸电子效应使碳核去屏蔽，位移显著向低场移动，符合醇类 α-碳\"约 50–65 ppm\"的经验范围。\n- 注意：氧原子（索引 2）不属于 ¹³C 观测对象，因此结果中只有 `atom_indices: [0, 1]` 两个碳峰。\n\n## 说明与限制\n\n- 该结果来自直接推理的冻结检查点，工具返回的校验范围仅为\"请求契约、执行与序列化输出一致性\"，**科学准确性仍需参考实验数据比对**。\n- 如需与实测谱图逐一对应（而非仅做正向预测），可提供实测 ¹H/¹³C 峰位（ppm），改用 `nmr.assignment` 任务做原子指认；若还想知道 ¹H 谱，可用 `nmr.forward.1H` 以同一 SMILES 运行。"
       },
       "created_at": 1794956183.6564648
     }
   ],
   "request": {
     "kind": "agent",
-    "prompt": "请发现 OpenMolSpec 能力，校验乙醇 CCO 的 13C NMR 预测输入，再实际运行模型，并用中文解释每个碳原子的预测位移与单位。"
+    "prompt": "请发现 MindSpec 能力，校验乙醇 CCO 的 13C NMR 预测输入，再实际运行模型，并用中文解释每个碳原子的预测位移与单位。"
   },
   "provenance": {
     "provider": "OpenAI-compatible API",
     "base_url": "https://hapiopen.cc/v1",
-    "controller": "OpenMolSpec online_api",
+    "controller": "MindSpec online_api",
     "mcp": "python -m openmolspec.mcp",
     "recording": "Unedited public tool events and final API response; provider reasoning fields were not retained."
   }

@@ -1,7 +1,7 @@
 """Exercise a built portal in Chromium with a local, deterministic API simulation."""
 import argparse
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, parse_qs
 import uuid
 
 from playwright.sync_api import expect, sync_playwright
@@ -11,6 +11,8 @@ def verify(site, chromium=None):
     site = site.resolve()
     if not (site / 'index.html').is_file():
         raise ValueError('Pass the output directory of build_project_site.py')
+    if (site / 'app/index.html').exists():
+        return verify_standalone(site, chromium)
     status = {'connected': True, 'tools': ['nmr.forward.13C', 'nmr.forward.1H'],
               'supports_request_id': True, 'agent_available': True}
     posts, errors = [], []
@@ -196,6 +198,55 @@ def verify(site, chromium=None):
             page.unroute_all(behavior='ignoreErrors')
             browser.close()
     print('Portal browser checks passed')
+
+
+def verify_standalone(site, chromium):
+    """Check both languages, the data browser and handoff to the exported app."""
+    base = 'https://site.invalid/MindSpec.github.io/'
+    errors = []
+
+    def serve(route):
+        url = urlsplit(route.request.url)
+        if url.path.endswith('/api/status'):
+            return route.fulfill(json={'connected': True, 'tools': ['nmr.forward.1H'],
+                                       'agent_available': True}, headers={'Access-Control-Allow-Origin': '*'})
+        if not route.request.url.startswith(base):
+            return route.abort()
+        target = (site / unquote(url.path).removeprefix('/MindSpec.github.io/')).resolve()
+        if target.is_dir():
+            target = target / 'index.html'
+        if target.is_relative_to(site) and target.is_file():
+            return route.fulfill(path=target)
+        errors.append(url.path)
+        return route.fulfill(status=404, body='unavailable')
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=chromium)
+        page = browser.new_page(viewport={'width': 1440, 'height': 900})
+        page.on('pageerror', lambda exc: errors.append(str(exc)))
+        page.route('**/*', serve)
+        try:
+            page.goto(base+'?lang=en')
+            find = page.locator
+            expect(find('#ms-nav-cap')).to_have_text('Capabilities')
+            expect(find('[data-collection]')).to_have_count(9)
+            for _ in range(2):
+                expect(find('#rsi, #benchmarks, #ms-cta-paper, a[href*="rsi.html"]')).to_have_count(0)
+                find('#language-switch').click()
+            expect(find('#dataset-filter')).to_be_enabled()
+            find('[data-nucleus="¹H"]').click()
+            smiles = find('.sample-smiles').inner_text()
+            find('.sample-actions button').first.click()
+            page.wait_for_url('**/app/?prompt=*')
+            assert smiles in parse_qs(urlsplit(page.url).query)['prompt'][0]
+            expect(find('body')).to_contain_text('MindSpec')
+            for path in ['app/integrations/mcp/', 'docs/index.html', 'docs/zh/index.html']:
+                page.goto(base+path)
+                expect(find('body')).to_contain_text('MindSpec')
+            assert not errors, errors
+        finally:
+            browser.close()
+    print('Standalone MindSpec portal checks passed')
 
 
 if __name__ == '__main__':

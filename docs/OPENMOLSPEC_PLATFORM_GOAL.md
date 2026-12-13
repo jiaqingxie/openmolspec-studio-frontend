@@ -1,10 +1,10 @@
-# OpenMolSpec：数据集与深度学习平台总目标
+# MindSpec：数据集与深度学习平台总目标
 
 更新：2026-11-17。此目标按用户最新指示替代原来的“接入现有模型并完善文档”总目标；已有任务、结果、数据审计和发布工作作为平台的第一阶段保留。
 
 ## 定位与论文暂题
 
-**OpenMolSpec: A Million-Scale Dataset and Platform for Deep Learning in Chemical Spectroscopy**
+**MindSpec: A Million-Scale Dataset and Platform for Deep Learning in Chemical Spectroscopy**
 
 构建可独立安装、可复用的 Python 包 `openmolspec`，让研究者用统一接口加载谱学数据、选择科学上相容的模型、推理、训练自己的模型并进行可复现评测。网页和中英文 Read the Docs 展示这个平台的真实能力。
 
@@ -19,7 +19,7 @@
 | 数据层 | 平台贡献与归属 | 当前规模证据 | 发布要求 |
 | --- | --- | --- | --- |
 | OpenDataLab / WanJuan 整理的实验 NMR | 外部实验测量，团队清洗、标准化、去重、划分 | 现有 standard-InChI 汇总：2,680,271 个结构身份；H 记录 2,722,790，C 记录 252,158 | 串起原来源、OpenDataLab 版本、清洗版本和原记录 ID；确认可公开哪些字段 |
-| OpenMolSpec 计算数据 | 团队构建的计算谱与性质，分子来源库保留引用 | 现有 release 快照：1,158,074 个 InChIKey 身份；严格对齐视图 1,030,780 | 公开计算方法、几何配对、单位、质量控制、版本与分片 |
+| MindSpec 计算数据 | 团队构建的计算谱与性质，分子来源库保留引用 | 现有 release 快照：1,158,074 个 InChIKey 身份；严格对齐视图 1,030,780 | 公开计算方法、几何配对、单位、质量控制、版本与分片 |
 | 外部实验与基准数据 | NMRExp、NMRSpec/NMRTrans、NMRGym、MassSpecGym 等，分别署名 | 按实际版本列谱数、分子数、模态和划分，不并入团队原创数据量 | 能再分发才提供下载；否则提供官方获取流程和本地转换入口 |
 
 上表全库数字来自已有汇总与 release 快照，并非本次重新扫描完整发布文件。测试视图的重新扫描证据保存在 `documentation/assets/dataset_audit.json`。实验与计算数据之间、不同实验来源之间的全库重叠尚需单独核验，不能据此声称两行数据都是独立的新分子。

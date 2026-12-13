@@ -63,10 +63,10 @@ def main():
     a = p.parse_args()
     if (a.adapter and not a.spectra_only) or (a.spectra_only and a.native):
         p.error(
-            "The shift adapter requires --spectra-only with the OpenMolSpec generator"
+            "The shift adapter requires --spectra-only with the MindSpec generator"
         )
     if a.decoder_head and (a.native or not a.spectra_only):
-        p.error("--decoder-head requires the dual-spectrum OpenMolSpec generator")
+        p.error("--decoder-head requires the dual-spectrum MindSpec generator")
     from filelock import FileLock
 
     with FileLock(str(a.output.with_name("." + a.output.name + ".lock"))):
@@ -124,7 +124,7 @@ def evaluate(a):
     report = dict(
         domain="VB-Mols native test"
         if a.native_test
-        else "OpenMolSpec calculated spectra",
+        else "MindSpec calculated spectra",
         dataset_sha256=sha256(a.native_test or assets.spectrum_lmdb),
         matching_identity="canonical nonisomeric SMILES",
         selection="First distinct structures by SHA256(vib-gen-check-v1 + nonisomeric SMILES), excluding legacy panel structures.",

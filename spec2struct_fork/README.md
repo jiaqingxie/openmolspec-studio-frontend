@@ -9,7 +9,7 @@ The completed 12,265,389-example extraction and 2,680,271-InChI deduplicated
 training view are documented in
 [DATASET_CARD.md](DATASET_CARD.md).
 
-The workflow follows the local OpenMolSpec/Vib2Mol `matching → generation`
+The workflow follows the local MindSpec/Vib2Mol `matching → generation`
 handoff. The source parser converts experimental NMR prose into one token per
 chemical shift and independent model weights. Alignment combines symmetric
 contrastive learning with hard-negative spectrum–molecule matching; generation

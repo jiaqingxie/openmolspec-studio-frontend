@@ -1,6 +1,6 @@
 # openmolspec.analysis.plot_align_overview
 
-Draw the main OpenMolSpec Align overview figure.
+Draw the main MindSpec Align overview figure.
 
 | Name | Description |
 | --- | --- |
@@ -98,7 +98,7 @@ Draw the main OpenMolSpec Align overview figure.
        'SQuIRL',
        'Multimodal Spec.',
        'SpecX Large',
-       'OpenMolSpec']
+       'MindSpec']
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_align_overview.py#L29>`__
 
@@ -112,7 +112,7 @@ Draw the main OpenMolSpec Align overview figure.
        'SQuIRL': 2026,
        'Multimodal Spec.': 2024,
        'SpecX Large': 2026,
-       'OpenMolSpec': 2026}
+       'MindSpec': 2026}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_align_overview.py#L38>`__
 
@@ -138,7 +138,7 @@ Draw the main OpenMolSpec Align overview figure.
        'ChEMBL IR/Raman': 3,
        'QM9S': 4,
        'QMe14S': 4,
-       'OpenMolSpec': 5,
+       'MindSpec': 5,
        'SQuIRL': 6}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_align_overview.py#L56>`__
@@ -152,7 +152,7 @@ Draw the main OpenMolSpec Align overview figure.
        'ChEMBL IR/Raman': 'PBEPBE/6-31G',
        'QM9S': 'B3LYP/def-TZVP',
        'QMe14S': 'B3LYP/TZVP',
-       'OpenMolSpec': 'B3LYP-D3(BJ)/6-311+G(d,p) vibration; OPBE/6-311+G(2d,p) NMR',
+       'MindSpec': 'B3LYP-D3(BJ)/6-311+G(d,p) vibration; OPBE/6-311+G(2d,p) NMR',
        'SQuIRL': 'ωB97X-D/aug-cc-pVTZ IR'}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_align_overview.py#L65>`__
@@ -188,7 +188,7 @@ Draw the main OpenMolSpec Align overview figure.
        'SQuIRL': ('●', '–', '–', '–', '–'),
        'Multimodal Spec.': ('○', '–', '○', '○', '–'),
        'SpecX Large': ('○', '●', '○', '○', '○'),
-       'OpenMolSpec': ('●', '●', '●', '–', '–')}
+       'MindSpec': ('●', '●', '●', '–', '–')}
 
    `Source code <https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/src/openmolspec/analysis/plot_align_overview.py#L88>`__
 

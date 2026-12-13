@@ -13,10 +13,10 @@ FULL_COMMITS={
     'vib2conf':'70388376639785c2007fc084f15c22f06c1b328a',
 }
 
-README='''# OpenMolSpec benchmark training source
+README='''# MindSpec benchmark training source
 
 This source snapshot contains the benchmark launcher, model adapters, data
-preparation and versioned YAML configurations used by the OpenMolSpec manual.
+preparation and versioned YAML configurations used by the MindSpec manual.
 
 Run these commands from this directory:
 
@@ -44,11 +44,11 @@ Model repositories:
 - https://github.com/X1nyuLu/vib2conf
 
 Their source revisions are recorded in `benchmarks/models/registry.py`.
-The source archive contains the OpenMolSpec adapters; upstream repositories,
+The source archive contains the MindSpec adapters; upstream repositories,
 model weights and molecular datasets are obtained through their source projects.
 `SOURCE_MANIFEST.json` records each bundled file's SHA-256.
 
-Manual: https://jiaqingxie.github.io/openmolspec.github.io/
+Manual: https://jiaqingxie.github.io/MindSpec.github.io/
 '''
 
 

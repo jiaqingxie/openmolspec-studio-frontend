@@ -110,7 +110,7 @@ def main():
         figures['data-opendatalab-chemistry']=fig
         fig,(a,b)=canvas();splits=qualified['fixed_scaffold_split']
         horizontal(a,['Train','Validation','Test'],[splits[k]['identities'] for k in ['train','val','test']],color=[blue,grey,teal])
-        a.set(xlabel='Unique molecular identities',title='Fixed OpenMolSpec v1 partition')
+        a.set(xlabel='Unique molecular identities',title='Fixed MindSpec v1 partition')
         horizontal(b,['NMR','MS','IR','Raman'],[distribution[k]['unique_identities'] for k in ['nmr','ms','ir','raman']],log=True)
         b.set(xlabel='Identities · overlapping groups',title='At least one source entry')
         figures['data-opendatalab-splits']=fig

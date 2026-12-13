@@ -105,13 +105,13 @@ python scripts/evaluate_hsqc_panels.py --panels results/hsqc_benchmarks --source
 [Notebook with executed figures](../notebooks/nmr-hsqc-transpeaknet.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks nmr.hsqc.transpeaknet --transpeaknet-source /path/to/2dNMR --limit 8 --output results/nmr-hsqc-transpeaknet-new.json
 ```
 
 ## 调用模型与微调
 
-在 OpenMolSpec 源码目录中安装 HSQC 依赖，并下载作者发布的代码、权重和测试集。
+在 MindSpec 源码目录中安装 HSQC 依赖，并下载作者发布的代码、权重和测试集。
 
 ```bash
 python -m pip install -e '.[hsqc]'

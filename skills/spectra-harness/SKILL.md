@@ -1,6 +1,6 @@
 ---
 name: spectra-harness
-description: Run and verify OpenMolSpec NMR, MS/MS and vibrational model calls through Spectra Harness or its MCP tools. Use for spectroscopy inference, request validation and repeatability checks with known model assets.
+description: Run and verify MindSpec NMR, MS/MS and vibrational model calls through Spectra Harness or its MCP tools. Use for spectroscopy inference, request validation and repeatability checks with known model assets.
 ---
 
 Use `python -m openmolspec.harness catalog` or the `spectra_tasks` MCP tool to discover supported direct calls. The Python interface is `from openmolspec.harness import SpectraHarness`.

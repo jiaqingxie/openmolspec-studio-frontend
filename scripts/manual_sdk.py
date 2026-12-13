@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def pages(en):
     t=lambda a,b:a if en else b;suffix='' if en else '.zh';out={}
     text='# Python SDK\n\n'
-    text+=t('OpenMolSpec provides streaming datasets, spectroscopy model classes, training plans and benchmark runners. This guide explains how these interfaces fit together. Follow [Quick start](quickstart.md) for installation and your first prediction.\n\n','OpenMolSpec 提供流式数据集、谱学模型类、训练计划和评测入口。本节介绍这些接口如何配合使用。安装与首次预测步骤见[快速开始](quickstart.md)。\n\n')
+    text+=t('MindSpec provides streaming datasets, spectroscopy model classes, training plans and benchmark runners. This guide explains how these interfaces fit together. Follow [Quick start](quickstart.md) for installation and your first prediction.\n\n','MindSpec 提供流式数据集、谱学模型类、训练计划和评测入口。本节介绍这些接口如何配合使用。安装与首次预测步骤见[快速开始](quickstart.md)。\n\n')
     text+='## '+t('Dataset objects','数据集对象')+'\n\n'
     text+='```python\nfrom openmolspec.dataset import molspectra, list_datasets\n\nprint([card["name"] for card in list_datasets()])\ndata = molspectra("opendatalab_nmr", root="data/nmr")\nsplits = data.get_split()\nrows = splits["test"].head(3)\npaired = splits["train"].select(modalities=["1H", "13C"], limit=100)\nprint(data.summary())\nprint(data.verify())\n```\n\n'
     text+=t('`MolecularSpectra` groups the named splits. Each `SpectraSplit` reads records as you iterate, keeping memory usage bounded. `select` combines channel filters and a row limit; `head` reads a small list. `verify` checks the complete local files against the dataset version.\n\n','`MolecularSpectra` 按名称组织划分；`SpectraSplit` 在迭代时逐条读取，避免把全库载入内存。`select` 组合通道筛选与行数上限，`head` 返回少量记录；`verify` 核对完整本地文件与数据版本。\n\n')
@@ -40,7 +40,7 @@ def pages(en):
         ('`GapModel`','IR + Raman + H/C → gap (eV)','[openSpec](tasks/vibrational-gap-ir_raman_hc.md)'),
         ('`Vib2Mol`',t('Spectra → structures or candidate ranking','光谱 → 分子结构或候选排序'),'[openSpec](tasks/vibrational-generation-hc.md)'),
         ('`MSPredictor`',t('Molecule + acquisition conditions → MS/MS','分子 + 采集条件 → MS/MS'),'[ms-pred](tasks/ms-forward-glacier.md)')])
-    text+=t('Select each model’s dependencies through `python=`. This lets a lightweight OpenMolSpec client call the environment containing the author model implementation and its weights.\n\n','通过 `python=` 指定各模型的依赖环境，使 OpenMolSpec 客户端可以调用安装了作者实现及权重的解释器。\n\n')
+    text+=t('Select each model’s dependencies through `python=`. This lets a lightweight MindSpec client call the environment containing the author model implementation and its weights.\n\n','通过 `python=` 指定各模型的依赖环境，使 MindSpec 客户端可以调用安装了作者实现及权重的解释器。\n\n')
     text+='### NMRNet\n\n'
     text+='```python\nfrom openmolspec.model import NMRNet\n\nmodel = NMRNet.from_pretrained(\n    "models", nucleus="13C", python="/path/to/nmr-env/bin/python")\nprediction = model.predict("CCO")\nprint(prediction["records"][0]["atom_indices"])\nprint(prediction["records"][0]["prediction_ppm"])\nassignments = model.assign("CCO", [18.2, 58.3], tolerance_ppm=5.0)\n```\n\n'
     text+=t('The model directory contains `nmrnet/nmrnet-orig` and `nmrnet/weights`. The liquid-state fold-0 adapter predicts H/C shifts on CPU. Atom indices use the zero-based RDKit graph after adding hydrogens. The assignment output links measured peak indices to predicted atom sites and includes residuals and alternative matches.\n\n','模型目录包含 `nmrnet/nmrnet-orig` 与 `nmrnet/weights`。液相 fold-0 接口在 CPU 上预测 H/C 位移。原子编号采用 RDKit 加氢后的 0 起始顺序。指认结果把实测峰编号关联到预测原子位点，并提供残差与备选匹配。\n\n')
@@ -57,7 +57,7 @@ def pages(en):
     text+='```python\nfrom openmolspec.training import prepare_nmr_training\n\nprepared = prepare_nmr_training(custom["train"], custom["val"], "prepared-nmr")\nmodel = NMRTransformer(stage="align", device="cpu")\nplan = model.training_plan(\n    prepared, run_dir="runs/my-encoder", epochs=10, batch_size=32)\nprint(plan.describe())\nprint(plan.validate())\ntrained = model.fit(plan)\nmodel.save_config("trained-model.json")\nrestored = NMRTransformer.from_config("trained-model.json")\n```\n\n'
     text+=t('Preparation validates the molecular formula, nucleus labels and train/validation identity separation. `fit` launches the configured training stage and selects the best validation checkpoint. For a generator, use `stage="generate"` and supply its alignment checkpoint. The [training tutorial](notebooks/sdk-training-preflight.ipynb) explains every preparation step and inspects saved training/checkpoint results.\n\n','准备阶段检查分子式、核种与训练／验证身份分离。`fit` 启动指定阶段训练，并选择最佳验证 checkpoint。生成器使用 `stage="generate"` 并指定对齐权重。[训练教程](notebooks/sdk-training-preflight.ipynb)解释准备步骤，并检查保存的训练与权重结果。\n\n')
     text+='## '+t('Evaluation and numerical inversion','评测与数值反演')+'\n\n'
-    text+='```python\nfrom openmolspec.task import list_tasks\nfrom openmolspec.benchmark import Benchmark\n\nprint(list_tasks(group="nmr"))\nbenchmark = Benchmark(workspace="/path/to/OpenMolSpec",\n    python="/path/to/nmr-env/bin/python", alignment_checkpoint="alignment.pt", nmr_python="/path/to/nmr-env/bin/python")\nreport = benchmark.run("nmr.retrieval.hc.s2m", datasets=["nmrspec_test"],\n    limit=64, output="results/my-retrieval.json")\n```\n\n'
+    text+='```python\nfrom openmolspec.task import list_tasks\nfrom openmolspec.benchmark import Benchmark\n\nprint(list_tasks(group="nmr"))\nbenchmark = Benchmark(workspace="/path/to/MindSpec",\n    python="/path/to/nmr-env/bin/python", alignment_checkpoint="alignment.pt", nmr_python="/path/to/nmr-env/bin/python")\nreport = benchmark.run("nmr.retrieval.hc.s2m", datasets=["nmrspec_test"],\n    limit=64, output="results/my-retrieval.json")\n```\n\n'
     text+=t('Use [Benchmarks](benchmarks.md) for task metrics and experiment configurations. The inversion module provides nonnegative regularized recovery of relaxation and diffusion distributions; see [NMR inversion](inversion/index.md). The complete [API reference](api-reference/index.md) includes signatures, parameters and return values.\n','任务指标与实验配置见[基准评测](benchmarks.md)。反演模块提供弛豫、扩散分布的非负正则化恢复，见 [NMR 反演](inversion/index.md)。完整 [API 参考](api-reference/index.md)列出签名、参数与返回值。\n')
     out[f'api{suffix}.md']=text+references(['openmolspec','nmrnet','nmrtrans','openspec','glacier','iceberg','inversions'],en)
 
@@ -74,7 +74,7 @@ def pages(en):
         text+='## '+(title if en else title_zh)+'\n\n'+(body if en else body_zh)+'\n\n'
     out[f'faq{suffix}.md']=text.rstrip()+'\n'
     text='# '+t('Citations','引用来源')+'\n\n'
-    text+=t('Cite OpenMolSpec for the software workflow and the original resources used in your analysis. Dataset and task pages also include their references at the bottom.\n\n','使用软件流程时引用 OpenMolSpec，并引用分析中使用的原始资源。数据集和任务页面底部也列出相应参考文献。\n\n')
+    text+=t('Cite MindSpec for the software workflow and the original resources used in your analysis. Dataset and task pages also include their references at the bottom.\n\n','使用软件流程时引用 MindSpec，并引用分析中使用的原始资源。数据集和任务页面底部也列出相应参考文献。\n\n')
     text+=references(REFERENCES.keys(),en)
     out[f'citations{suffix}.md']=text
     return out

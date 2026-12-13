@@ -9,7 +9,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 204.4)">
 <title>SpectraHarness</title>
 <polygon fill="white" stroke="transparent" points="-14.4,14.4 -14.4,-204.4 743.4,-204.4 743.4,14.4 -14.4,14.4"/>
-<text text-anchor="middle" x="364.5" y="-172.4" font-family="Droid Sans Fallback" font-size="17.00">OpenMolSpec &#160;| &#160;智能体工具调用</text>
+<text text-anchor="middle" x="364.5" y="-172.4" font-family="Droid Sans Fallback" font-size="17.00">MindSpec &#160;| &#160;智能体工具调用</text>
 <!-- client -->
 <g id="node1" class="node">
 <title>client</title>

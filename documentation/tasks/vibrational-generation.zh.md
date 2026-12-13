@@ -18,7 +18,7 @@ estimated_ppm = result["estimated_shifts_ppm"]
 
 ## Xinyu Lu 发布的双谱模型
 
-VB-Mols 的 MMM 解码器接受 IR、Raman 和独立提供的分子式。使用 10 条 beam，在作者 VB-Mols 测试集抽取的 24 个结构中，第一名命中 24 个；在 OpenMolSpec 抽取的另 24 个结构中命中 0 个。两组均按忽略立体化学的规范 SMILES 比较，覆盖的化学空间不同。下方原有案例使用无需分子式的 OpenMolSpec 解码器。[作者实现](https://github.com/X1nyuLu/vib2mol)
+VB-Mols 的 MMM 解码器接受 IR、Raman 和独立提供的分子式。使用 10 条 beam，在作者 VB-Mols 测试集抽取的 24 个结构中，第一名命中 24 个；在 MindSpec 抽取的另 24 个结构中命中 0 个。两组均按忽略立体化学的规范 SMILES 比较，覆盖的化学空间不同。下方原有案例使用无需分子式的 MindSpec 解码器。[作者实现](https://github.com/X1nyuLu/vib2mol)
 
 ```python
 from openmolspec.model import Vib2Mol
@@ -102,7 +102,7 @@ openSpec 模型通过 Vib2Mol 编码谱通道。生成使用 beam search 和分�
 [Notebook with executed figures](../notebooks/vibrational-generation.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks vibrational.generation --limit 8 --output results/vibrational-generation-new.json
 ```
 
@@ -130,7 +130,7 @@ $$L_{\rm retrieval}=L_{\rm contrastive}+L_{\rm matching},\qquad L_{\rm generatio
 
 ## 参考文献
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

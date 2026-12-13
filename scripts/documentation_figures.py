@@ -306,7 +306,7 @@ def render_datasets(data):
     footer(fig,'Prepared evaluation views overlap other data and model-training files. These counts are not additive measures of new molecules.')
     figures['dataset-nmr-views']=fig
     row=next(r for r in data['datasets'] if r['id']=='openspec_test')
-    fig,axes=canvas('The computed-spectrum test view','Data · OpenMolSpec computed observables',
+    fig,axes=canvas('The computed-spectrum test view','Data · MindSpec computed observables',
                     '20,390 records · 16,728 unique canonical isomeric structures',widths=(1.1,1))
     axes[0].set_position([.19,.205,.29,.53])
     pairs=sorted(row['source_records'].items(),key=lambda item:-item[1]);count_bars(axes[0],[k for k,v in pairs],[v for k,v in pairs]);axes[0].set_xlabel('Test records');panel(axes[0],'a','Origins of the molecular structures')

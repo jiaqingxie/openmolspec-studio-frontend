@@ -1,4 +1,4 @@
-"""Draw the OpenMolSpec benchmark-utility overview figure.
+"""Draw the MindSpec benchmark-utility overview figure.
 
 The figure summarizes physical validation, 200k-to-1M scaling, and
 incremental spectroscopic-modality complementarity using frozen manuscript

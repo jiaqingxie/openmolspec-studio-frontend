@@ -1,4 +1,4 @@
-"""Home page and figure captions for the OpenMolSpec user manual."""
+"""Home page and figure captions for the MindSpec user manual."""
 from html import escape
 
 
@@ -20,13 +20,13 @@ def viewer_html(en,prefix=''):
 
 
 def homepage(en):
-    text='# OpenMolSpec\n\n'
+    text='# MindSpec\n\n'
     text+='Chemical spectroscopy and deep learning\n\n'
-    text+=('OpenMolSpec is a Python library for working with molecular spectra. Load experimental and computed datasets, predict spectra and molecular properties, identify structures, and train models with your own data. It supports NMR, mass spectrometry, infrared and Raman spectroscopy.\n\n' if en else
-           'OpenMolSpec 是面向分子谱学的 Python 工具包。你可以加载实验与计算数据集，预测谱图和分子性质，通过谱图解析结构，也可以用自己的数据训练模型。支持 NMR、质谱、红外与拉曼光谱。\n\n')
+    text+=('MindSpec is a Python library for working with molecular spectra. Load experimental and computed datasets, predict spectra and molecular properties, identify structures, and train models with your own data. It supports NMR, mass spectrometry, infrared and Raman spectroscopy.\n\n' if en else
+           'MindSpec 是面向分子谱学的 Python 工具包。你可以加载实验与计算数据集，预测谱图和分子性质，通过谱图解析结构，也可以用自己的数据训练模型。支持 NMR、质谱、红外与拉曼光谱。\n\n')
     text+='## '+('Getting started' if en else '开始使用')+'\n\n'
-    text+=('Follow the [Quick start](quickstart.md) to install OpenMolSpec and work through data loading, prediction and training. The [tutorials](notebooks/index.md) explain each step with code, outputs and figures.\n\n' if en else
-           '从[快速开始](quickstart.md)安装 OpenMolSpec，依次学习数据加载、模型预测和训练。[教程](notebooks/index.md)配有逐步说明、代码、输出和图。\n\n')
+    text+=('Follow the [Quick start](quickstart.md) to install MindSpec and work through data loading, prediction and training. The [tutorials](notebooks/index.md) explain each step with code, outputs and figures.\n\n' if en else
+           '从[快速开始](quickstart.md)安装 MindSpec，依次学习数据加载、模型预测和训练。[教程](notebooks/index.md)配有逐步说明、代码、输出和图。\n\n')
     text+='```python\nfrom openmolspec.dataset import molspectra\nfrom openmolspec.model import NMRNet\n\ndata = molspectra("opendatalab_nmr", root="data/nmr")\nmolecule = data["test"].head(1)[0]\n\nmodel = NMRNet.from_pretrained("models", nucleus="13C",\n    python="/path/to/nmr-env/bin/python")\nprediction = model.predict(molecule["smiles"])\nprint(prediction["records"])\n```\n\n'
     text+='## Examples\n\n'
     text+=('Explore spectrum prediction, structure elucidation and property prediction in the following examples.\n\n' if en else '下面的例子展示如何预测谱图、解析分子结构，以及预测分子性质。\n\n')

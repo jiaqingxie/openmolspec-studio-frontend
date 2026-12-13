@@ -6,7 +6,7 @@ The default benchmark excludes 159 measurements selected by the original release
 
 The complete test set contains 14,330 connectivities and 15,803 measured single-environment observations. Observation MAE is **5.92 ppm**, molecule-weighted MAE is **5.62 ppm**, and the 90th percentile absolute error is 4.73 ppm. Each prediction lists the input atom indices belonging to that symmetry class. Multi-environment site assignments require separate validation.
 
-[Run a structure online](https://jiaqingxie.github.io/openmolspec.github.io/#tool-19f) · [Download the model and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/solution-nmr-v2/openmolspec-19F.zip)
+[Run a structure online](https://jiaqingxie.github.io/MindSpec.github.io/app/) · [Download the model and SDK](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/solution-nmr-v2/openmolspec-19F.zip)
 
 A second graph width and a three-component mixture were evaluated on the same split. The candidate scored 5.91 ppm per observation and 5.60 ppm per molecule. The paired 95% interval for the change in molecule-weighted MAE was [-0.044, 0.001] ppm and included zero. The current model was retained. [Capacity comparison](https://github.com/jiaqingxie/openmolspec-studio-frontend/blob/release/openmolspec-v1/results/forward_capacity_19F.json)
 

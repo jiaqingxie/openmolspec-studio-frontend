@@ -8,7 +8,7 @@ The cleaned H/C files retain the prepared train, validation and test roles. Thei
 | val | 250,836 |
 | test | 254,885 |
 
-Other experimental views use the fixed OpenMolSpec v1 scaffold partition. The table gives usable spectra in each file.
+Other experimental views use the fixed MindSpec v1 scaffold partition. The table gives usable spectra in each file.
 
 | View | Train | Validation | Test |
 | --- | --- | --- | --- |
@@ -38,5 +38,5 @@ Fixed molecular-membership files: [Manifest](https://github.com/jiaqingxie/openm
 
 ## References
 
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - OpenDataLab. WanJuan MolSpectra, version 1.0.3. Experimental molecular spectroscopy dataset. [Source](https://opendatalab.com/)

@@ -6,7 +6,7 @@
 
 ## 仅用振动谱的回归模型
 
-输入 IR 且没有 NMR 时，软件使用专门训练的谱到能隙回归模型。在 OpenMolSpec 理论谱上重新按连通结构划分，训练 11,568 种分子，验证 1,651 种，测试 3,381 种。测试 MAE 为 0.382 eV，训练均值对照为 0.749 eV。历史 128 个查询单独留出，回测 MAE 为 0.428 eV。下方原始图表记录四通道模型屏蔽输入后的表现。
+输入 IR 且没有 NMR 时，软件使用专门训练的谱到能隙回归模型。在 MindSpec 理论谱上重新按连通结构划分，训练 11,568 种分子，验证 1,651 种，测试 3,381 种。测试 MAE 为 0.382 eV，训练均值对照为 0.749 eV。历史 128 个查询单独留出，回测 MAE 为 0.428 eV。下方原始图表记录四通道模型屏蔽输入后的表现。
 
 ## 输入是什么
 
@@ -80,7 +80,7 @@
 [Notebook with executed figures](../notebooks/vibrational-gap-ir.ipynb) · [Quick Start](../quickstart.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec \
+python -m openmolspec_bench run --workspace /path/to/MindSpec \
   --tasks vibrational.gap.ir --limit 8 --output results/vibrational-gap-ir-new.json
 ```
 
@@ -110,7 +110,7 @@ $$L_{\rm gap}=\frac1N\sum_i\ell_\beta\left(\hat z_i-\frac{y_i-\mu_{\rm train}}{\
 
 ## 参考文献
 
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)

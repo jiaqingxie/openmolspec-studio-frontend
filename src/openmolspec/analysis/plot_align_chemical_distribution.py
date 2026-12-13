@@ -179,7 +179,7 @@ def plot_distribution(frame: pd.DataFrame, output: Path) -> None:
     axes[1, 2].grid(which="both", alpha=0.16)
 
     fig.suptitle(
-        "OpenMolSpec Align: Chemical-Space Distribution",
+        "MindSpec Align: Chemical-Space Distribution",
         fontsize=24, fontweight="bold",
     )
     output.parent.mkdir(parents=True, exist_ok=True)

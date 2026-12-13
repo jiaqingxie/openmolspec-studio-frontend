@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/phosphorus31-v2/openmolspec-31P.zip"
-TOOL = "https://jiaqingxie.github.io/openmolspec.github.io/#tool-31p"
+TOOL = "https://jiaqingxie.github.io/MindSpec.github.io/app/"
 
 
 def model_card(en):

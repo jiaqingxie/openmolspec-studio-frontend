@@ -2,7 +2,7 @@
 
 
 def create_server():
-    """Create the OpenMolSpec MCP server and register its spectroscopy tools.
+    """Create the MindSpec MCP server and register its spectroscopy tools.
 
     Returns
     -------

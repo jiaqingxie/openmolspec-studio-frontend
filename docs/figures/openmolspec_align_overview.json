@@ -32,7 +32,7 @@
       "category": "Mixed- fidelity",
       "protocol": "GAFF/LAMMPS IR; MestReNova NMR; DFT Raman; TD-DFT UV; CFM-ID MS/MS"
     },
-    "OpenMolSpec": {
+    "MindSpec": {
       "level": 5,
       "category": "Hybrid / TZ + diffuse",
       "protocol": "B3LYP-D3(BJ)/6-311+G(d,p) vibration; OPBE/6-311+G(2d,p) NMR"
@@ -95,7 +95,7 @@
         "MS": "\u25cb",
         "UV\u2013Vis": "\u25cb"
       },
-      "OpenMolSpec": {
+      "MindSpec": {
         "IR": "\u25cf",
         "Raman": "\u25cf",
         "NMR": "\u25cf",

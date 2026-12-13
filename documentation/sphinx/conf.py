@@ -6,9 +6,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 
-project = "OpenMolSpec"
-author = "OpenMolSpec contributors"
-copyright = "2026, OpenMolSpec contributors"
+project = "MindSpec"
+author = "MindSpec contributors"
+copyright = "2026, MindSpec contributors"
 release = "1.0"
 extensions = ["myst_nb", "sphinx.ext.autodoc", "sphinx.ext.napoleon", "sphinx.ext.mathjax"]
 mathjax_path = 'mathjax/tex-mml-chtml.js'
@@ -23,7 +23,7 @@ nb_execution_mode = "off"
 nb_scroll_outputs = True
 nb_ipywidgets_js = {}
 html_theme = "sphinx_rtd_theme"
-html_title = "OpenMolSpec v1.0"
+html_title = "MindSpec v1.0"
 html_logo = str(Path(__file__).resolve().parents[1] / 'assets/brand/openmolspec-dark.svg')
 html_favicon = str(Path(__file__).resolve().parents[1] / 'assets/brand/mark.svg')
 html_static_path = ["_static"]
@@ -39,7 +39,7 @@ html_theme_options = {
     "language_selector": False,
 }
 locale = os.environ.get("OPENMOLSPEC_DOCS_LOCALE", "en")
-html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "https://openmolspec.readthedocs.io/en/latest/")
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "https://jiaqingxie.github.io/MindSpec.github.io/docs/")
 if locale == "zh":
     html_baseurl = html_baseurl.rstrip("/") + "/zh/"
 html_context = {"locale": locale}
@@ -49,7 +49,7 @@ def page_context(app, pagename, templatename, context, doctree):
     if pagename == "index":
         # Keep the document title plain for breadcrumbs, search and navigation.
         context["body"] = context["body"].replace(
-            "<h1>OpenMolSpec", '<h1><img src="assets/brand/mark.svg" class="oms-home-logo" alt=""> OpenMolSpec', 1)
+            "<h1>MindSpec", '<h1><img src="assets/brand/mark.svg" class="oms-home-logo" alt=""> MindSpec', 1)
     current = PurePosixPath("zh" if locale == "zh" else ".") / (pagename + ".html")
     translated = PurePosixPath("." if locale == "zh" else "zh") / (pagename + ".html")
     context["translation_url"] = posixpath.relpath(str(translated), str(current.parent))

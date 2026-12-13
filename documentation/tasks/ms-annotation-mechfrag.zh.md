@@ -27,5 +27,5 @@
 [Evidence / 运行记录](../assets/examples/ms-annotation-mechfrag.json) · [MCP](../harness/mcp.md)
 
 ```bash
-python -m openmolspec_bench run --workspace /path/to/OpenMolSpec --tasks ms.annotation.mechfrag --mechfrag-root /path/to/MechFrag-MS --mechfrag-study /path/to/locked-study --limit 8 --output results/ms-annotation-mechfrag.json
+python -m openmolspec_bench run --workspace /path/to/MindSpec --tasks ms.annotation.mechfrag --mechfrag-root /path/to/MechFrag-MS --mechfrag-study /path/to/locked-study --limit 8 --output results/ms-annotation-mechfrag.json
 ```

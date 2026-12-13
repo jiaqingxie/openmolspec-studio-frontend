@@ -23,8 +23,8 @@ def corpus_page(en):
     page+='## '+('Compared resources' if en else '与哪些资源比较')+'\n\n'
     page+=('| Resource | Data origin | Reported scale and unit | Main distinction |\n| --- | --- | --- | --- |\n' if en else
            '| 资源 | 数据来源 | 规模及单位 | 主要区别 |\n| --- | --- | --- | --- |\n')
-    page+=(f'| OpenMolSpec patent view | Experimental, team-curated external patent records | {pc["records"]:,} molecular records; {pc["h_records"]+pc["c_records"]:,} H/C entries | H-rich corpus; {pc["H+C"]:,} records contain both H/C |\n' if en else
-           f'| OpenMolSpec 专利视图 | 团队整理的外部专利实验数据 | {pc["records"]:,} 条分子记录，{pc["h_records"]+pc["c_records"]:,} 条 H/C 谱条目 | 以 H 为主，{pc["H+C"]:,} 条分子记录同时有 H/C |\n')
+    page+=(f'| MindSpec patent view | Experimental, team-curated external patent records | {pc["records"]:,} molecular records; {pc["h_records"]+pc["c_records"]:,} H/C entries | H-rich corpus; {pc["H+C"]:,} records contain both H/C |\n' if en else
+           f'| MindSpec 专利视图 | 团队整理的外部专利实验数据 | {pc["records"]:,} 条分子记录，{pc["h_records"]+pc["c_records"]:,} 条 H/C 谱条目 | 以 H 为主，{pc["H+C"]:,} 条分子记录同时有 H/C |\n')
     page+=(f'| [NMRexp v2]({SOURCES["nmrexp"]}) | Experimental journal supporting information, 2010–2024 | {nc["records"]:,} spectral records in our full-file scan | H, C, F, P, B and Si; solvent and frequency metadata |\n' if en else
            f'| [NMRexp v2]({SOURCES["nmrexp"]}) | 2010–2024 年期刊补充材料中的实验谱 | 全文件扫描 {nc["records"]:,} 条谱记录 | H、C、F、P、B、Si 六核种及溶剂、频率元数据 |\n')
     page+=(f'| [NMRSpec / NMRTrans]({SOURCES["nmrspec"]}) | Experimental literature NMR | Paper benchmark: 239,997 molecular samples | Paired H/C structure generation; [current code]({SOURCES["nmrtrans"]}) reports a separate 21,298-record release test split |\n' if en else
@@ -84,7 +84,7 @@ def learning_page(en):
         page+=('The evaluation is in progress; no score is published before completion.\n\n' if en else '该评测尚在运行，完成前不发布分数。\n\n')
     page+=('The [token-budget audit](assets/reports/nmr_filtered_token_budget_20261117.json) found no truncated candidate SMILES. Some spectral texts exceed the checkpoint source budget; those original preprocessing limits remain in the scores.\n\n' if en else
            '[输入预算审计](assets/reports/nmr_filtered_token_budget_20261117.json)确认没有候选 SMILES 超长；部分谱文本超过该权重的输入预算，评分保留原模型预处理限制。\n\n')
-    page+='```bash\npython scripts/evaluate_filtered_nmr.py \\\n  --workspace /path/to/OpenMolSpec \\\n  --work runs/filtered-retrieval \\\n  --output results/filtered-retrieval.json --limit 512\n```\n\n'
+    page+='```bash\npython scripts/evaluate_filtered_nmr.py \\\n  --workspace /path/to/MindSpec \\\n  --work runs/filtered-retrieval \\\n  --output results/filtered-retrieval.json --limit 512\n```\n\n'
     page+='## '+('Experiments still required for the paper' if en else '论文仍需要的实验')+'\n\n'
     page+=('| Experiment | Status |\n| --- | --- |\n| Matched-compute data-scale curves across several seeds | Not completed; requires a suitable training queue |\n| New training with and without the patent corpus | Not completed |\n| External transfer with source/document/scaffold controls | Not completed |\n| Manual source-grounded extraction and atom-assignment quality checks | Not completed |\n\n' if en else
            '| 实验 | 状态 |\n| --- | --- |\n| 统一计算预算、多随机种子的数据规模曲线 | 未完成，需要合适的训练队列 |\n| 加入／不加入专利数据的新训练对照 | 未完成 |\n| 控制来源文档和骨架的外部迁移评测 | 未完成 |\n| 对照原文的人工提取质量与原子指认核验 | 未完成 |\n\n')

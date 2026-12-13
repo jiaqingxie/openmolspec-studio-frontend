@@ -1,6 +1,6 @@
 # openmolspec.analysis.plot_benchmark_overview
 
-Draw the OpenMolSpec benchmark-utility overview figure.
+Draw the MindSpec benchmark-utility overview figure.
 
 | Name | Description |
 | --- | --- |

@@ -10,7 +10,7 @@ def pages(en):
     overview='# Data\n\n'+('Explore data by spectroscopy family and by experimental or computed origin. OpenDataLab is the source label for the team-curated patent collection; external resources retain their citations. Record counts, structure identities and geometry frames are different units.\n\n' if en else
                                '按谱型及实验／计算来源选择数据。团队整理的专利库标注来源为 OpenDataLab；其他资源保留引用。谱条目、分子结构身份、构象帧是不同计数单位。\n\n')
     overview+='| '+('Collection | What is available |' if en else '数据类别 | 内容 |')+'\n| --- | --- |\n'
-    for path,a,z,desc,desc_zh in [('nmr','NMR','核磁共振','OpenDataLab experimental NMR and external H/C or heteronuclear resources','OpenDataLab 实验 NMR 与外部 H/C、杂核资源'),('ms','MS','质谱','OpenDataLab mass records, MassSpecGym v1.5 and other experimental spectra','OpenDataLab 质量记录、MassSpecGym v1.5 与其他实验谱'),('vibrational','IR / Raman','红外／拉曼','Experimental peak lists and calculated OpenMolSpec, QM9S, QMe14S spectra','实验峰表，以及 OpenMolSpec、QM9S、QMe14S 计算谱'),('multimodal','Multimodal','多谱联合','Co-occurring measurements and explicitly aligned multimodal views','同记录共现测量与明确对齐的多模态视图')]:
+    for path,a,z,desc,desc_zh in [('nmr','NMR','核磁共振','OpenDataLab experimental NMR and external H/C or heteronuclear resources','OpenDataLab 实验 NMR 与外部 H/C、杂核资源'),('ms','MS','质谱','OpenDataLab mass records, MassSpecGym v1.5 and other experimental spectra','OpenDataLab 质量记录、MassSpecGym v1.5 与其他实验谱'),('vibrational','IR / Raman','红外／拉曼','Experimental peak lists and calculated MindSpec, QM9S, QMe14S spectra','实验峰表，以及 MindSpec、QM9S、QMe14S 计算谱'),('multimodal','Multimodal','多谱联合','Co-occurring measurements and explicitly aligned multimodal views','同记录共现测量与明确对齐的多模态视图')]:
         overview+=f'| [{a if en else z}]({path}.md) | {desc if en else desc_zh} |\n'
     overview+='\n[Dataset loading](../api.md) · [Benchmark and custom splits](splits.md) · [Distributions](../datasets.md) · [Corpus comparison](../corpus-comparison.md)\n'
     out[f'data/index{suffix}.md']=overview
@@ -95,7 +95,7 @@ def pages(en):
                     text+='[Numerical qualification and snapshot fingerprint / 数值检查与快照指纹](../assets/reports/massbank_spectrum_qualification_20261117.json)\n\n'
         elif family=='IR':
             text+=('Experimental peak positions and full numerical curves are separate representations. Do not treat a broadened peak list as an experimental intensity trace.\n\n' if en else '实验峰位与完整数值曲线是不同表示，不能把展宽后的峰列表当作原始实验强度曲线。\n\n')
-            text+='## Computed data / 计算数据\n\n| Dataset | Local form | Citation |\n| --- | --- | --- |\n| OpenMolSpec computed observables | IR/Raman, H/C and molecular properties; geometry/reference metadata retained | [Project](https://github.com/X1nyuLu/openSpec-alpha) |\n| QM9S | Calculated IR/Raman and molecular properties | [Paper](https://www.nature.com/articles/s43588-023-00550-y) |\n| QMe14S | Calculated spectra across 14 elements; local processed arrays have 186,102 rows per channel | [Paper](https://arxiv.org/abs/2501.18876) |\n\n'
+            text+='## Computed data / 计算数据\n\n| Dataset | Local form | Citation |\n| --- | --- | --- |\n| MindSpec computed observables | IR/Raman, H/C and molecular properties; geometry/reference metadata retained | [Project](https://github.com/X1nyuLu/openSpec-alpha) |\n| QM9S | Calculated IR/Raman and molecular properties | [Paper](https://www.nature.com/articles/s43588-023-00550-y) |\n| QMe14S | Calculated spectra across 14 elements; local processed arrays have 186,102 rows per channel | [Paper](https://arxiv.org/abs/2501.18876) |\n\n'
             if 'qm9s' in external:
                 q=external['qm9s'];text+=f'**QM9S local view:** {q["mapping_ids"]:,} mapped records, {q["unique_canonical_isomeric_smiles"]:,} canonical isomeric structures, {q["csv_files"]:,} corresponding CSV files. These are local-view counts, distinct from the original publication total.\n\n'
             if qm9:
@@ -146,7 +146,7 @@ print(manifest['files'])
         overview+='![OpenDataLab molecular distributions](../assets/gallery/data-opendatalab-chemistry.png)\n\n[SVG](../assets/gallery/data-opendatalab-chemistry.svg) · [PDF](../assets/gallery/data-opendatalab-chemistry.pdf)\n\n'
         overview+=f'[Qualification and exclusions / 检查与排除范围]({report_link})\n'
         out[f'data/index{suffix}.md']+=overview
-        split='\n## '+('Fixed OpenMolSpec v1 partition' if en else '固定 OpenMolSpec v1 分组')+'\n\n'
+        split='\n## '+('Fixed MindSpec v1 partition' if en else '固定 MindSpec v1 分组')+'\n\n'
         split+=('This new identity partition spans the qualified OpenDataLab NMR/MS/IR/Raman collection. Every occurrence of a molecular connectivity and every supported scaffold stays in one role across modalities. It does not overwrite the existing curated H/C benchmark or external source folds.\n\n' if en else
             '新身份分组覆盖通过资格检查且具有 NMR／MS／IR／Raman 条目的 OpenDataLab 集合。相同连接关系与受支持骨架的分子在各模态保留同一角色；原整理 H/C benchmark 及外部来源划分单独保留。\n\n')
         ambiguity=qualified['benchmark_scaffold_ambiguities']

@@ -1,6 +1,6 @@
 # openmolspec
 
-OpenMolSpec spectroscopy datasets, model interfaces and learning workflows.
+MindSpec spectroscopy datasets, model interfaces and learning workflows.
 
 | Name | Description |
 | --- | --- |

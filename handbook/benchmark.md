@@ -4,7 +4,7 @@
 
 ```bash
 python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --portable-root /path/to/openmolspec-studio-portable \
   --models-root /path/to/models \
   --tasks all --limit 32 --device cpu --threads 2 \
@@ -17,13 +17,13 @@ python -m openmolspec_bench run \
 
 ```bash
 python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --tasks nmr.forward.1H nmr.forward.13C \
   --datasets nmrspec_test --limit 32 \
   --output results/forward.json
 
 python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --portable-root /path/to/openmolspec-studio-portable \
   --tasks vibrational.gap.ir vibrational.gap.raman vibrational.gap.ir_raman \
   --limit 8 --output results/gap.json
@@ -49,7 +49,7 @@ Vib2Mol 可以独立验证：
 
 ```bash
 python -m openmolspec_bench run \
-  --workspace /path/to/OpenMolSpec \
+  --workspace /path/to/MindSpec \
   --portable-root /path/to/openmolspec-studio-portable \
   --tasks vibrational.retrieval vibrational.generation spectroscopy.reranking \
   --limit 4 --beam-size 3 --output results/vib2mol.json

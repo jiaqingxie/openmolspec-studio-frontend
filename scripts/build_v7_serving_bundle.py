@@ -14,7 +14,7 @@ from rdkit.Chem import AllChem, Descriptors, MACCSkeys, rdMolDescriptors
 RDLogger.DisableLog("rdApp.*")
 torch.set_num_threads(2)
 
-BASE = Path("/mnt/shared-storage-user/xiejiaqing/OpenMolSpec/studio/.runtime/v7_expansion")
+BASE = Path(__file__).resolve().parents[1] / ".runtime/v7_expansion"
 DATA_DIR = BASE / "datasets"
 CKPT_DIR = BASE / "checkpoints"
 SERVE_DIR = BASE / "serving"

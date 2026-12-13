@@ -2,7 +2,7 @@
 
 Use the dataset interface to load experimental measurements and calculated spectra. This guide describes the cleaned data, their fields, experimental conditions and train/validation/test files.
 
-## OpenMolSpec experimental collection
+## MindSpec experimental collection
 
 | Dataset | Category | Description | Spectra | Molecules |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Molecular size and weight for all 2,678,511 cleaned H/C records. The last bin in
 
 | Dataset | Category | Description | Spectra | Molecules |
 | --- | --- | --- | --- | --- |
-| OpenMolSpec / openSpec test | IR / Raman / NMR | IR/Raman spectra for 20,390 calculation records, with H/C shifts and molecular properties. | 40,780 | 16,728 |
+| MindSpec / openSpec test | IR / Raman / NMR | IR/Raman spectra for 20,390 calculation records, with H/C shifts and molecular properties. | 40,780 | 16,728 |
 | QMe14S | IR / Raman | 184,252 finite, nonconstant IR/Raman pairs across 14 elements. | 368,504 | 180,073 |
 
 Each IR/Raman channel counts as one spectrum. Molecules are deduplicated within the same selected records. [Download the counts](../assets/dataset-counts.json).
@@ -65,4 +65,4 @@ Place the cleaned `train.jsonl`, `val.jsonl` and `test.jsonl` files in `data/nmr
 - Bushuiev, R., Bushuiev, A., de Jonge, N. F., Young, A., et al. MassSpecGym: A benchmark for the discovery and identification of molecules. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track (2024). arXiv:2410.23326. [Source](https://arxiv.org/abs/2410.23326)
 - Horai, H., Arita, M., Kanaya, S., et al. MassBank: a public repository for sharing mass spectral data for life sciences. Journal of Mass Spectrometry 45, 703–714 (2010). doi:10.1002/jms.1777. [Source](https://doi.org/10.1002/jms.1777)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
-- OpenMolSpec contributors. OpenMolSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)
+- MindSpec contributors. MindSpec: Chemical spectroscopy datasets, models and learning workflows. Software release v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/tag/v1.0)

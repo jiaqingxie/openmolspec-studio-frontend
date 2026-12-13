@@ -1,6 +1,6 @@
-# OpenMolSpec dataset and platform manuscript working outline
+# MindSpec dataset and platform manuscript working outline
 
-Working title: **OpenMolSpec: A Million-Scale Dataset and Platform for Deep Learning in Chemical Spectroscopy**.
+Working title: **MindSpec: A Million-Scale Dataset and Platform for Deep Learning in Chemical Spectroscopy**.
 
 This outline follows the 2026-11-17 platform goal. It is a claim/evidence plan, not
 a completed submission or a promise of journal acceptance. The earlier Scientific
@@ -11,7 +11,7 @@ Data outline remains a historical data-descriptor option.
 Present a versioned spectroscopy resource and reusable software interface linking
 data curation, structured tasks, existing model adapters and reproducible analysis.
 Distinguish experimental measurements curated from OpenDataLab/WanJuan, calculated
-OpenMolSpec observables, and externally maintained benchmarks throughout.
+MindSpec observables, and externally maintained benchmarks throughout.
 
 The paper should explain the curation and alignment contribution rather than
 treating external measurements or model architectures as newly created by the team.

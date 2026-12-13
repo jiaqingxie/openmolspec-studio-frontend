@@ -1,6 +1,6 @@
 # 谱学理论
 
-谱学把可测信号与分子结构、动力学和采集条件联系起来。本栏解释 OpenMolSpec 任务输入、输出与损失函数背后的物理量，并提供可修改参数的数值模拟。
+谱学把可测信号与分子结构、动力学和采集条件联系起来。本栏解释 MindSpec 任务输入、输出与损失函数背后的物理量，并提供可修改参数的数值模拟。
 
 | 专题 | 核心内容 | 可执行教程 |
 | --- | --- | --- |
@@ -15,4 +15,4 @@
 
 - Zou, Z., Zhang, Y., Liang, L., Wei, M., Leng, J., Jiang, J., Luo, Y. & Hu, W. A deep learning model for predicting selected organic molecular spectra. Nature Computational Science 3, 957–964 (2023). doi:10.1038/s43588-023-00550-y. [Source](https://www.nature.com/articles/s43588-023-00550-y)
 - Yuan, M., Zou, Z. & Hu, W. QMe14S, A Comprehensive and Efficient Spectral Dataset for Small Organic Molecules. arXiv:2501.18876 (2025). [Source](https://arxiv.org/abs/2501.18876)
-- OpenMolSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)
+- MindSpec contributors. openSpec models and benchmark training workflows. Source archive, v1.0 (2026). [Source](https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1/documentation/assets/benchmarks)

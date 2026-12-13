@@ -12,7 +12,7 @@ def model_card(nucleus, en):
     test = r["test"]["selected"]
     val = r["validation"][0]["macro_mae_ppm"]
     mix = ", ".join(f"{v:.0%} {name}" for name, v in r["selected"].items())
-    tool = "https://jiaqingxie.github.io/openmolspec.github.io/#tool-" + nucleus.lower()
+    tool = "https://jiaqingxie.github.io/MindSpec.github.io/app/" + nucleus.lower()
     tag = r.get("release_tag", "solution-nmr-v2")
     archive = f"https://github.com/jiaqingxie/openmolspec-studio-frontend/releases/download/{tag}/openmolspec-{nucleus}.zip"
     cohort_text = ""

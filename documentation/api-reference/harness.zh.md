@@ -4,4 +4,4 @@ orphan: true
 
 # API reference
 
-[OpenMolSpec API reference](module-harness.md)
+[MindSpec API reference](module-harness.md)
