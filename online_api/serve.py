@@ -163,6 +163,7 @@ COMMON_MOLECULES = {
     'phenylboronic acid': 'OB(O)c1ccccc1', '苯硼酸': 'OB(O)c1ccccc1',
     'tetramethylsilane': 'C[Si](C)(C)C', 'tms': 'C[Si](C)(C)C', '四甲基硅烷': 'C[Si](C)(C)C',
     # Pharmaceuticals & natural products
+    'artemisinin': 'C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C', '青蒿素': 'C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C',
     'aspirin': 'CC(=O)Oc1ccccc1C(=O)O', '阿司匹林': 'CC(=O)Oc1ccccc1C(=O)O', '乙酰水杨酸': 'CC(=O)Oc1ccccc1C(=O)O',
     'caffeine': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C', '咖啡因': 'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
     'ibuprofen': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1', '布洛芬': 'CC(C)Cc1ccc(C(C)C(=O)O)cc1',
@@ -655,6 +656,8 @@ class WarmWorkerPool:
         env = {**os.environ, 'PYTHONPATH': str(self.cwd / 'src') + os.pathsep + str(self.cwd),
                'OMP_NUM_THREADS': threads, 'OPENBLAS_NUM_THREADS': threads, 'MKL_NUM_THREADS': threads,
                'MALLOC_ARENA_MAX': '2', 'PYTHONWARNINGS': 'ignore'}
+        for key in ('OPENAI_API_KEY', 'TOKENPLAN_API_KEY', 'DEEPSEEK_API_KEY'):
+            env.pop(key, None)
         return subprocess.Popen(
             [python_exe, '-u', '-m', self.worker_module],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -663,7 +666,7 @@ class WarmWorkerPool:
 
     def call(self, python_exe, module, inputs, timeout=150.0):
         is_geo = module in ('online_api.geometry', 'online_api.vib_gap', 'online_api.transpeaknet')
-        is_ms = (module == 'online_api.ms')
+        is_ms = module in ('online_api.ms', 'online_api.ms_tools')
         pool_key = (python_exe, 'geo') if is_geo else ((python_exe, 'ms') if is_ms else python_exe)
         lock = self._get_lock(pool_key)
         with lock:
@@ -705,10 +708,11 @@ class WarmWorkerPool:
                         self._procs.pop(pool_key, None)
                     if attempt == 1:
                         raise
+from online_api import ms_tools
 from online_api.v7_catalog import V7_TASK_CATALOG, V7_TASK_IDS
 
 V7_TASKS = set(V7_TASK_IDS)
-MS_PEAK_HYDRATE_TASKS = {'ms.annotation.magma', 'ms.fingerprint.predict', 'ms.transfer.cross_instrument', 'ms.generation.denovo', 'ms.retrieval.ultrams'}
+MS_PEAK_HYDRATE_TASKS = ms_tools.SEARCH | {ms_tools.GENERATE} | {'ms.annotation.magma', 'ms.fingerprint.predict', 'ms.transfer.cross_instrument', 'ms.generation.denovo', 'ms.retrieval.ultrams'}
 MCP_TASKS = {'nmr.forward.1H', 'nmr.forward.13C', 'nmr.assignment',
              'vibrational.gap.ir_raman_hc', 'vibrational.generation', 'vibrational.generation.hc', 'vibrational.retrieval.hc',
              'ms.forward.glacier', 'ms.forward.iceberg',
@@ -724,9 +728,9 @@ MCP_TASKS |= {'vibrational.gap.ir', 'vibrational.gap.raman', 'vibrational.gap.ir
               'vibrational.retrieval.raman', 'nmr.solvent_transfer'}
 GAP_TASKS = {'vibrational.gap.ir', 'vibrational.gap.raman', 'vibrational.gap.ir_raman', 'vibrational.gap.ir_raman_hc'}
 SPECTRAL_CHAIN_TASKS = GAP_TASKS | {'vibrational.ir.nist_calibrate', 'vibrational.retrieval', 'vibrational.retrieval.ir', 'vibrational.retrieval.raman', 'vibrational.retrieval.hc', 'vibrational.generation', 'vibrational.generation.hc', 'spectroscopy.reranking', 'spectroscopy.reranking.hc'}
-LOCAL_TASKS = SOLUTION_TASKS | GAP_TASKS | V7_TASKS | {'vibrational.forward', 'nmr.hsqc.transpeaknet', 'ms.forward.glacier', 'ms.forward.iceberg'}
+LOCAL_TASKS = ms_tools.TASKS | SOLUTION_TASKS | GAP_TASKS | V7_TASKS | {'vibrational.forward', 'nmr.hsqc.transpeaknet', 'ms.forward.glacier', 'ms.forward.iceberg'}
 TASKS = MCP_TASKS | LOCAL_TASKS
-_CATALOG_INPUTS = {row['task']: set(row['inputs']) for row in V7_TASK_CATALOG}
+_CATALOG_INPUTS = {row['task']: set(row['inputs']) for row in [*V7_TASK_CATALOG, *ms_tools.CATALOG]}
 _ADDITIONAL_INPUTS = {
     'nmr.hsqc.retrieval': {'hsqc_peaks'},
     'vibrational.exp_ir.retrieval': {'peaks', 'wavenumbers'},
@@ -876,6 +880,7 @@ _FORWARD_RETRIEVAL = {
     'ms.eims.forward': ('ms.eims.retrieval', 'EI-MS'),
     'ms.forward.glacier': ('ms.retrieval.ultrams', 'MS/MS'),
     'ms.forward.iceberg': ('ms.retrieval.ultrams', 'MS/MS'),
+    ms_tools.PREDICT: ('ms.retrieval.ultrams', 'MS/MS'),
     'nmr.forward.1H': ('nmr.retrieval.h.s2m', '1H NMR'),
     'nmr.forward.13C': ('nmr.retrieval.c.s2m', '13C NMR'),
 }
@@ -1278,6 +1283,10 @@ def _ordinal_index(number):
 
 
 def _retrieval_target(source, requested):
+    if source.startswith('ms.forward.') and requested:
+        named = next((t for t in requested if t in ms_tools.SEARCH or t == ms_tools.GENERATE), None)
+        if named:
+            return named
     target = _FORWARD_RETRIEVAL[source][0]
     if not requested or target in requested:
         return target
@@ -1404,8 +1413,8 @@ def _use_previous_spectrum(task, inputs, previous):
     elif task in MS_PEAK_HYDRATE_TASKS and source.startswith('ms.forward.') and 'peaks' not in inputs and result.get('predicted_peaks'):
         fields = {'peaks': result['predicted_peaks']}
         if result.get('precursor_mz') and 'precursor_mz' not in inputs:
-            fields['parent_mass'] = result['precursor_mz']
-        for key in ('adduct', 'instrument'):
+            fields['precursor_mz' if task in ms_tools.TASKS else 'parent_mass'] = result['precursor_mz']
+        for key in ('adduct', 'instrument', 'collision_energy'):
             if result.get(key):
                 fields[key] = result[key]
         return {**fields, **inputs}
@@ -1427,6 +1436,7 @@ Follow this clear 3-step Harness protocol:
    - STRICT TOOL SCOPE: Call ONLY the exact modalities/tasks the user explicitly asked for. NEVER volunteer extra unrequested tasks (do NOT add `nmr.forward.13C`, `nmr.assignment`, `nmr.hsqc.transpeaknet`, `nmr.forward.jcoupling`, or `ms.annotation.magma` unless the user explicitly requested them). Once all requested tools have returned results, STOP calling tools immediately and synthesize your complete final answer.
    - Do NOT wrap your final response in XML tags like `<answer>`.
    - Report ¹H shifts with proton integrals & multiplicity, ¹³C shifts with carbon types (CH3/CH2/CH/Cq), and atom indices when available.
+   - Use ms.forward.mechfragms only for MechFragMS requests. For named MS/MS search, use ms.retrieval.iceberg or ms.retrieval.glacier with peaks, candidates or precursor_mz, adduct, instrument and collision_energy. For CASMI de novo use ms.generation.casmi with peaks, precursor_mz and adduct. Candidates are hypotheses. Scores are not probabilities. Disclose any simulated inputs.
    - For MS/MS ('质谱'/'二级质谱'/'MS/MS'), call `ms.forward.glacier` by default (or `ms.forward.iceberg` when specifically requested). If the user did not specify acquisition parameters, use `adduct="[M+H]+"`, `instrument="Orbitrap"`, `collision_energy=30` and clearly state those default ESI-MS/MS conditions in your answer.
    - For HOMO–LUMO gap: match the user's requested modality (`vibrational.gap.ir` for IR-only, `vibrational.gap.raman` for Raman-only, `vibrational.gap.ir_raman` for IR+Raman, `vibrational.gap.ir_raman_hc` for 4-modal or unspecified). NEVER manually construct 1024-element arrays! Simply pass `{"smiles": "..."}` directly to `vibrational.gap.*` (or `vibrational.retrieval*` / `vibrational.generation.hc`): the server automatically supplies exact 1024-pt IR/Raman (and ¹H/¹³C NMR) from Equiformer-v3.
    - For `nmr.solvent_transfer`: pass `smiles`, `nucleus` ('1H'/'13C'), `source_solvent`, `target_solvent`, `source_ppm` (scalar float). For `nmr.retrieval.*.s2m` / `nmr.generation.hc`: pass `query: {"h_nmr": [{"chemical_shift": "..."}], "c_nmr": [{"chemical_shift": "..."}], "formula": "..."}` and `candidates` (SMILES list).
@@ -2240,6 +2250,8 @@ class Service:
         self._rsi_log_path = args.database.parent / 'rsi-trajectories.jsonl'
         self._cached_catalog = None
         self.enabled_tasks = TASKS.copy()
+        if not Path(os.getenv("MINDSPEC_MS_PLUGIN", "")).is_file():
+            self.enabled_tasks -= ms_tools.PRIVATE
         self.language_models = {t:getattr(args,k,None) for t,k in
              [('spectroscopy.qa','specmol_checkpoint'),('multispectral.spectrallm.generation','spectrallm_checkpoint')]}
         from openmolspec_bench.spectral_language import checkpoint_layout
@@ -2607,7 +2619,7 @@ class Service:
                     result.append({'task': 'vibrational.forward', 'title': '结构 → 理论 IR 与 Raman 光谱 (Equiformer-v3)', 'modalities': ['IR', 'Raman'], 'domain': 'quantum', 'inputs': ['smiles']})
                 if 'nmr.hsqc.transpeaknet' in self.enabled_tasks and 'nmr.hsqc.transpeaknet' not in present:
                     result.append({'task': 'nmr.hsqc.transpeaknet', 'title': '结构 → 2D 1H-13C HSQC 交叉峰 (TransPeakNet)', 'modalities': ['HSQC'], 'domain': 'experimental', 'inputs': ['smiles', 'solvent']})
-                for v7_row in V7_TASK_CATALOG:
+                for v7_row in [*V7_TASK_CATALOG, *ms_tools.CATALOG]:
                     if v7_row['task'] in self.enabled_tasks and v7_row['task'] not in present:
                         result.append(dict(v7_row))
                         present.add(v7_row['task'])
@@ -4229,12 +4241,16 @@ class Service:
         wants_eims_ret = wants_eims and retrieval
         wants_magma = bool(re.search(r'(?:magma|碎片子结构|子结构注释|碎片树)', lower))
         wants_ms_fp = bool(re.search(r'(?:质谱指纹|分子指纹|ms.*fingerprint|fingerprint.*ms)', lower))
-        wants_ultrams = 'ultrams' in lower or (not wants_eims and bool(re.search(r'质谱|ms/ms|\bms2?\b', lower)) and
+        wants_mech = 'mechfrag' in lower
+        named_search = [t for t in sorted(ms_tools.SEARCH) if t.split('.')[-1] in lower
+                        and (retrieval or re.search(r'候选排序|rank candidates|library search', lower))]
+        wants_casmi = 'casmi' in lower or ('yifan' in lower and bool(re.search(r'de.?novo|生成', lower)))
+        wants_ultrams = 'ultrams' in lower or (not named_search and not wants_eims and bool(re.search(r'质谱|ms/ms|\bms2?\b', lower)) and
                                               (retrieval or 'analog' in lower))
-        wants_ms_denovo = generation and bool(re.search(r'ms/ms|\bms2?\b|质谱', lower))
+        wants_ms_denovo = not wants_casmi and generation and bool(re.search(r'ms/ms|\bms2?\b|质谱', lower))
         wants_cross_inst = bool(re.search(r'(?:跨仪器|qtof.*orbitrap|orbitrap.*qtof|cross[\s\-_]*instrument)', lower))
-        wants_ms_specific = any([wants_eims, wants_magma, wants_ms_fp, wants_ultrams, wants_ms_denovo, wants_cross_inst])
-        wants_ms = not wants_ms_specific and bool(re.search(r'二级质谱|串级质谱|碎裂谱|碎片离子|ms/ms|ms2|tandem\s*ms|glacier|iceberg|质谱|\bms\b', lower))
+        wants_ms_specific = any([named_search, wants_casmi, wants_eims, wants_magma, wants_ms_fp, wants_ultrams, wants_ms_denovo, wants_cross_inst])
+        wants_ms = wants_mech or not wants_ms_specific and bool(re.search(r'二级质谱|串级质谱|碎裂谱|碎片离子|ms/ms|ms2|tandem\s*ms|glacier|iceberg|质谱|\bms\b', lower))
         if wants_eims and not (retrieval or wants_magma or wants_ms_fp or wants_ultrams or wants_ms_denovo or wants_cross_inst):
             wants_ms = bool(re.search(r'二级质谱|串级质谱|ms/ms|ms2\b|tandem\s*ms|glacier|iceberg', lower))
         wants_formula = bool(re.search(r'(?:分子式.*推|精确质量|exact\s*mass|formula\s*(?:from|predict))', lower))
@@ -4327,14 +4343,17 @@ class Service:
                 else:
                     requested_task_names.append('vibrational.gap.ir_raman_hc')
             if wants_ms:
-                wants_ice_r = 'iceberg' in lower
-                wants_gla_r = 'glacier' in lower
+                if wants_mech: requested_task_names.append(ms_tools.PREDICT)
+                wants_ice_r = 'iceberg' in lower and not named_search
+                wants_gla_r = 'glacier' in lower and not named_search
                 if wants_ice_r: requested_task_names.append('ms.forward.iceberg')
-                if wants_gla_r or not wants_ice_r: requested_task_names.append('ms.forward.glacier')
+                if wants_gla_r or not (wants_ice_r or wants_mech): requested_task_names.append('ms.forward.glacier')
             if wants_eims_ret: requested_task_names.append('ms.eims.retrieval')
             elif wants_eims: requested_task_names.append('ms.eims.forward')
             if wants_magma: requested_task_names.append('ms.annotation.magma')
             if wants_ms_fp: requested_task_names.append('ms.fingerprint.predict')
+            requested_task_names.extend(named_search)
+            if wants_casmi: requested_task_names.append(ms_tools.GENERATE)
             if wants_ultrams: requested_task_names.append('ms.retrieval.ultrams')
             if wants_ms_denovo: requested_task_names.append('ms.generation.denovo')
             if wants_cross_inst: requested_task_names.append('ms.transfer.cross_instrument')
@@ -4416,11 +4435,13 @@ class Service:
                 if m_ce:
                     ms_in['collision_energy'] = float(m_ce.group(1) or m_ce.group(2))
                 ms_in, _ = _normalize_ms_inputs(ms_in)
-                wants_ice = 'iceberg' in lower
-                wants_gla = 'glacier' in lower
+                if wants_mech:
+                    planned.append((ms_tools.PREDICT, dict(ms_in)))
+                wants_ice = 'iceberg' in lower and not named_search
+                wants_gla = 'glacier' in lower and not named_search
                 if wants_ice and 'ms.forward.iceberg' in self.enabled_tasks:
                     planned.append(('ms.forward.iceberg', dict(ms_in)))
-                if (wants_gla or not wants_ice) and 'ms.forward.glacier' in self.enabled_tasks:
+                if (wants_gla or not (wants_ice or wants_mech)) and 'ms.forward.glacier' in self.enabled_tasks:
                     planned.append(('ms.forward.glacier', dict(ms_in)))
             if not planned and wants_any_spec and not explicit_task_requested:
                 planned.append(('nmr.forward.1H', dict(base_in)))
@@ -4442,6 +4463,17 @@ class Service:
         if no_tools_requested:
             planned = []
         supplied = dict(embedded)
+        if named_search or wants_casmi:
+            if hit := re.search(r'top[ -]?(10|[1-9])\b', lower):
+                supplied.setdefault('top_k', int(hit[1]))
+            if hit := re.search(r'(?:precursor(?:_mz| m/z)?|母离子|前体离子)\s*[=:：]?\s*(\d+(?:\.\d+)?)', lower):
+                supplied.setdefault('precursor_mz', float(hit[1]))
+            if hit := re.search(r'\[M[^\]]+\][+-]', text):
+                supplied.setdefault('adduct', hit[0])
+            if hit := re.search(r'(\d+(?:\.\d+)?)\s*ev\b', lower):
+                supplied.setdefault('collision_energy', float(hit[1]))
+            if 'qtof' in lower or 'q-tof' in lower:
+                supplied.setdefault('instrument', 'QTOF')
         if specialized == 'nmr.solvent_transfer':
             supplied = {**_transfer_fields(text, wants_1h, wants_13c), **supplied}
         if smiles:
@@ -4728,7 +4760,7 @@ class Service:
             getattr(self, 'prediction_profile', '') == 'precision'
             and not payload.get('previous_run_id') and not info.get('declined_models')
             and 'ms.forward.iceberg' in self.enabled_tasks
-            and not re.search(r'glacier|iceberg', ms_text, re.I)
+            and not re.search(r'glacier|iceberg|mechfrag', ms_text, re.I)
             and re.search(r'二级质谱|串级质谱|串联质谱|ms/ms|ms2|tandem\s*ms', payload['prompt'], re.I)
         ))
         _PROTON_LIST.set(bool(
@@ -5194,7 +5226,7 @@ class Service:
                             elif t_name.startswith('ms.forward.'):
                                 t_in, assumed_v = _normalize_ms_inputs(t_in)
                                 ok_v = bool(t_in.get('smiles'))
-                            elif t_name in GAP_TASKS or t_name in V7_TASKS:
+                            elif t_name in GAP_TASKS or t_name in V7_TASKS or t_name in ms_tools.TASKS:
                                 ok_v = bool(t_in)
                             else:
                                 ok_v = bool(t_in.get('smiles'))
@@ -5212,7 +5244,7 @@ class Service:
                             t_in = public_inputs(arguments.get('inputs') or {}, t_name)
                             if t_name not in self.enabled_tasks:
                                 raise ValueError('The requested task is unavailable')
-                            if matched is None:
+                            if matched is None or (t_name in ms_tools.TASKS and not t_in.get('peaks')):
                                 t_in = _use_previous_spectrum(t_name, t_in, previous)
                             if (not t_in.get('smiles') and fallback_smiles
                                     and t_name in MS_PEAK_HYDRATE_TASKS and not t_in.get('peaks')):
@@ -5441,7 +5473,11 @@ class Service:
             inputs = await self._hydrate_spectral_inputs(session, run_id, task, inputs)
         if task == 'vibrational.forward' and inputs.get('reference_profile') == 'openspec':
             inputs = {k:v for k,v in inputs.items() if k != 'reference_profile'}
-        if task in MS_PEAK_HYDRATE_TASKS and not inputs.get('peaks') and inputs.get('smiles'):
+        if task in ms_tools.TASKS:
+            if task not in self.enabled_tasks:
+                raise ValueError('The requested model is unavailable')
+            inputs = ms_tools.validate(task, {k: v for k, v in inputs.items() if k in ms_tools.FIELDS[task]})
+        elif task in MS_PEAK_HYDRATE_TASKS and not inputs.get('peaks') and inputs.get('smiles'):
             inputs = await self._hydrate_ms_peaks(session, run_id, inputs, fallback_smiles=inputs.get('smiles'))
         profile = getattr(self, '_profile_options', {}).get(task, {})
         if task == 'nmr.forward.1H' and profile and _PROTON_LIST.get() and not inputs.get('solvent'):
@@ -5451,6 +5487,8 @@ class Service:
             _check_model_allowed('ms.forward.iceberg', inputs)
             profile = dict(prediction_profile='precision', prediction_revision=REVISION)
         cache_key = hashlib.sha256(json.dumps({'task': task, 'inputs': inputs, **profile}, sort_keys=True, allow_nan=False).encode()).hexdigest()
+        if task in ms_tools.TASKS:
+            cache_key = hashlib.sha256((cache_key + ms_tools.revision(task)).encode()).hexdigest()
         cached = self._cache_get(cache_key)
         if cached is not None:
             token = str(uuid.uuid4())
@@ -5495,6 +5533,10 @@ class Service:
                     result = await asyncio.to_thread(self.local_worker, 'online_api.peak_spectrum', req, self.args.solution_python)
                 elif task in SOLUTION_TASKS:
                     result = await asyncio.to_thread(self.solution_shifts, task, inputs)
+                elif task in ms_tools.TASKS:
+                    req = dict(task=task, inputs=inputs, source=str(self.args.ms_source), weights=str(self.args.ms_weights))
+                    exe = getattr(self.args, 'ms_python', None) or self.args.model_python
+                    result = await asyncio.to_thread(self._warm_pool.call, exe, 'online_api.ms_tools', req, timeout=240.)
                 elif task.startswith('ms.forward.'):
                     result = await asyncio.to_thread(self.ms_predict, task, inputs)
                 elif task in GAP_TASKS:
@@ -5689,6 +5731,17 @@ def handler(service):
             if match:
                 receipt = service.submission_receipt(match[1])
                 return self.reply(receipt or {'error': 'Submission not found'}, 200 if receipt else 404)
+            match = re.fullmatch(r'/api/v1/ms/([a-f0-9-]{36})', path)
+            if match:
+                job_id = match[1]
+                with service.lock:
+                    job = service.db.execute('SELECT payload FROM runs WHERE id=?', (job_id,)).fetchone()
+                if not job or json.loads(job[0]).get('task') not in ms_tools.TASKS:
+                    return self.reply({'error': 'MS job not found'}, 404)
+                data = service.get(job_id)
+                if not data:
+                    return self.reply({'error': 'MS job expired'}, 404)
+                return self.reply({key: data[key] for key in ('id','status','result','error')}, 200)
             match = re.fullmatch(r'/api/runs/([a-f0-9-]{36})', path)
             if match:
                 result = service.get(match[1])
@@ -5697,16 +5750,18 @@ def handler(service):
 
         def do_POST(self):
             from online_api.spectrum_library import LibraryUnavailable, resolve
-            if self.path not in ('/api/runs', '/api/spectra/resolve', '/api/rsi/discover'): return self.reply({'error': 'Route not found'}, 404)
+            if self.path not in ('/api/v1/ms', '/api/runs', '/api/spectra/resolve', '/api/rsi/discover'): return self.reply({'error': 'Route not found'}, 404)
             req_orig = self.headers.get('Origin', '')
             is_local_direct = (self.client_address[0] == '127.0.0.1' and not self.headers.get('CF-Connecting-IP'))
-            if not (_is_allowed_origin(req_orig) or (not req_orig and is_local_direct)): return self.reply({'error': 'Open this tool from the MindSpec website'}, 403)
+            if not (_is_allowed_origin(req_orig) or (not req_orig and (is_local_direct or self.path == '/api/v1/ms'))): return self.reply({'error': 'Open this tool from the MindSpec website'}, 403)
             try: length = int(self.headers.get('Content-Length', '0'))
             except ValueError: return self.reply({'error': 'Invalid request length'}, 400)
             if not 0 < length <= 180000: return self.reply({'error': 'Request is too large'}, 413)
             try:
                 payload = json.loads(self.rfile.read(length))
                 client = self.headers.get('CF-Connecting-IP') or self.client_address[0]
+                if self.path == '/api/v1/ms':
+                    return self.reply(service.submit(ms_tools.submission(payload), client), 202)
                 if self.path == '/api/spectra/resolve':
                     result, status = resolve(service, payload, client)
                     return self.reply(result, status)

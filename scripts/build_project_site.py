@@ -5,6 +5,7 @@ from html import escape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import shutil
 from urllib.parse import unquote, urlsplit
 
@@ -59,6 +60,17 @@ def validate_portal(text, output, manual):
         raise ValueError('Missing portal targets: '+', '.join(sorted(missing)))
 
 
+def redact_document_paths(directory):
+    """Keep archived examples portable without publishing account directories."""
+    for path in directory.rglob("*"):
+        if path.suffix not in {".json", ".txt", ".html", ".ipynb"}:
+            continue
+        data = path.read_bytes()
+        clean = re.sub(rb"/mnt/shared-storage(?:-user)?/[-A-Za-z0-9_.]+/", b"<workspace>/", data)
+        if data != clean:
+            path.write_bytes(clean.replace(b"<workspace>/", b"WORKSPACE/"))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
@@ -82,6 +94,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     shutil.copytree(app, output/'app')
     shutil.copytree(manual,output/'docs',dirs_exist_ok=True)
+    redact_document_paths(output/'docs')
     assets=ROOT/'documentation/assets'
     public_assets=ROOT/'website/assets'
     preview=json.loads((public_assets/'dataset-preview.json').read_text())
@@ -90,13 +103,16 @@ def main():
     shutil.copytree(assets/'brand',output/'assets/brand',dirs_exist_ok=True)
     shutil.copyfile(app/'molspec-mark.svg', output/'assets/brand/molspec-mark.svg')
     # The landing page only ships assets used by the public interface.
-    for name in ('specimen', 'type', 'molecules'):
+    (output/'assets/specimen').mkdir()
+    for name in ('artemisinin.json', 'artemisinin-ms.json'):
+        shutil.copyfile(public_assets/'specimen'/name, output/'assets/specimen'/name)
+    for name in ('type', 'molecules'):
         shutil.copytree(public_assets/name, output/'assets'/name)
     for name in ('dataset-preview.json', 'explore-comparisons.json', 'service-config.json'):
         shutil.copyfile(public_assets/name, output/'assets'/name)
     text = (ROOT/'website/portal.html').read_text()
     for name in ('site.js', 'portal.css', 'portal.js', 'hsqc-figure.js', 'atlas.css', 'language.js',
-                 'explore-lab.js', 'explore-lab.css', 'mindspec-v2.css', 'studio-shell.js'):
+                 'explore-lab.js', 'explore-lab.css', 'mindspec-v2.css', 'studio-shell.js', 'mass-lab.js', 'ms-api.py'):
         asset = ROOT/'website'/name
         shutil.copyfile(asset,output/name)
         version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]

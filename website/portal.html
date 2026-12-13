@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="atlas.css">
-  <link rel="stylesheet" href="assets/specimen/specimen.css">
   <link rel="stylesheet" href="explore-lab.css">
   <link rel="stylesheet" href="mindspec-v2.css">
   <script src="language.js" defer></script>
@@ -22,6 +21,7 @@
   <script src="portal.js" defer></script>
   <script src="hsqc-figure.js" defer></script>
   <script src="studio-shell.js" defer></script>
+  <script src="mass-lab.js" defer></script>
 </head>
 <body class="oms-portal">
   <a class="skip" href="#main">Skip to content</a>
@@ -36,9 +36,11 @@
       </button>
       <nav id="nav" aria-label="Main navigation">
         <a id="ms-nav-app" class="nav-app" href="app/">在线应用</a>
+        <a href="#studio" data-raw id="ms-nav-lab">质谱实验台</a>
         <a id="ms-nav-cap" href="#capabilities">核心能力</a>
         <a href="#dataset">Explore</a>
         <a href="docs/index.html" target="_blank" rel="noopener">Documentation <span aria-hidden="true">↗</span></a>
+        <a href="app/integrations/mcp/">MCP</a>
         <a class="nav-repo" href="https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
       <button id="language-switch" type="button" class="language-switch" lang="en" aria-label="Switch to English">English</button>
@@ -49,53 +51,83 @@
     <section id="introduction" class="portal-hero" aria-labelledby="portal-title">
       <div class="portal-wrap hero-layout">
         <div class="hero-copy">
-          <p class="modalities">MINDSPEC · NMR / MS / IR / RAMAN / UV-VIS / HPLC</p>
-          <h1 id="portal-title">分子波谱，<br><em>洞微析理。</em></h1>
-          <p class="hero-description">画出分子或输入实验峰表，用 MindSpec 预测波谱、指认峰位，查找可供比对的实验数据。</p>
+          <p class="modalities">MOLECULAR SPECTROSCOPY</p>
+          <h1 id="portal-title">从结构出发，<br><em>读懂每一峰。</em></h1>
+          <p class="hero-description">输入分子结构或实验谱图，预测波谱、指认原子，筛选可能的分子结构。</p>
           <div class="ms-hero-cta-row">
-            <a id="ms-cta-workbench" class="ms-btn-primary" href="app/">进入独立谱学空间 →</a>
-            <a id="ms-cta-chat" class="ms-btn-outline" href="app/integrations/mcp/">接入外部 MCP Agent</a>
+            <a id="ms-cta-workbench" class="ms-btn-primary" href="app/">打开工作台 →</a>
+            <a id="ms-cta-chat" class="ms-btn-outline" href="#studio">试用质谱模型</a>
           </div>
+          <p class="hero-methods">NMR　 MS/MS　 IR　 Raman　 UV-Vis　 HPLC</p>
         </div>
-        <div id="molecular-specimen"></div>
+        <div id="molecular-specimen" aria-label="Artemisinin · ¹³C NMR"></div>
       </div>
     </section>
 
-    <section id="studio" class="ms-app-launch-band" aria-labelledby="ms-launch-title">
-      <span id="tool" aria-hidden="true"></span>
-      <span id="agent-demo" aria-hidden="true"></span>
+    <section id="studio" data-raw aria-labelledby="ms-launch-title">
+      <span id="tool"></span><span id="agent-demo"></span>
       <div class="portal-wrap">
-        <div class="ms-launch-card">
-          <div class="ms-launch-copy">
-            <span id="ms-launch-eyebrow" class="ms-launch-eyebrow">MINDSPEC WEB APP · 独立清爽对话工作空间</span>
-            <h2 id="ms-launch-title">从一个分子，开始探索</h2>
-            <p id="ms-launch-sub">在工作台画出结构或输入 SMILES，用中文或英文提问。可以旋转分子、放大光谱，逐步查看智能体调用的工具和结果。</p>
-            <div class="ms-launch-features">
-              <span id="ms-launch-f1">Ketcher 在线画分子 · 2D / 3D 交互预览</span>
-              <span id="ms-launch-f2">谱学工具 · NMR、质谱、IR、拉曼、UV-Vis 与 HPLC</span>
-              <span id="ms-launch-f3">端砚 TokenPlan 免费算力直连 · 免登录即用（可选自带 API Key）</span>
+        <div class="lab-heading">
+          <div><span class="overline">02 &nbsp; / &nbsp; TANDEM MS</span>
+            <h2 id="ms-launch-title" data-en="MS/MS laboratory">串联质谱实验台</h2></div>
+          <div class="lab-links"><span id="service-status" class="service-status" role="status">Connecting…</span>
+            <a href="#api" id="api-link" data-en="Use the API ↗">调用 API ↗</a></div>
+        </div>
+        <div id="ms-lab">
+          <div class="lab-input">
+            <div class="lab-tabs" aria-label="MS/MS">
+              <button type="button" aria-pressed="true" data-mode="predict" data-en="Predict">预测</button>
+              <button type="button" aria-pressed="false" data-mode="search" data-en="Search">检索</button>
+              <button type="button" aria-pressed="false" data-mode="generate">De novo</button>
             </div>
-            <div class="ms-launch-actions">
-              <a id="ms-launch-btn" class="ms-launch-primary" href="app/">打开独立网页端 →</a>
-              <a id="ms-launch-mcp" class="ms-launch-secondary" href="app/integrations/mcp/">外部 Agent MCP 配置</a>
-              <span id="service-status" class="service-status" role="status"><span class="status-dot" aria-hidden="true"></span>Checking service…</span>
-            </div>
+            <form id="mass-form">
+              <label data-for="predict"><span>SMILES</span>
+                <textarea id="mass-smiles" rows="2" spellcheck="false" maxlength="256">C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C</textarea>
+              </label>
+              <label data-for="search generate" hidden><span data-en="MS/MS peaks · m/z, intensity">碎片峰 · 每行 m/z 和强度</span>
+                <textarea id="mass-peaks" rows="3" spellcheck="false" placeholder="121.035  0.82&#10;163.045  1.00"></textarea></label>
+              <div class="mass-pair" data-for="search generate" hidden>
+                <label><span data-en="Precursor m/z">前体 m/z</span><input id="mass-precursor" type="number" step="any" min="51" max="1500"></label>
+                <label><span data-en="Show results">显示数量</span><select id="mass-top"><option value="5">Top 5</option><option value="10">Top 10</option></select></label>
+              </div>
+              <label data-for="search" hidden><span data-en="Candidate SMILES · optional, one per line">候选 SMILES · 选填，每行一个</span>
+                <textarea id="mass-list" rows="2" spellcheck="false"></textarea></label>
+              <div class="mass-pair">
+                <label><span data-en="Model">模型</span>
+                  <select id="mass-model" data-for="search" hidden><option>ICEBERG</option><option>GLACIER</option></select>
+                  <b data-for="predict">MechFragMS</b><b data-for="generate" hidden>CASMI</b>
+                </label>
+                <label><span data-en="Adduct">加合离子</span><select id="mass-adduct"><option>[M+H]+</option><option>[M-H]-</option><option>[M+Na]+</option><option>[M+NH4]+</option></select></label>
+              </div>
+              <div class="mass-pair">
+                <label data-for="predict search"><span data-en="Instrument">仪器</span><select id="mass-instrument"><option>Orbitrap</option><option>QTOF</option></select></label>
+                <label><span data-en="Collision energy · eV">碰撞能量 · eV</span><input id="mass-energy" type="number" min="5" max="120" step="any" value="30" required></label>
+                <label data-for="generate" hidden><span data-en="Tolerance · ppm">质量容差 · ppm</span><input id="mass-tol" type="number" min=".1" max="100" step="any" value="10"></label>
+              </div>
+              <p class="mass-note" id="mass-note"></p>
+              <div class="mass-footer"><button type="submit" id="mass-run" data-en="Run prediction →">预测质谱 →</button>
+                <button type="button" id="mass-reset" data-en="Load sample">载入示例</button></div>
+            </form>
           </div>
-          <div class="ms-launch-preview">
-            <div class="ms-launch-preview-head">
-              <img src="assets/brand/molspec-mark.svg" alt="MindSpec" width="76" height="76">
-              <strong>书生·析微 · MindSpec</strong>
-              <small>Clean React / Next.js Workspace</small>
-            </div>
-            <span id="ms-launch-quick-lbl" class="ms-launch-quick-lbl">或带入示例问题直接跳转：</span>
-            <div class="ms-launch-quick">
-              <a id="ms-q1" href="app/?prompt=%E8%AF%B7%E9%A2%84%E6%B5%8B%E9%98%BF%E5%8F%B8%E5%8C%B9%E6%9E%97%20(CC(%3DO)Oc1ccccc1C(%3DO)O)%20%E5%9C%A8%20CDCl3%20%E4%B8%AD%E7%9A%84%201H%20NMR%20%E5%8C%96%E5%AD%A6%E4%BD%8D%E7%A7%BB%E4%B8%8E%E8%B4%A8%E5%AD%90%E7%A7%AF%E5%88%86%E3%80%82">阿司匹林 ¹H 氢谱与积分 →</a>
-              <a id="ms-q2" href="app/?prompt=%E8%AF%B7%E9%A2%84%E6%B5%8B%E4%B8%81%E8%85%88%20(CCCC%23N)%20%E5%9C%A8%20CDCl3%20%E4%B8%AD%E7%9A%84%202D%20HSQC%20%E4%BA%A4%E5%8F%89%E5%B3%B0%E3%80%82">丁腈 2D HSQC 交叉峰 →</a>
-              <a id="ms-q3" href="app/?prompt=%E8%AF%B7%E6%8C%87%E8%AE%A4%E6%A7%B2%E7%9A%AE%E7%B4%A0%E5%9C%A8%20CD3OD%20%E4%B8%AD%E7%9A%84%2014%20%E4%B8%AA%E5%AE%9E%E6%B5%8B%2013C%20%E5%B3%B0%E4%BD%8D%EF%BC%9A%7B%22smiles%22%3A%22O%3Dc1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12%22%2C%22nucleus%22%3A%2213C%22%2C%22solvent%22%3A%22CD3OD%22%2C%22peaks_ppm%22%3A%5B94.5%2C98.2%2C103%2C115%2C115.6%2C121.9%2C124.5%2C135.7%2C145%2C147.8%2C156.1%2C160.7%2C163.9%2C176.8%5D%7D">槲皮素 14 峰位原子指认 →</a>
-              <a id="ms-q4" href="app/?prompt=%E8%AF%B7%E9%A2%84%E6%B5%8B%E4%B9%99%E9%86%87%20(CCO)%20%E7%9A%84%E7%90%86%E8%AE%BA%E7%BA%A2%E5%A4%96%20(IR)%20%E4%B8%8E%E6%8B%89%E6%9B%BC%20(Raman)%20%E5%85%89%E8%B0%B1%E3%80%82">乙醇 IR / Raman 理论光谱 →</a>
+          <div class="lab-output">
+            <div id="mass-state" role="status"></div>
+            <div id="mass-result"></div>
+            <div id="mass-actions" hidden>
+              <button data-mode="search" data-en="Search with this spectrum →">用此谱检索 →</button>
+              <button data-mode="generate" data-en="Generate structures →">生成候选 →</button>
+              <button id="mass-save" data-en="Save JSON ↓">下载 JSON ↓</button>
             </div>
           </div>
         </div>
+        <details id="api">
+          <summary data-en="Developer API   /   Python & JSON">开发接口　/　Python &amp; JSON</summary>
+          <div><p data-en="No login for trial use. The example uses the current form. The hosted endpoint can change, so read service-config.json each time. Install requests or download the standard-library client.">试用免登录。示例会带入左侧参数，服务地址可能变化，请每次从 service-config.json 读取。Python 示例依赖 requests，下载版只需标准库。</p>
+            <button id="copy-api" data-en="Copy Python">复制 Python</button>
+            <pre><code id="api-code"></code></pre>
+            <p data-en="One job per POST. Follow the job ID until completed or failed. Shared quotas apply. Results expire after 24 hours. Do not submit confidential structures or spectra.">每次 POST 提交一个任务，按 ID 查询至完成或失败。服务有共享配额，结果保留约 24 小时。请勿提交保密的分子和谱图。</p>
+            <a href="ms-api.py" download data-en="Download runnable examples for all four tasks ↓">下载四个接口的 Python 调用示例 ↓</a>
+          </div>
+        </details>
       </div>
     </section>
 

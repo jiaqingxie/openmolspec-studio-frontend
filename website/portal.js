@@ -187,7 +187,7 @@
   const label=!connected?'Model service is reconnecting':!agentAvailable?'Model tools online · live agent offline':
     llmLive?'MindSpec tools & LLM agent online':'MindSpec tools & Harness online (Direct / BYOK API)';
   const dot=el('span','status-dot');dot.setAttribute('aria-hidden','true');
-  indicator.replaceChildren(dot,label);
+  indicator.replaceChildren(dot,document.documentElement.lang.startsWith('zh')?(connected?'模型服务在线':'正在连接模型服务…'):label);
   indicator.dataset.state=connected?'connected':'error';
   indicator.dataset.ready=String(connected);
   const go=$('#run-agent');
@@ -985,18 +985,18 @@
   if(location.hash==='#tool-1h'||location.hash==='#tool-13c'){
    switchTab('structure');const task=$('#tool-task');task.value=location.hash==='#tool-1h'?'nmr.forward.1H':'nmr.forward.13C';task.onchange();$('#tool-smiles').value='CCO';$('#tool-workspace').scrollIntoView();return;
   }
-  if(location.hash==='#tool-sucrose'){
+  if(location.hash==='#tool-artemisinin'){
    switchTab('hsqc');
    const form=$('#hsqc-smiles').parentElement.parentElement;
    try{
-    const response=await fetch('assets/specimen/sucrose.json');
-    if(!response.ok)throw Error('Could not load the sucrose record.');
+    const response=await fetch('assets/specimen/artemisinin.json');
+    if(!response.ok)throw Error('Could not load the artemisinin record.');
     const sample=await response.json();
     if(!form.isConnected)return;
     $('#hsqc-smiles',form).value=sample.smiles;
     $('#hsqc-solvent',form).value=sample.solvent;
-    $('#hsqc-peaks',form).value=sample.hsqcPairs.map(row=>row.join(', ')).join('\n');
-    const note=el('p','tool-note','Loaded sucrose in D₂O · BMRB bmse000119.');
+    $('#hsqc-peaks',form).value=sample.peaks.flatMap(([c,_,hs])=>hs.map(h=>[c,h])).map(row=>row.join(', ')).join('\n');
+    const note=el('p','tool-note','Artemisinin in CDCl₃ · University of Reading.');
     $('#hsqc-example',form).before(note);
    }catch(e){error(e.message,form);}
    return;

@@ -421,7 +421,13 @@ def _run_v7_task(payload):
     return run_v7_task(payload)
 
 
+def _run_ms_tools(payload):
+    from online_api.ms_tools import execute
+    return execute(payload, _run_ms)
+
+
 HANDLERS = {
+    "online_api.ms_tools": _run_ms_tools,
     "online_api.peak_spectrum": _run_peak_spectrum,
     "online_api.phosphorus": _run_solution_shift,
     "online_api.transpeaknet": _run_transpeaknet,

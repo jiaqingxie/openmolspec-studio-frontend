@@ -1207,3 +1207,110 @@ body.oms-portal .portal-header nav a.nav-app:hover {
     padding: 24px 20px;
   }
 }
+
+/* Desktop study view and tandem mass spectrometry bench */
+body.oms-portal {--ink:#102e37;--teal:#006c62;--teal-bright:#158c7d;--ink-2:#496066;--line:#dce7e4;--bg:#fbfcfa;background:#fbfcfa!important}
+body.oms-portal .portal-wrap {width:min(1180px,89vw)!important;max-width:none!important}
+body.oms-portal .portal-header {box-shadow:none!important;background:#fbfcfaf5!important;border-bottom:1px solid #dce6e2!important}
+body.oms-portal .portal-header .brand img {border-radius:10px}
+body.oms-portal .portal-header .brand span {display:flex;gap:10px;align-items:baseline}
+body.oms-portal .portal-header .brand small {font-size:15px;letter-spacing:-.03em;text-transform:none}
+body.oms-portal .portal-header nav {gap:clamp(14px,2vw,30px)!important}
+body.oms-portal .portal-header nav a {font-size:14px!important}
+body.oms-portal .portal-hero {background:#fbfcfa!important;padding:54px 0 56px!important}
+body.oms-portal .portal-hero::before {display:none}
+body.oms-portal .hero-copy .modalities,.overline {font:600 11px/1.5 var(--mono)!important;letter-spacing:.14em!important;color:#097266!important;background:none!important;padding:0!important;border:0!important;display:flex;align-items:center;gap:12px}
+body.oms-portal .hero-copy .modalities::before {width:34px;height:2px;border-radius:0}
+body.oms-portal .hero-copy h1 {font-size:clamp(42px,4.9vw,70px)!important;line-height:1.19!important;letter-spacing:-.055em!important;font-weight:700!important;margin:20px 0 22px!important}
+body.oms-portal .hero-copy h1 em {font-weight:inherit}
+body.oms-portal .hero-description {max-width:390px;font-size:17px!important;line-height:1.85!important}
+body.oms-portal .hero-copy .ms-btn-primary,body.oms-portal .hero-copy .ms-btn-outline {display:inline-flex;align-items:center;padding:0 24px;height:50px;border-radius:10px;box-shadow:none;font-size:15px;font-weight:600}
+body.oms-portal .hero-copy .ms-btn-primary {background:#006c62!important;border-color:#006c62!important}
+body.oms-portal .hero-copy .ms-btn-outline {background:transparent;border:1px solid #b6ceca}
+.hero-methods {margin:30px 0 0;font:500 11px/1.6 var(--mono);letter-spacing:.03em;color:#647d80}
+body.oms-portal #molecular-specimen {position:relative;isolation:isolate;padding:24px 28px 20px;background:radial-gradient(ellipse at 45% 33%,#fafdfa,#e3f2ec 83%);border:1px solid #cde2da;border-radius:22px;box-shadow:none;min-width:0;overflow:hidden;color:#123c40}
+#molecular-specimen::before {content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#00736824 .9px,transparent 1.2px);background-size:18px 18px;mask-image:linear-gradient(#000,transparent 78%)}
+.art-head,.art-bottom,.art-key,.lab-heading,.lab-links,.mass-footer,#mass-actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.art-head small,.art-key,.art-info,.art-plot,.art-head a {font:500 11px/1.4 var(--mono)}
+.art-head small {letter-spacing:.1em;color:#34766f}
+.art-head strong {display:block;line-height:1.25;font-size:24px;letter-spacing:-.035em;margin-top:5px}
+.art-head a,.art-bottom a,.art-key a,#studio a {text-decoration:none;color:#006b61!important;font-weight:600}
+.art-head a {font-size:16px}
+.art-view {position:relative;margin-top:-8px;display:flex;align-items:center;min-height:215px}
+.art-view canvas {width:78%;aspect-ratio:86/49;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 12px #1a54581e)}
+.art-view canvas:active {cursor:grabbing}
+.art-info {margin-left:auto;min-width:22%;font-size:12px;letter-spacing:.02em;color:#446b6c}
+.art-info b {display:block;font-size:clamp(24px,2.7vw,38px);letter-spacing:-.06em;line-height:1.3;color:var(--ink)}
+.art-info p {font:inherit;white-space:pre-line;margin:15px 0 0}
+.art-key {border-top:1px solid #bfd9d1;padding-top:13px;font-size:12px}
+.art-key a {font:500 12px var(--sans)}
+.art-plot {display:block;width:100%;margin:3px 0 6px;cursor:crosshair}
+.art-plot text,#mass-result svg text {font:11px var(--mono);fill:#4e6a6b}
+.art-plot g {color:#09766d;cursor:pointer}
+.art-plot g circle {opacity:0}
+.art-plot g[aria-pressed=true] {color:#e58a12}
+.art-plot g[aria-pressed=true] circle {opacity:1}
+.art-bottom {font-size:12px;color:#526f70}
+.art-bottom a {font-size:13px}
+body.oms-portal #studio {display:block;scroll-margin-top:72px;padding:60px 0 64px;background:#f1f6f4;border-bottom:1px solid var(--line)}
+#studio [hidden] {display:none!important}
+.lab-heading {margin-bottom:24px;align-items:flex-end}
+.lab-links {gap:20px;font-size:14px;padding-bottom:6px}
+#ms-launch-title {color:var(--ink);font-size:clamp(26px,2.5vw,38px);letter-spacing:-.04em;line-height:1.2;margin:11px 0 0}
+#ms-lab {display:grid;grid-template-columns:41% 1fr;background:#fff;border:1px solid #cfdfda;border-radius:18px;overflow:hidden}
+.lab-input,.lab-output {padding:28px 32px;min-width:0}
+.lab-input {border-right:1px solid #dfe9e5}
+.lab-tabs,.mass-pair {display:flex;gap:12px}
+.lab-tabs {padding:4px;background:#ebf2f0;border-radius:10px;gap:3px;margin-bottom:20px}
+#studio button {font:600 14px/1.3 var(--sans);color:#18685f;cursor:pointer;background:none;border:0;border-radius:8px;padding:9px 10px}
+#studio button:disabled {cursor:wait;opacity:.64}
+#studio button:hover {background:#edf6f2}
+#studio .lab-tabs button {flex:1;color:#526c70;font-size:14px}
+#studio .lab-tabs button[aria-pressed=true] {background:white;color:#075b54;box-shadow:0 1px 4px #203c3721}
+#mass-form label {display:block;min-width:0;font:600 12px/1.5 var(--sans);color:#455e60;margin:0 0 14px;flex:1}
+#mass-form label span {display:block;margin:0 0 6px}
+#mass-form :is(input,select,textarea,b) {display:block;width:100%;height:40px;border-radius:7px;border:1px solid #ceded9;padding:9px 11px;color:var(--ink);background:white;box-shadow:none;font:500 13px/1.5 var(--mono)}
+#mass-form b {background:#f5f9f7;border-color:#e1ebe7}
+#mass-form textarea {resize:vertical;height:auto;line-break:anywhere;min-height:62px}
+#mass-form :is(input,select,textarea):focus {outline:2px solid #19968955;outline-offset:1px}
+.mass-note,#api p,#mass-result p {font-size:13px;color:#526b6e;line-height:1.65;margin:2px 0 16px}
+#studio #mass-run {background:#006c62;color:white;padding:13px 24px;flex:1}
+#studio #mass-run:hover {background:#08574f}
+.lab-output {display:flex;flex-direction:column;justify-content:center}
+#mass-state {font-size:13px;font-weight:600;color:#087364}
+#mass-result h3 {font-size:26px;line-height:1.35;margin:10px 0 4px;color:var(--ink)}
+#mass-result svg {width:100%;display:block;margin:16px 0}
+#mass-result ol {padding:0;max-height:470px;overflow:auto;margin:0 0 10px}
+#mass-result li {border-top:1px solid var(--line);padding:13px 2px;display:grid;grid-template-columns:30px 1fr 64px;align-items:center;gap:10px;font:13px/1.6 var(--mono);color:#11373e}
+#mass-result li code {word-break:break-all;background:none;padding:0}
+#mass-result li strong,#mass-result li small {display:block;color:#648083}
+#mass-result li b {color:#087264}
+#mass-actions {justify-content:flex-start;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+#mass-actions #mass-save {margin-left:auto}
+#studio #mass-actions button {font-size:13px}
+#api {margin-top:20px;scroll-margin-top:90px;color:#185f59;font-size:14px}
+#api summary {cursor:pointer;font-weight:600;padding:10px 0}
+#api>div {padding:20px;background:white;border:1px solid #dce7e3;border-radius:12px}
+#api pre {background:#102f36;color:#c9f8e1;overflow:auto;border-radius:9px;max-height:425px;padding:22px;font:13px/1.7 var(--mono)}
+#api code {color:inherit;background:none}
+#studio #copy-api {background:#e4f4eb}
+@media (max-width:1050px) {
+  .lab-input,.lab-output {padding:20px}
+  body.oms-portal .portal-header nav {gap:11px!important}
+  .art-view canvas {max-width:465px}
+}
+@media (max-width:900px) {
+  #ms-lab {grid-template-columns:1fr}
+  .lab-input {border-right:0;border-bottom:1px solid var(--line)}
+  .lab-heading,.lab-links {align-items:start;flex-wrap:wrap}
+  body.oms-portal #molecular-specimen {padding:18px}
+  .art-info {font-size:10px}
+  .art-view {min-height:158px}
+  .art-bottom,.art-key {font-size:10px}
+}
+body.oms-portal #portal-title {display:block!important;white-space:normal!important}
+body.oms-portal .portal-hero,body.oms-portal .hero-layout {min-height:0!important}
+body.oms-portal .hero-copy {min-width:0}
+body.oms-portal .hero-copy .hero-description {max-width:410px!important}
+body.oms-portal .mass-note {margin:2px 0 18px!important}
+body.oms-portal .lab-heading .service-status {font-family:var(--sans);font-weight:500}
