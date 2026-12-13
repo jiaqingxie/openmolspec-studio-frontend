@@ -95,7 +95,7 @@ export function AttachmentPreview({
               <MoleculeViewer molecule={content.molecule} />
             )}
           </div>
-          <div className="preview-smiles">
+          {content.molecule.smiles ? <div className="preview-smiles">
             <span>SMILES</span>
             <code>{content.molecule.smiles}</code>
             <button
@@ -110,7 +110,9 @@ export function AttachmentPreview({
             >
               {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
             </button>
-          </div>
+          </div> : <p className="spectrum-input-note">
+            XYZ 坐标以 Å 为单位，理论红外和拉曼预测使用上传的构象。需要分子连接关系的任务请另提供 SMILES。
+          </p>}
           {content.molecule.applicability &&
             !content.molecule.applicability.model_eligible && (
               <div className="spectrum-quality">
@@ -126,13 +128,13 @@ export function AttachmentPreview({
             )}
           <div className="preview-footer">
             <span>已保存的结构 · {content.molecule.atom_count} 个原子</span>
-            <button
+            {content.molecule.smiles && <button
               className="button"
               onClick={() => onEdit(content.molecule.smiles)}
             >
               <PencilSimpleIcon size={15} />
               编辑为新分子
-            </button>
+            </button>}
           </div>
         </div>
       )}

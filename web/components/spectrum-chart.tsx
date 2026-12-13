@@ -22,7 +22,8 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
       : "index"
     : spectrum.axis_unit;
   const intensityUnit = raw?.intensity_unit ?? spectrum.intensity_unit;
-  const axisLabel =
+  const hsqc = spectrum.modality === "hsqc";
+  const axisLabel = hsqc ? "¹H / ppm" :
     axisUnit === "cm^-1"
       ? "波数 / cm⁻¹"
       : axisUnit === "nm"
@@ -34,7 +35,7 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
             : axisUnit === "index"
               ? "采样序号"
               : "横轴 / 单位未知";
-  const intensityLabel =
+  const intensityLabel = hsqc ? "¹³C / ppm" :
     !intensityUnit || intensityUnit === "unknown"
       ? "强度 / 单位未知"
       : `强度 / ${intensityUnit}`;
@@ -92,6 +93,8 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
               tickCount={6}
             />
             <YAxis
+              reversed={hsqc}
+              domain={hsqc ? ["dataMin", "dataMax"] : undefined}
               tick={{ fontSize: 10, fill: "#858993" }}
               axisLine={false}
               tickLine={false}
@@ -122,8 +125,8 @@ export function SpectrumChart({ spectrum }: { spectrum: Spectrum }) {
               type="linear"
               dataKey="intensity"
               stroke="#5e8865"
-              strokeWidth={1.5}
-              dot={points.length <= 40}
+              strokeWidth={hsqc ? 0 : 1.5}
+              dot={hsqc ? {r: 3, fill: "#5e8865"} : points.length <= 40}
               isAnimationActive={false}
             />
             {points.length > 10 && (

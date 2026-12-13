@@ -24,7 +24,7 @@ export const jobStatusLabels = {
 };
 
 export const toolLabels: Record<string, string> = {
-  // MindSpec live MCP tools (28 live endpoints)
+  // MindSpec live MCP tools
   "nmr.forward.1H": "预测 ¹H 氢谱与质子积分",
   "nmr.forward.13C": "预测 ¹³C 碳谱化学位移",
   "nmr.forward.19F": "预测 ¹⁹F 氟谱化学位移",
@@ -32,7 +32,7 @@ export const toolLabels: Record<string, string> = {
   "nmr.forward.11B": "预测 ¹¹B 硼谱化学位移",
   "nmr.forward.29Si": "预测 ²⁹Si 硅谱化学位移",
   "nmr.hsqc.transpeaknet": "预测 / 指认 2D HSQC 交叉峰",
-  "nmr.assignment": "实测 NMR 峰位原子指认",
+  "nmr.assignment": "NMR 峰位原子指认",
   "nmr.solvent_transfer": "跨溶剂化学位移迁移",
   "nmr.verify.closed_loop": "RSI 物理闭环验证打分",
   "nmr.retrieval.h.s2m": "¹H 氢谱 → 候选结构检索",
@@ -53,6 +53,44 @@ export const toolLabels: Record<string, string> = {
   "spectroscopy.reranking.hc": "四模态候选结构重排",
   "ms.forward.glacier": "预测 MS/MS 质谱（GLACIER）",
   "ms.forward.iceberg": "预测 MS/MS 质谱（ICEBERG）",
+  "nmr.forward.15N": "预测氮谱",
+  "nmr.forward.195Pt": "预测铂谱",
+  "nmr.forward.119Sn": "预测锡谱",
+  "nmr.forward.77Se": "预测硒谱",
+  "nmr.forward.17O": "预测氧谱",
+  "nmr.forward.jcoupling": "计算质子耦合常数",
+  "nmr.cosy.forward": "预测 COSY 交叉峰",
+  "nmr.hmbc.forward": "预测 HMBC 相关峰",
+  "nmr.hsqc.retrieval": "用 HSQC 交叉峰检索结构",
+  "nmr.relaxation.noe_t1_forward": "预测 NOE 和 T1 弛豫时间",
+  "nmr.inversion.t1": "反演 T1 弛豫分布",
+  "nmr.inversion.t2": "反演 T2 弛豫分布",
+  "nmr.inversion.diffusion": "反演扩散系数分布",
+  "nmr.retrieval.h.m2s": "按分子结构检索氢谱参考谱",
+  "nmr.retrieval.c.m2s": "按分子结构检索碳谱参考谱",
+  "nmr.retrieval.hc.m2s": "按分子结构检索氢谱和碳谱参考谱",
+  "nmr.generation.h": "从氢谱生成分子结构",
+  "nmr.generation.c": "从碳谱生成分子结构",
+  "ms.eims.forward": "预测电子轰击质谱",
+  "ms.eims.retrieval": "用电子轰击质谱检索谱库",
+  "ms.fingerprint.predict": "预测质谱指纹",
+  "ms.annotation.magma": "用 MAGMa 注释碎片",
+  "ms.retrieval.ultrams": "根据二级质谱搜索谱库",
+  "ms.generation.denovo": "从二级质谱生成新分子结构",
+  "ms.transfer.cross_instrument": "做二级质谱跨仪器迁移",
+  "multispectral.formula": "用精确质量和核磁位移推断分子式",
+  "multispectral.elucidate": "做多谱联合结构解析",
+  "vibrational.generation": "从红外和拉曼生成结构",
+  "vibrational.exp_ir.forward": "预测实验红外谱",
+  "vibrational.exp_ir.retrieval": "根据实验红外峰检索候选分子",
+  "vibrational.exp_raman.forward": "预测实验拉曼谱",
+  "vibrational.ir.nist_calibrate": "用 NIST 校准理论红外谱",
+  "vibrational.dipole": "计算偶极矩",
+  "vibrational.polarizability": "计算极化率",
+  "uvvis.forward": "预测紫外可见吸收光谱",
+  "uvvis.retrieval": "用紫外可见吸收峰检索候选分子",
+  "chromatography.hplc_rt": "预测液相色谱保留时间",
+  "signal.denoise_peakpick": "给原始信号去噪并提取峰",
   // MCP wrapper tools
   spectra_tasks: "查询可用 MCP 谱学工具",
   spectra_validate: "校验分子与谱图输入",
@@ -69,7 +107,7 @@ export const toolLabels: Record<string, string> = {
 };
 
 export function formatToolName(name: string): string {
-  return toolLabels[name] ?? name;
+  return Object.prototype.hasOwnProperty.call(toolLabels, name) ? toolLabels[name] : name;
 }
 
 export function groupMindSpecTools(tools: string[]): {
@@ -82,7 +120,8 @@ export function groupMindSpecTools(tools: string[]): {
   const groups: Record<string, { id: string; label: string }[]> = {
     "核磁共振 (1D / 2D NMR)": [],
     "振动光谱 (IR / Raman)": [],
-    "串联质谱 (MS/MS)": [],
+    "质谱 (MS / MS/MS)": [],
+    "紫外可见光谱、色谱与信号处理": [],
     "多模态检索与物理验证": [],
   };
   for (const id of safeTools) {
@@ -94,7 +133,9 @@ export function groupMindSpecTools(tools: string[]): {
     } else if (id.startsWith("vibrational.")) {
       groups["振动光谱 (IR / Raman)"].push(entry);
     } else if (id.startsWith("ms.")) {
-      groups["串联质谱 (MS/MS)"].push(entry);
+      groups["质谱 (MS / MS/MS)"].push(entry);
+    } else if (/^(uvvis|chromatography|signal)\./.test(id)) {
+      groups["紫外可见光谱、色谱与信号处理"].push(entry);
     } else {
       groups["多模态检索与物理验证"].push(entry);
     }

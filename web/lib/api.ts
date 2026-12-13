@@ -6,8 +6,12 @@ import type {
   ProviderSettings,
   ServiceStatus,
   Spectrum,
+  SpectrumInputs,
 } from "./types.ts";
 
+export const TOKENPLAN_BASE = "https://discovery-api.intern-ai.org.cn/v1";
+export const TOKENPLAN_MODEL = "Sage-A1.5";
+const MODEL_KEY = "mindspec_selected_model_v1";
 const PROVIDER_KEY = "mindspec_agent_provider_v1";
 const MOLECULE_STORE_KEY = "mindspec_molecules_v1";
 const SPECTRUM_STORE_KEY = "mindspec_spectra_v1";
@@ -32,20 +36,33 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "操作失败，请稍后重试";
 }
 
+export function selectedModel() {
+  try {
+    return localStorage.getItem(MODEL_KEY)?.trim() || TOKENPLAN_MODEL;
+  } catch {
+    return TOKENPLAN_MODEL;
+  }
+}
+
+export function selectModel(id: string) {
+  localStorage.setItem(MODEL_KEY, id);
+  window.dispatchEvent(new Event("mindspec-provider-updated"));
+}
+
 export function loadProviderSettings(): ProviderSettings {
   if (typeof window === "undefined") {
-    return { base_url: "https://api.deepseek.com/v1", model: "deepseek-chat", api_key: "" };
+    return { base_url: TOKENPLAN_BASE, model: TOKENPLAN_MODEL, api_key: "" };
   }
   try {
     const raw = JSON.parse(sessionStorage.getItem(PROVIDER_KEY) || "{}");
     return {
-      base_url: String(raw.base_url || "https://api.deepseek.com/v1"),
-      model: String(raw.model || "deepseek-chat"),
+      base_url: String(raw.base_url || TOKENPLAN_BASE),
+      model: String(raw.model || TOKENPLAN_MODEL),
       api_key: String(raw.api_key || ""),
       api_base_override: raw.api_base_override ? String(raw.api_base_override) : "",
     };
   } catch {
-    return { base_url: "https://api.deepseek.com/v1", model: "deepseek-chat", api_key: "" };
+    return { base_url: TOKENPLAN_BASE, model: TOKENPLAN_MODEL, api_key: "" };
   }
 }
 
@@ -55,7 +72,7 @@ export function saveProviderSettings(settings: ProviderSettings): void {
     sessionStorage.setItem(PROVIDER_KEY, JSON.stringify(settings));
     window.dispatchEvent(new Event("mindspec-provider-updated"));
   } catch {
-    /* sessionStorage unavailable */
+    throw new Error("浏览器未允许保存会话设置，请检查存储权限。");
   }
 }
 
@@ -86,9 +103,14 @@ export async function resolveApiBase(force = false): Promise<string> {
     ].filter(Boolean);
     for (const url of candidates) {
       try {
-        const resp = await fetch(`${url}?v=${Date.now()}`, { cache: "no-store" });
+        const resp = await fetch(`${url}?v=${Date.now()}`, {
+          cache: "no-store", signal: AbortSignal.timeout(8000),
+        });
         if (resp.ok) {
-          cachedServiceConfig = await resp.json();
+          const config = await resp.json();
+          const address = new URL(config.api_base);
+          if (address.protocol !== "https:" || address.username || address.password || address.search || address.hash) continue;
+          cachedServiceConfig = { api_base: address.href };
           break;
         }
       } catch {
@@ -104,8 +126,10 @@ async function fetchJson<T>(
   path: string,
   init?: RequestInit,
   timeoutMs = 25000,
+  endpoint?: string,
 ): Promise<T> {
-  const base = await resolveApiBase();
+  const base = endpoint ?? await resolveApiBase();
+  init?.signal?.throwIfAborted();
   if (!base) {
     throw new ApiError(
       "MindSpec 计算服务地址尚未配置，可在左下角「服务与 API 设置」中填入后端地址。",
@@ -238,36 +262,94 @@ export interface LiveRunResponse {
     transport?: string;
     tasks?: string[];
     task?: string;
+    clarification_kind?: string;
+    has_spectra?: boolean;
+    has_xyz?: boolean;
+    task_outcomes?: {
+      task: string;
+      status: "completed" | "failed" | "skipped";
+      inputs?: Record<string, unknown>;
+      reason?: string;
+      error?: string;
+    }[];
     result?: Record<string, unknown> | null;
     results?: Record<string, unknown>[];
   } | null;
 }
 
+const RUN_ID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+
+async function submitRun(
+  base: string, body: Record<string, unknown>, signal: AbortSignal | undefined, retry: boolean,
+  onSubmitting?: (base: string, requestId: string) => void,
+) {
+  const requestId = retry ? crypto.randomUUID() : undefined;
+  const payload = JSON.stringify({ ...body, request_id: requestId });
+  signal?.throwIfAborted();
+  if (requestId) onSubmitting?.(base, requestId);
+  for (let attempt = 0; ; attempt++) {
+    signal?.throwIfAborted();
+    try {
+      const reply = await fetchJson<{ id: string }>("/api/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal,
+      }, 25000, base);
+      if (!RUN_ID.test(reply?.id)) throw new ApiError("服务未返回有效的运行编号", "bad_response", 502);
+      return { id: reply.id, base };
+    } catch (error) {
+      if (!requestId || signal?.aborted ||
+          (error instanceof ApiError && error.status < 500 && error.code !== "bad_json")) throw error;
+      if (attempt >= 2) {
+        if (onSubmitting) return api.recoverRun(base, null, requestId, signal ?? new AbortController().signal);
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
+    }
+  }
+}
+
 export const api = {
   async status(): Promise<ServiceStatus> {
     const base = await resolveApiBase();
-    const raw = await fetchJson<Record<string, unknown>>("/api/status", undefined, 12000);
-    const tools = Array.isArray(raw.tools)
-      ? raw.tools
-          .map(String)
-          .filter((id) => !id.toLowerCase().includes("mechfrag"))
-      : [];
+    const raw = await fetchJson<Record<string, unknown>>("/api/status", undefined, 12000, base)
+      .catch((error) => {
+        if (cachedServiceConfig?.api_base?.replace(/\/+$/, "") === base) cachedServiceConfig = null;
+        throw error;
+      });
+    if (typeof raw?.connected !== "boolean" || !Array.isArray(raw.tools))
+      throw new ApiError("服务状态暂不可用", "bad_response", 502);
+    const tools = raw.tools.filter((id): id is string =>
+      typeof id === "string" && !!id && !id.toLowerCase().includes("mechfrag"));
     const byok = loadProviderSettings();
     const hasByok = Boolean(byok.api_key?.trim());
     const serverLlm = Boolean(raw.server_llm_configured);
-    const effectiveModel = hasByok
-      ? byok.model || "custom"
-      : typeof raw.model === "string"
-        ? raw.model
-        : typeof raw.default_model === "string"
-          ? raw.default_model
-          : null;
+    const defaultModel = String(raw.default_model || raw.model || TOKENPLAN_MODEL);
+    const available = Array.isArray(raw.available_models)
+      ? raw.available_models.filter((id): id is string => typeof id === "string" && !!id)
+      : [defaultModel];
+    const options = Array.isArray(raw.model_options) ? raw.model_options : [];
+    const models = available.map((id) => {
+      const option = options.find((value) => value?.id === id);
+      return { id, label: String(option?.label || id), tag: String(option?.tag || ""),
+        description: String(option?.description || "") };
+    });
+    const requested = selectedModel();
+    const effectiveModel = hasByok ? byok.model : available.includes(requested) ? requested : defaultModel;
 
     const hasTool = (prefix: string) => tools.some((t) => t.startsWith(prefix));
     return {
       service: typeof raw.service === "string" ? raw.service : "MindSpec tools",
       brand: typeof raw.brand === "string" ? raw.brand : "书生·析微 · MindSpec",
-      connected: Boolean(raw.connected),
+      connected: raw.connected,
+      provider: typeof raw.provider === "string" ? raw.provider : undefined,
+      model_options: models,
+      agent_available: raw.agent_available !== false,
+      supports_request_id: raw.supports_request_id === true,
+      supports_submission_lookup: raw.supports_submission_lookup === true,
+      supports_spectrum_inputs: raw.supports_spectrum_inputs === true,
+      supports_xyz_inputs: raw.supports_xyz_inputs === true,
       version: typeof raw.version === "string" ? raw.version : "1.1",
       transport:
         typeof raw.transport === "string"
@@ -287,7 +369,7 @@ export const api = {
           ? (raw.rsi as ServiceStatus["rsi"])
           : undefined,
       agent: {
-        configured: serverLlm || hasByok || raw.agent_available !== false,
+        configured: raw.agent_available !== false && (serverLlm || hasByok),
         verified: Boolean(raw.connected) && (serverLlm || hasByok),
         model: effectiveModel,
       },
@@ -321,55 +403,96 @@ export const api = {
     prompt: string,
     history: { role: "user" | "assistant"; content: string }[],
     signal?: AbortSignal,
-  ): Promise<{ id: string }> {
+    previous?: { run_id?: string; api_base?: string },
+    onSubmitting?: (base: string, requestId: string) => void,
+    spectra?: SpectrumInputs,
+    xyz?: string,
+  ) {
+    const status = await api.status();
+    signal?.throwIfAborted();
+    const base = status.api_base;
+    if (!base || !status.connected || status.agent_available === false)
+      throw new ApiError("智能体尚未连接，请稍后重试。", "offline", 503);
     const byok = loadProviderSettings();
     const payload: Record<string, unknown> = {
       kind: "agent",
       prompt,
-      history: history.slice(-8),
+      history: history.slice(-8).map(({role, content}) => ({role, content: content.slice(0, 2500)})),
     };
+    if (spectra) {
+      if (!status.supports_spectrum_inputs)
+        throw new ApiError("当前服务版本无法接收完整谱图，请切换到支持文件输入的服务后重试。", "unsupported_spectra", 400);
+      payload.spectra = spectra;
+    }
+    if (xyz !== undefined) {
+      if (!status.supports_xyz_inputs)
+        throw new ApiError("当前服务版本无法接收 XYZ 坐标，请切换到支持坐标输入的服务后重试。", "unsupported_xyz", 400);
+      payload.xyz = xyz;
+    }
+    if (previous?.api_base === base && previous.run_id && RUN_ID.test(previous.run_id))
+      payload.previous_run_id = previous.run_id;
     if (byok.api_key?.trim()) {
       payload.provider = {
-        base_url: byok.base_url.trim() || "https://api.deepseek.com/v1",
-        model: byok.model.trim() || "deepseek-chat",
+        base_url: byok.base_url.trim() || TOKENPLAN_BASE,
+        model: byok.model.trim() || TOKENPLAN_MODEL,
         api_key: byok.api_key.trim(),
       };
+    } else if (status.server_llm_configured && status.agent.model) {
+      payload.model = status.agent.model;
     }
-    return fetchJson<{ id: string }>(
-      "/api/runs",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal,
-      },
-      25000,
+    return submitRun(base, payload, signal, status.supports_request_id === true,
+      status.supports_submission_lookup ? onSubmitting : undefined);
+  },
+
+  async recoverRun(base: string, id: string | null, requestId: string | undefined, signal: AbortSignal) {
+    if (!base || base !== await resolveApiBase()) {
+      throw new ApiError("请切回提交时的 MindSpec 服务地址，再查询原任务。", "different_service", 409);
+    }
+    signal.throwIfAborted();
+    if (id && RUN_ID.test(id)) return { base, id };
+    if (!requestId || !RUN_ID.test(requestId)) {
+      throw new ApiError("缺少有效任务编号，无法找回该任务。", "invalid_reference", 400);
+    }
+    // Only read receipts on recovery. Replaying a POST could create a second job after expiry.
+    const receipt = await fetchJson<{id: string; request_id: string}>(
+      `/api/submissions/${requestId}`, {signal}, 12000, base,
     );
+    if (receipt?.request_id !== requestId || !RUN_ID.test(receipt?.id)) {
+      throw new ApiError("回执与原请求不匹配，请稍后再查询。", "bad_response", 502);
+    }
+    return { base, id: receipt.id };
   },
 
   async submitToolRun(
     task: string,
     inputs: Record<string, unknown>,
     signal?: AbortSignal,
-  ): Promise<{ id: string }> {
-    return fetchJson<{ id: string }>(
-      "/api/runs",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "tool", task, inputs }),
-        signal,
-      },
-      25000,
-    );
+  ) {
+    const status = await api.status();
+    if (!status.api_base || !status.connected || !status.tools.includes(task))
+      throw new ApiError("所选工具暂不可用。", "offline", 503);
+    return submitRun(status.api_base, {kind:"tool",task,inputs}, signal, status.supports_request_id === true);
   },
 
-  async getRun(id: string, signal?: AbortSignal): Promise<LiveRunResponse> {
-    return fetchJson<LiveRunResponse>(
+  async getRun(id: string, signal?: AbortSignal, base?: string): Promise<LiveRunResponse> {
+    const job = await fetchJson<LiveRunResponse>(
       `/api/runs/${encodeURIComponent(id)}?poll=${Date.now()}`,
-      { signal },
-      20000,
+      { signal }, 20000, base,
     );
+    const result = job?.result;
+    if (job?.id !== id || !["queued", "running", "completed", "failed"].includes(job.status)
+        || (job.events != null && !Array.isArray(job.events))
+        || (result != null && (typeof result !== "object" || Array.isArray(result)
+          || (result.tasks != null && (!Array.isArray(result.tasks) || result.tasks.some(t => typeof t !== "string")))
+          || (result.task_outcomes != null && (!Array.isArray(result.task_outcomes)
+            || result.task_outcomes.some(row => !row || typeof row.task !== "string" ||
+               !["completed","failed","skipped"].includes(row.status))))
+          || (result.results != null && !Array.isArray(result.results))
+          || (result.answer != null && typeof result.answer !== "string")))
+        || (job.status === "completed" && (!result || !Object.keys(result).length))) {
+      throw new ApiError("运行编号或返回状态不匹配，正在重新获取结果。", "bad_response", 502);
+    }
+    return job;
   },
 
   async molecule(id: string): Promise<Molecule> {
@@ -392,7 +515,7 @@ export const api = {
     saveMoleculeLocally(molecule);
     return {
       id: `att_${crypto.randomUUID().slice(0, 12)}`,
-      name: `${molecule.formula || "molecule"}.mol`,
+      name: `${molecule.formula || "molecule"}.${molecule.xyz && !molecule.smiles ? "xyz" : "mol"}`,
       kind: "molecule",
       molecule_id: molecule.id,
       smiles: molecule.smiles,

@@ -63,6 +63,7 @@ export function SpectrumUpload({
                 <option value="model_grid">一列 · 已对齐 1024 点模型网格</option>
               </select>
             </label>
+            <p>模型输入需覆盖 400–4000 cm⁻¹。红外透过率请在强度单位填写 %T，提交时将换算为吸光度。</p>
             {axisMode === "model_grid" ? (
               <p>模型网格为 400–4000 cm⁻¹，共 1024 个采样点。</p>
             ) : (
@@ -86,6 +87,7 @@ export function SpectrumUpload({
         )}
         {isNmr && (
           <p>
+            每张峰表最多 256 行。
             {modality === "hsqc"
               ? "每行填写一组 ¹³C ppm 与 ¹H ppm（逗号或空格分隔）。"
               : "支持单列化学位移 (ppm) 或两列 (ppm, 强度) CSV / TXT 峰表。"}

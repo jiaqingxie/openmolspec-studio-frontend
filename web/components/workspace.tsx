@@ -19,6 +19,7 @@ import {
   SpinnerGapIcon,
   StopIcon,
   TrashIcon,
+  WarningCircleIcon,
   WaveformIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -36,7 +37,7 @@ import {
   settleSubmittedDraft,
   type ComposerDraft,
 } from "@/lib/composer";
-import { formatToolName } from "@/lib/science";
+import { downloadJson, formatToolName } from "@/lib/science";
 import { useChat } from "@/lib/use-chat";
 import type {
   Attachment,
@@ -52,7 +53,7 @@ import { MolspecMark } from "./brand";
 import { MindSpecResultCard } from "./mindspec-result";
 import { SidebarAccount } from "./sidebar-account";
 import { SpectrumUpload } from "./spectrum-upload";
-import { StatusDialog } from "./status-dialog";
+import { ModelPicker, StatusDialog } from "./status-dialog";
 
 const MoleculeComposer = dynamic(() => import("./molecule-composer"), {
   ssr: false,
@@ -69,17 +70,24 @@ function ToolProgressView({ tools }: { tools: ToolRecord[] }) {
   return (
     <div className="tool-progress">
       {tools.map((tool) => (
-        <details key={tool.id} className="tool-step">
+        <details key={tool.id} className="tool-step" data-status={tool.status}>
           <summary>
             {tool.status === "running" ? (
               <SpinnerGapIcon size={16} className="spin" />
+            ) : tool.status !== "completed" ? (
+              <WarningCircleIcon size={16} />
             ) : (
               <CheckIcon size={16} />
             )}
-            <span>{formatToolName(tool.name)}</span>
+            <span>{tool.name === "spectra_predict" && typeof tool.args.task === "string"
+              ? formatToolName(tool.args.task) : formatToolName(tool.name)}</span>
             <small>
               {tool.status === "running"
                 ? "进行中"
+                : tool.status === "failed"
+                  ? "本次调用失败"
+                : tool.status === "interrupted"
+                  ? "已中断"
                 : tool.elapsed_seconds != null
                   ? `${tool.elapsed_seconds.toFixed(2)} s${tool.cache_hit ? " · 热缓存" : ""}`
                   : "已返回"}
@@ -87,6 +95,7 @@ function ToolProgressView({ tools }: { tools: ToolRecord[] }) {
             <CaretDownIcon size={13} />
           </summary>
           <div className="tool-data">
+            {tool.error && <p className="tool-error">{tool.error}</p>}
             <strong>输入参数</strong>
             <pre>{JSON.stringify(tool.args, null, 2)}</pre>
             {tool.result && (
@@ -108,6 +117,7 @@ function ChatMessage({
   reasoning,
   running,
   stage,
+  onResume,
   onAttachment,
   onOpenMolecule,
 }: {
@@ -116,12 +126,15 @@ function ChatMessage({
   reasoning?: string;
   running?: boolean;
   stage?: string;
+  onResume?: () => void;
   onAttachment: (attachment: Attachment) => void;
   onOpenMolecule: (smiles: string) => void;
 }) {
   const user = message.role === "user";
   const activeTools = tools?.length ? tools : message.tool_calls || [];
   const activeReasoning = reasoning || message.reasoning || "";
+  const steps = message.meta?.steps;
+  const results = message.results || [];
 
   return (
     <article
@@ -133,7 +146,8 @@ function ChatMessage({
           <strong>MindSpec</strong>
           <small className="ms-assistant-sub">书生·析微</small>
           {message.status === "failed" && (
-            <span className="failed-label">本次回答已中断</span>
+            <span className="failed-label">{message.unassignedResults?.length ? "有结果待核对"
+              : results.length ? "已保留部分结果" : "本次回答已中断"}</span>
           )}
         </div>
       )}
@@ -163,7 +177,7 @@ function ChatMessage({
       )}
       {message.content && (
         <div className={`message-content ${user ? "" : "markdown"}`}>
-          {user ? (
+          {user || (message.status === "failed" && !message.results?.length) ? (
             message.content
           ) : (
             <ReactMarkdown
@@ -181,15 +195,43 @@ function ChatMessage({
           )}
         </div>
       )}
-      {!user && message.results && message.results.length > 0 && (
+      {!user && (results.length > 0 || !!steps?.length) && (
         <div className="ms-results-stack">
-          {message.results.map((item, idx) => (
-            <MindSpecResultCard
-              key={idx}
-              result={item}
-              onOpenMolecule={onOpenMolecule}
-            />
+          {steps?.length ? steps.map((step, i) => {
+            const item = step.resultIndex == null ? undefined : results[step.resultIndex];
+            const label = step.task === "LLM" ? "模型解读" : step.task ? formatToolName(step.task) : "工具结果";
+            const showLabel = steps.length > 1 || !item || step.task.startsWith("vibrational.gap.");
+            return (
+              <div key={i} className="ms-result-step" data-status={step.status}>
+                {(showLabel || step.subject) && (
+                  <div className="ms-result-source">
+                    {steps.length > 1 && <span className="ms-step-number">{i + 1}</span>}
+                    {showLabel && <span>{label}</span>}
+                    {step.subject && <code>{step.subject}</code>}
+                  </div>
+                )}
+                {item ? (
+                  <MindSpecResultCard result={item} task={step.task} onOpenMolecule={onOpenMolecule} />
+                ) : (
+                  <div className="ms-step-notice">
+                    <strong>{step.status === "skipped" ? "已跳过" : "未完成"}</strong>
+                    {step.detail && <span>{step.detail}</span>}
+                  </div>
+                )}
+              </div>
+            );
+          }) : results.map((item, idx) => (
+            <MindSpecResultCard key={idx} result={item} task={message.meta?.tasks?.[idx]} onOpenMolecule={onOpenMolecule} />
           ))}
+          {!!message.unassignedResults?.length && (
+            <div className="ms-step-notice">
+              <strong>未确认归属的结果</strong>
+              <button type="button" className="text-button"
+                onClick={() => downloadJson(message.unassignedResults, "mindspec-unassigned.json")}>
+                下载原始 JSON
+              </button>
+            </div>
+          )}
         </div>
       )}
       {running && (
@@ -202,6 +244,12 @@ function ChatMessage({
         <p className="error-text">
           暂时无法完成回答，请检查右下角服务状态或稍后重试。你的问题与附件已保留。
         </p>
+      )}
+      {message.recovery && !running && (
+        <button type="button" className="text-button resume-run"
+          disabled={!onResume} onClick={onResume}>
+          <ArrowClockwiseIcon size={15} /> 查询原任务
+        </button>
       )}
       {!user && message.meta && message.status === "completed" && (
         <div className="ms-message-meta">
@@ -399,8 +447,11 @@ export function Workspace({
     setComposer((current) => settleSubmittedDraft(current, submitted));
     setAttachmentMenu(false);
     nearBottom.current = true;
-    await chat.send(input);
+    const accepted = await chat.send(input);
     if (version === composerVersion.current) {
+      if (accepted === false) {
+        setComposer((current) => current.text || current.attachments.length ? current : submitted);
+      }
       void refreshStatus();
     }
   }
@@ -635,6 +686,7 @@ export function Workspace({
                       !chat.state.terminal
                     }
                     stage={chat.state.stage}
+                    onResume={chat.busy ? undefined : () => chat.resumeRun(message.id)}
                     onAttachment={setPreview}
                     onOpenMolecule={openEditor}
                   />
@@ -644,6 +696,11 @@ export function Workspace({
             </div>
           )}
           <div className="composer-area">
+            {chat.storageWarning && (
+              <div className="chat-error" role="alert">
+                浏览器未能保存对话，刷新前请下载重要结果。
+              </div>
+            )}
             {(chat.error || chat.state.error) && (
               <div className="chat-error" role="alert">
                 <span>{chat.error || chat.state.error}</span>
@@ -786,14 +843,20 @@ export function Workspace({
                   </button>
                 </div>
                 <div className="composer-right">
+                  <ModelPicker status={status} disabled={chat.busy} onSettings={() => setStatusOpen(true)} />
                   {chat.busy ? (
                     <button
+                      key="stop"
                       type="button"
                       className="send-button stop-button"
                       aria-label="停止对话分析"
                       title="停止当前输出"
                       disabled={chat.cancelling}
-                      onClick={() => void chat.cancelRun()}
+                      onClick={(event) => {
+                        // Aborting may synchronously restore the draft and the submit button.
+                        event.preventDefault();
+                        void chat.cancelRun();
+                      }}
                     >
                       {chat.cancelling ? (
                         <SpinnerGapIcon size={18} className="spin" />
@@ -803,6 +866,7 @@ export function Workspace({
                     </button>
                   ) : (
                     <button
+                      key="send"
                       type="submit"
                       className="send-button"
                       aria-label="发送消息"

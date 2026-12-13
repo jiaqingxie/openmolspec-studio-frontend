@@ -4,6 +4,7 @@ import type {
   Molecule,
   Spectrum,
   SpectrumMetadata,
+  SpectrumInputs,
 } from "./types.ts";
 
 export const COMMON_MOLECULE_SMILES: Record<string, string> = {
@@ -68,22 +69,22 @@ export const COMMON_MOLECULE_SMILES: Record<string, string> = {
   氟苯: "Fc1ccccc1",
 };
 
-const ATOMIC_MASS: Record<string, number> = {
-  H: 1.008,
-  B: 10.81,
-  C: 12.011,
-  N: 14.007,
-  O: 15.999,
-  F: 18.998,
-  Na: 22.99,
-  Si: 28.085,
-  P: 30.974,
-  S: 32.06,
-  Cl: 35.45,
-  K: 39.098,
-  Br: 79.904,
-  I: 126.904,
-};
+// RDKit GetPeriodicTable().GetAtomicWeight, in atomic number order.
+const ELEMENTS = ("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn " +
+  "Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd " +
+  "Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf " +
+  "Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og").split(" ");
+const WEIGHTS = [
+  1.008,4.003,6.941,9.012,10.812,12.011,14.007,15.999,18.998,20.18,22.99,24.305,26.982,28.086,30.974,
+  32.067,35.453,39.948,39.098,40.078,44.956,47.867,50.944,51.996,54.938,55.845,58.933,58.693,63.546,65.39,
+  69.723,72.61,74.922,78.96,79.904,83.8,85.468,87.62,88.906,91.224,92.906,95.94,98,101.07,102.906,106.42,
+  107.868,112.412,114.818,118.711,121.76,127.6,126.904,131.29,132.905,137.328,138.906,140.116,140.908,
+  144.24,145,150.36,151.964,157.25,158.925,162.5,164.93,167.26,168.934,173.04,174.967,178.49,180.948,
+  183.84,186.207,190.23,192.217,195.078,196.967,200.59,204.383,207.2,208.98,209,210,222,223,226,227,
+  232.038,231.036,238.029,237,244,243,247,247,251,252,257,258,259,262,267,268,269,270,269,278,281,281,
+  285,284,289,288,293,292,294,
+];
+const ATOMIC_MASS = Object.fromEntries(ELEMENTS.map((el, i) => [el, WEIGHTS[i]]));
 
 const VALENCE: Record<string, number> = {
   B: 3,
@@ -237,24 +238,24 @@ export function buildMoleculeFromKetcher({
 }
 
 export function parseXyzMolecule(content: string, filename: string): Molecule {
-  const lines = content
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line, idx) => idx < 2 || line.length > 0);
-  const declared = parseInt(lines[0] || "", 10);
-  const atomLines = Number.isFinite(declared) ? lines.slice(2, 2 + declared) : lines;
+  const lines = content.trim().split(/\r\n?|\n/);
+  const declared = /^\d+$/.test(lines[0].trim()) ? Number(lines[0]) : undefined;
+  const offset = declared === undefined ? 0 : 2;
+  const atomLines = lines.slice(offset);
+  if (declared !== undefined && declared !== atomLines.length) {
+    throw new Error("XYZ 声明的原子数与坐标行数不符。请保留第二行注释，每次上传一个构象。");
+  }
+  if (atomLines.length > 2000) throw new Error("XYZ 预览最多支持 2000 个原子。");
   const counts: Record<string, number> = {};
   const coords: { el: string; x: number; y: number; z: number }[] = [];
-  for (const line of atomLines) {
-    const parts = line.split(/\s+/);
-    if (parts.length < 4) continue;
-    const el = parts[0].replace(/[^A-Za-z]/g, "");
-    const x = Number(parts[1]);
-    const y = Number(parts[2]);
-    const z = Number(parts[3]);
-    if (!el || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z))
-      continue;
+  for (const [index, line] of atomLines.entries()) {
+    const [symbol, ...values] = line.trim().replace(/−/g, "-").split(/\s+/);
+    const el = symbol.slice(0,1).toUpperCase() + symbol.slice(1).toLowerCase();
+    if (!Object.hasOwn(ATOMIC_MASS, el) || values.length !== 3 ||
+        values.some(v => !DECIMAL.test(v) || !Number.isFinite(Number(v)) || Math.abs(Number(v)) > 10000)) {
+      throw new Error('XYZ 第 ' + (index + offset + 1) + ' 行需要元素符号和三个有效坐标（Å）。');
+    }
+    const [x, y, z] = values.map(Number);
     coords.push({ el, x, y, z });
     counts[el] = (counts[el] || 0) + 1;
   }
@@ -264,11 +265,22 @@ export function parseXyzMolecule(content: string, filename: string): Molecule {
   const formula = hillFormula(counts) || filename;
   const xyz = [
     String(coords.length),
-    filename,
+    "MindSpec XYZ",
     ...coords.map(
-      (a) => `${a.el} ${a.x.toFixed(4)} ${a.y.toFixed(4)} ${a.z.toFixed(4)}`,
+      (a) => [a.el, a.x, a.y, a.z].join(" "),
     ),
   ].join("\n");
+  const reasons: string[] = [];
+  if (coords.length < 2 || coords.length > 80) reasons.push("振动光谱模型需要 2 至 80 个原子。");
+  if (counts.Og) reasons.push("当前振动光谱模型不支持 Og。");
+  if (!reasons.length && coords.some((a, i) => coords.slice(0, i).some(b =>
+    Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z) < 0.3))) {
+    reasons.push("存在距离小于 0.3 Å 的原子，请检查坐标和单位。");
+  }
+  if (!reasons.length && !coords.some((a, i) => coords.slice(0, i).some(b =>
+    Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z) < 5))) {
+    reasons.push("没有距离小于 5 Å 的原子对，请检查坐标和单位。");
+  }
 
   // Simple projected 2D preview SVG for thumbnail
   const xs = coords.map((a) => a.x);
@@ -306,13 +318,15 @@ export function parseXyzMolecule(content: string, filename: string): Molecule {
     molblock: "",
     xyz,
     applicability: {
-      model_eligible: true,
-      reasons: [],
+      model_eligible: reasons.length === 0,
+      reasons,
       elements: Object.keys(counts),
     },
     svg,
   };
 }
+
+const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
 export function parseSpectrumFile(
   content: string,
@@ -320,123 +334,143 @@ export function parseSpectrumFile(
   modality: Modality,
   metadata?: SpectrumMetadata,
 ): Spectrum {
-  const trimmed = content.trim();
-  if (!trimmed) throw new Error("光谱文件为空");
-
-  const lines = trimmed
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#") && !line.startsWith("//"));
-
-  const xRaw: number[] = [];
-  const yRaw: number[] = [];
-  const hsqcPairs: [number, number][] = [];
-
-  for (const line of lines) {
-    const tokens = line
-      .replace(/，/g, ",")
-      .split(/[\s,;\t]+/)
-      .filter(Boolean);
-    const nums = tokens.map(Number);
-    if (!nums.length || nums.some((n) => !Number.isFinite(n))) continue;
-    if (modality === "hsqc" && nums.length >= 2) {
-      hsqcPairs.push([nums[0], nums[1]]);
-      xRaw.push(nums[1]);
-      yRaw.push(nums[0]);
-    } else if (nums.length >= 2) {
-      xRaw.push(nums[0]);
-      yRaw.push(nums[1]);
-    } else {
-      yRaw.push(nums[0]);
-    }
-  }
-
-  if (!yRaw.length) {
-    throw new Error("未在文件中解析到有效数值列，请确认 CSV / TXT 格式");
-  }
-
-  const isNmr =
-    modality === "nmr_1h" || modality === "nmr_13c" || modality === "hsqc";
-  const axisMode = metadata?.axis_mode ?? (xRaw.length ? "explicit" : "model_grid");
-  const axisUnit: Spectrum["axis_unit"] = isNmr
-    ? "ppm"
-    : metadata?.axis_unit ?? (axisMode === "model_grid" ? "cm^-1" : "cm^-1");
+  const isNmr = modality === "nmr_1h" || modality === "nmr_13c" || modality === "hsqc";
+  const axisMode = isNmr ? "explicit" : metadata?.axis_mode ?? "explicit";
+  const axisUnit = isNmr ? "ppm" : metadata?.axis_unit ?? "cm^-1";
   const intensityUnit = metadata?.intensity_unit || (isNmr ? "相对强度" : "a.u.");
-  const domain = metadata?.domain ?? "experimental";
-
-  let wavenumber: number[];
-  let intensity: number[];
-  const steps: string[] = [];
-
-  if (modality === "nmr_1h" || modality === "nmr_13c") {
-    if (xRaw.length === yRaw.length && xRaw.length > 0) {
-      wavenumber = xRaw;
-      intensity = yRaw;
-      steps.push(`解析 ${wavenumber.length} 个两列 NMR 峰位与强度`);
+  const x: number[] = [];
+  const y: number[] = [];
+  const pairs: [number, number][] = [];
+  let width = 0;
+  let headerWidth = 0;
+  for (const [index, raw] of content.split(/\r\n?|\n/).entries()) {
+    const line = raw.trim().replace(/−/g, "-");
+    if (!line || line.startsWith("#") || line.startsWith("//")) continue;
+    const delimited = /[，,;；\t]/.test(raw);
+    const cells = (delimited ? raw.replace(/−/g, "-").split(/[，,;；\t]/) : line.split(/\s+/))
+      .map((v) => v.trim().replace(/^"([^"]*)"$/, "$1").trim());
+    const row = index + 1;
+    if (!x.length && !headerWidth && cells.every((v) => v && !DECIMAL.test(v) && !/^[+-]?(nan|inf(inity)?)$/i.test(v)) &&
+        /ppm|shift|intensity|wavenumber|波数|强度|位移|^([xych]|¹³C|¹H|13C|1H)\b/i.test(line)) {
+      if (modality === "hsqc" && /^(?:1H|¹H|H\b|氢)/i.test(cells[0]))
+        throw new Error("HSQC 列顺序应为 ¹³C ppm、¹H ppm，请调整后导入。");
+      if (isNmr && /^(?:intensity|强度|积分)/i.test(cells[0]))
+        throw new Error("NMR 第一列应为化学位移 (ppm)。");
+      if ((modality === "nmr_1h" && /^(?:13C|¹³C|碳)/i.test(cells[0])) ||
+          (modality === "nmr_13c" && /^(?:1H|¹H|氢)/i.test(cells[0])))
+        throw new Error("峰表表头与所选核种不一致，请确认氢谱或碳谱。");
+      if (!isNmr && axisMode === "explicit" && /^(?:intensity|强度|吸光度|%T)/i.test(cells[0]))
+        throw new Error("第一列应为横轴数值，第二列为强度。");
+      if (!isNmr && /%\s*t\b|t\s*%/i.test(line) && !/^(?:%\s*T|T\s*%)$/i.test(intensityUnit))
+        throw new Error("表头标注了透过率，请在强度单位填写 %T。");
+      headerWidth = delimited ? cells.length : 1;
+      continue;
+    }
+    if (cells.some((v) => !DECIMAL.test(v) || !Number.isFinite(Number(v))))
+      throw new Error(`第 ${row} 行有空列或无效数值，请检查后导入。`);
+    if (modality === "hsqc" && cells.length !== 2)
+      throw new Error(`第 ${row} 行应有两列 HSQC 数值（¹³C ppm、¹H ppm）。`);
+    if (!isNmr && cells.length !== (axisMode === "model_grid" ? 1 : 2))
+      throw new Error(`第 ${row} 行与所选横轴格式不符，请选择两列波数与强度或一列 1024 点强度。`);
+    if (cells.length > 2 || (width && cells.length !== width) || (headerWidth > 1 && cells.length !== headerWidth))
+      throw new Error(`第 ${row} 行列数不符，每行请统一使用一列位移或两列位移与强度。`);
+    width = cells.length;
+    const [a, b] = cells.map(Number);
+    if (isNmr && (Math.abs(a) > 10000 || (modality === "hsqc" && Math.abs(b) > 10000)))
+      throw new Error(`第 ${row} 行位移超出支持范围（±10000 ppm）。`);
+    if (isNmr && x.length >= 256) throw new Error("每张峰表最多支持 256 行，请检查输入。");
+    if (modality === "hsqc") {
+      pairs.push([a, b]);
+      x.push(b);
+      y.push(a);
+    } else if (axisMode === "model_grid") {
+      x.push(400 + (3600 * x.length) / 1023);
+      y.push(a);
     } else {
-      wavenumber = yRaw;
-      intensity = yRaw.map(() => 1);
-      steps.push(`解析 ${wavenumber.length} 个 NMR 化学位移峰 (ppm)`);
+      x.push(a);
+      y.push(b ?? 1);
     }
-  } else if (modality === "hsqc") {
-    wavenumber = xRaw;
-    intensity = yRaw;
-    steps.push(`解析 ${hsqcPairs.length} 组 (¹³C, ¹H) HSQC 交叉峰`);
-  } else if (axisMode === "model_grid" || xRaw.length === 0) {
-    const n = yRaw.length;
-    wavenumber = Array.from(
-      { length: n },
-      (_, i) => 400 + (3600 * i) / Math.max(n - 1, 1),
-    );
-    intensity = yRaw;
-    steps.push(`按 400–4000 cm⁻¹ 均匀网格映射 ${n} 个采样点`);
-  } else {
-    wavenumber = xRaw;
-    intensity = yRaw;
-    steps.push(`解析 ${wavenumber.length} 个两列 (${axisUnit}) 谱图采样点`);
   }
-
-  const minX = Math.min(...wavenumber);
-  const maxX = Math.max(...wavenumber);
+  if (!x.length) throw new Error("没有读到数值，请确认 CSV / TXT 格式。");
+  if (axisMode === "model_grid" && x.length !== 1024)
+    throw new Error(`模型网格需要 1024 个强度值，当前有 ${x.length} 个。`);
   const reasons: string[] = [];
-  let modelEligible = true;
-
   if (!isNmr) {
-    if (axisUnit !== "cm^-1") {
-      modelEligible = false;
-      reasons.push("模型输入要求横轴单位为 cm⁻¹");
-    }
-    if (maxX - minX < 500) {
-      modelEligible = false;
-      reasons.push(`当前波数范围 (${minX.toFixed(0)}–${maxX.toFixed(0)} cm⁻¹) 较窄，仅供局部参考`);
-    }
+    if (axisUnit !== "cm^-1") reasons.push("模型需要 cm⁻¹ 波数轴。");
+    if (x.reduce((a, b) => Math.min(a, b)) > 400 || x.reduce((a, b) => Math.max(a, b)) < 4000)
+      reasons.push("模型输入需要覆盖 400–4000 cm⁻¹。");
+    if (new Set(x).size !== x.length) reasons.push("请先合并重复波数。");
+    if (y.every((v) => v === y[0])) reasons.push("强度不能全部相同。");
   }
-
+  const description = pairs.length ? "组 HSQC 交叉峰 (¹³C, ¹H)" : isNmr ? "个 NMR 峰 (ppm)" : "个光谱采样点";
   return {
     id: `spec_${crypto.randomUUID().slice(0, 12)}`,
-    name,
-    modality,
-    axis_unit: axisUnit,
-    intensity_unit: intensityUnit,
-    domain,
-    axis_mode: axisMode,
-    wavenumber,
-    intensity,
-    ...(hsqcPairs.length ? { hsqc_pairs: hsqcPairs } : {}),
-    raw: {
-      wavenumber: xRaw.length ? xRaw : null,
-      intensity: yRaw,
-      axis_unit: axisUnit || "unknown",
-      intensity_unit: intensityUnit,
-    },
-    quality: {
-      model_eligible: modelEligible,
-      reasons,
-    },
-    processing: { steps },
+    name, modality, axis_unit: axisUnit, intensity_unit: intensityUnit,
+    domain: metadata?.domain ?? "experimental", axis_mode: axisMode,
+    wavenumber: x, intensity: y,
+    ...(pairs.length ? { hsqc_pairs: pairs } : {}),
+    raw: { wavenumber: axisMode === "model_grid" ? null : x, intensity: y,
+      axis_unit: axisUnit, intensity_unit: intensityUnit },
+    quality: { model_eligible: !reasons.length, reasons },
+    processing: { steps: [`解析 ${x.length} ${description}`] },
     provenance: { source: name },
   };
+}
+
+// Keep the preview on its original axis. Only the inference vector uses the model grid.
+function vibrationalGrid(sp: Spectrum): number[] {
+  const xs = sp.wavenumber;
+  const ys = sp.intensity;
+  const order = xs.map((_, i) => i).sort((a,b) => xs[a] - xs[b]);
+  if (xs.length < 2 || ys.length !== xs.length || sp.axis_unit !== "cm^-1" ||
+      xs[order[0]] > 400 || xs[order.at(-1)!] < 4000 ||
+      order.some((i,j) => !Number.isFinite(xs[i]) || (j && xs[i] === xs[order[j-1]])))
+    throw new Error("请提供覆盖 400–4000 cm⁻¹ 的有效波数轴。");
+  const transmission = /^(%\s*T|T\s*%|透过率\s*[(（]?%[)）]?|%\s*transmittance)$/i.test(sp.intensity_unit?.trim() ?? "");
+  if (transmission && (sp.modality !== "ir" || ys.some(v => v <= 0 || v > 100)))
+    throw new Error("%T 仅支持大于 0 且不超过 100 的红外透过率。");
+  const signal = transmission ? ys.map(v => -Math.log10(v / 100)) : ys;
+  let right = 1;
+  const grid = Array.from({length: 1024}, (_, i) => {
+    const x = 400 + (3600 * i) / 1023;
+    while (right < order.length - 1 && xs[order[right]] < x) right++;
+    const a = order[right - 1], b = order[right];
+    const weight = (x - xs[a]) / (xs[b] - xs[a]);
+    return signal[a] * (1 - weight) + signal[b] * weight;
+  });
+  const min = Math.min(...grid), span = Math.max(...grid) - min;
+  if (!Number.isFinite(span) || span <= 0) throw new Error("模型网格上没有有效的强度变化。");
+  return grid.map(v => (v - min) / span);
+}
+
+export function spectrumInputs(attachments: Attachment[]): SpectrumInputs | undefined {
+  const spectra: SpectrumInputs = {};
+  for (const att of attachments) {
+    if (att.kind !== "spectrum") continue;
+    const sp = att.spectrum;
+    if (!sp) throw new Error("找不到谱图数据，请重新导入。");
+    const key = ({nmr_1h:"nmr_h", nmr_13c:"nmr_c", hsqc:"hsqc_peaks", ir:"ir", raman:"raman"} as const)[sp.modality];
+    if (spectra[key]) throw new Error("同一谱种有多份文件，请按样品分开发送。");
+    if (sp.quality?.model_eligible === false) throw new Error(sp.quality.reasons.join(" ") || "该谱图仅供预览。");
+    const values = key === "hsqc_peaks" ? sp.hsqc_pairs :
+      key === "ir" || key === "raman" ? vibrationalGrid(sp) : sp.wavenumber;
+    if (!values?.length) throw new Error("谱图缺少有效数据，请重新导入。");
+    spectra[key] = {domain:sp.domain ?? "unknown", values};
+  }
+  return Object.keys(spectra).length ? spectra : undefined;
+}
+
+export function xyzInput(attachments: Attachment[]): string | undefined {
+  const structures = attachments.filter(a => a.kind === "molecule");
+  const files = structures.filter(a => !a.smiles && !a.molecule?.smiles);
+  if (!files.length) return undefined;
+  if (structures.length > 1) throw new Error("一次只计算一个 XYZ 构象，请将其他分子分开发送。");
+  if (attachments.some(a => a.kind === "spectrum")) throw new Error("请将 XYZ 构象和实测谱图分开发送。");
+  const molecule = files[0].molecule;
+  if (!molecule?.xyz) throw new Error("未找到完整 XYZ 坐标，请重新上传。");
+  if (molecule.applicability?.model_eligible === false)
+    throw new Error(molecule.applicability.reasons.join(" "));
+  return molecule.xyz;
 }
 
 export function summarizeAttachmentsForPrompt(attachments: Attachment[]): string {
@@ -450,50 +484,13 @@ export function summarizeAttachmentsForPrompt(attachments: Attachment[]): string
         lines.push(
           `[附带分子结构] ${formula ? `分子式: ${formula}, ` : ""}SMILES: ${smi}`,
         );
-      } else if (att.molecule?.xyz) {
-        const xyzPreview = att.molecule.xyz.split("\n").slice(0, 42).join("\n");
-        lines.push(
-          `[附带分子 XYZ 坐标] 文件: ${att.name}, 分子式: ${formula || "未知"}, 原子数: ${att.molecule.atom_count}\n${xyzPreview}`,
-        );
       }
     } else if (att.kind === "spectrum" && att.spectrum) {
       const sp = att.spectrum;
-      if (sp.modality === "hsqc" && sp.hsqc_pairs?.length) {
-        const sample = sp.hsqc_pairs
-          .slice(0, 40)
-          .map(([c, h]) => `[${c.toFixed(2)}, ${h.toFixed(3)}]`)
-          .join(", ");
-        lines.push(
-          `[附带 2D HSQC 峰表] 文件: ${sp.name}, 共 ${sp.hsqc_pairs.length} 组 (13C, 1H) ppm: [${sample}]`,
-        );
-      } else if (sp.modality === "nmr_1h" || sp.modality === "nmr_13c") {
-        const nuc = sp.modality === "nmr_1h" ? "1H" : "13C";
-        const peaks = sp.wavenumber
-          .slice(0, 80)
-          .map((p) => Number(p.toFixed(3)));
-        lines.push(
-          `[附带 ${nuc} NMR 峰表] 文件: ${sp.name}, peaks_ppm: ${JSON.stringify(peaks)}`,
-        );
-      } else {
-        // Summarize top local maxima for IR/Raman so prompt stays concise
-        const peaks: { x: number; y: number }[] = [];
-        for (let i = 1; i < sp.intensity.length - 1; i++) {
-          if (
-            sp.intensity[i] > sp.intensity[i - 1] &&
-            sp.intensity[i] >= sp.intensity[i + 1]
-          ) {
-            peaks.push({ x: sp.wavenumber[i], y: sp.intensity[i] });
-          }
-        }
-        peaks.sort((a, b) => b.y - a.y);
-        const top = peaks
-          .slice(0, 12)
-          .map((p) => `${p.x.toFixed(1)} ${sp.axis_unit || "cm^-1"}`)
-          .join(", ");
-        lines.push(
-          `[附带 ${sp.modality.toUpperCase()} 光谱] 文件: ${sp.name}, ${sp.wavenumber.length} 点 (${Math.min(...sp.wavenumber).toFixed(0)}–${Math.max(...sp.wavenumber).toFixed(0)} ${sp.axis_unit || "cm^-1"}), 主要强峰: ${top || "见曲线"}`,
-        );
-      }
+      const label = {nmr_1h:"1H NMR", nmr_13c:"13C NMR", hsqc:"HSQC", ir:"IR", raman:"Raman"}[sp.modality];
+      const values = sp.modality === "hsqc" ? sp.hsqc_pairs :
+        sp.modality.startsWith("nmr_") ? sp.wavenumber : undefined;
+      lines.push(values ? `[${label}] ${JSON.stringify(values)} ppm` : `[${label}] ${sp.wavenumber.length} 个采样点`);
     }
   }
   return lines.join("\n");

@@ -42,6 +42,13 @@ export interface ServiceStatus {
   tools: string[];
   default_base_url?: string;
   default_model?: string;
+  model_options?: { id: string; label: string; tag?: string; description?: string }[];
+  provider?: string;
+  agent_available?: boolean;
+  supports_request_id?: boolean;
+  supports_submission_lookup?: boolean;
+  supports_spectrum_inputs?: boolean;
+  supports_xyz_inputs?: boolean;
   server_llm_configured?: boolean;
   cache_entries?: number;
   api_base?: string;
@@ -69,20 +76,39 @@ export interface ToolRecord {
   id: string;
   name: string;
   args: Record<string, unknown>;
-  status: "running" | "completed";
+  status: "running" | "completed" | "failed" | "interrupted";
+  error?: string;
   elapsed_seconds?: number;
   cache_hit?: boolean;
   result?: Record<string, unknown>;
 }
 
+export interface ResultStep {
+  task: string;
+  subject?: string;
+  status: "completed" | "failed" | "skipped";
+  detail?: string;
+  resultIndex?: number;
+}
+
 export interface MessageMeta {
+  run_id?: string;
+  api_base?: string;
   model?: string;
   elapsed_s?: number;
   transport?: string;
   tasks?: string[];
+  steps?: ResultStep[];
+}
+
+export interface RunReference {
+  base: string;
+  id: string | null;
+  requestId?: string;
 }
 
 export interface Message {
+  recovery?: RunReference;
   id: string;
   role: "user" | "assistant";
   content: string;
@@ -92,6 +118,7 @@ export interface Message {
   attachments: Attachment[];
   tool_calls: ToolRecord[];
   results?: Record<string, unknown>[];
+  unassignedResults?: unknown[];
   meta?: MessageMeta;
   context?: ContextReferences;
 }
@@ -131,6 +158,11 @@ export interface SpectrumMetadata {
   domain: "theoretical" | "experimental" | "unknown";
   axis_mode: "explicit" | "model_grid";
 }
+
+export type SpectrumInputs = Partial<Record<
+  "nmr_h" | "nmr_c" | "hsqc_peaks" | "ir" | "raman",
+  { domain: SpectrumMetadata["domain"]; values: number[] | [number, number][] }
+>>;
 
 export interface Spectrum
   extends Partial<Omit<SpectrumMetadata, "axis_unit">> {

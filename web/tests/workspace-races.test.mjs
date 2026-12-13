@@ -245,3 +245,15 @@ test("the four scientific presets edit the draft without submitting a message", 
   );
   assert.equal(h.sent.length, 0);
 });
+
+test("stop prevents the form's default action before restoring a cancelled draft", () => {
+  const h = harness();
+  h.chat.busy = true;
+  const events = [];
+  h.chat.cancelRun = () => events.push("cancel");
+  const stop = h.find(h.render(), (node) => node.props?.className === "send-button stop-button");
+  assert.equal(stop.props.type, "button");
+  stop.props.onClick({ preventDefault() { events.push("prevent"); } });
+  assert.deepEqual(events, ["prevent", "cancel"]);
+  assert.equal(h.sent.length, 0);
+});

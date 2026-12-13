@@ -1,5 +1,6 @@
 "use client";
 
+import { Component } from "react";
 import {
   ArrowUpRightIcon,
   CheckCircleIcon,
@@ -7,7 +8,7 @@ import {
   FlaskIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { downloadJson, resultSpectra } from "@/lib/science";
+import { downloadJson, resultSpectra, formatToolName } from "@/lib/science";
 import { SpectrumChart } from "./spectrum-chart";
 
 interface PeakRow {
@@ -378,13 +379,42 @@ function HsqcSvgPlot({
   );
 }
 
-export function MindSpecResultCard({
-  result,
-  onOpenMolecule,
-}: {
+interface ResultProps {
+  task?: string;
   result: Record<string, unknown>;
   onOpenMolecule: (smiles: string) => void;
-}) {
+}
+
+function Unplottable({ result }: Pick<ResultProps, "result">) {
+  return (
+    <section className="ms-result-card" data-format="raw">
+      <strong>此结果缺少绘图所需的数据</strong>
+      <p>可下载原始数据核对。其他计算结果仍可查看。</p>
+      <button type="button" className="text-button"
+        onClick={() => downloadJson(result, "mindspec-raw-result.json")}>
+        <DownloadSimpleIcon size={14} /> 下载 JSON
+      </button>
+    </section>
+  );
+}
+
+// A single malformed worker response must not break the other cards or the saved conversation.
+export class MindSpecResultCard extends Component<ResultProps> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(previous: ResultProps) {
+    if (this.state.failed && previous.result !== this.props.result) this.setState({ failed:false });
+  }
+  render() {
+    return this.state.failed ? <Unplottable result={this.props.result} /> : <ResultContent {...this.props} />;
+  }
+}
+
+function pair(value: unknown) {
+  return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+}
+
+function ResultContent({task, result, onOpenMolecule}: ResultProps) {
   const value =
     result.result && typeof result.result === "object"
       ? (result.result as Record<string, unknown>)
@@ -454,9 +484,51 @@ export function MindSpecResultCard({
     : null;
   const firstRec = records?.[0];
 
+  // The NMRGym output contains unassigned shifts. Never combine it with atom IDs or integrals from the main model.
+  if (firstRec?.nucleus === "1H" && value.nmrgym && typeof value.nmrgym === "object") {
+    const list = value.nmrgym as Record<string, unknown>;
+    const shifts = list.prediction_ppm;
+    if (!Array.isArray(shifts) || !shifts.length || shifts.some(v => !Number.isFinite(v))) {
+      return <Unplottable result={result} />;
+    }
+    return (
+      <section className="ms-result-card">
+        <div className="ms-result-head">
+          <div className="ms-result-title">
+            <FlaskIcon size={16} />
+            <strong>¹H NMR · NMRGym 未指认峰表</strong>
+            <span className="ms-badge">{shifts.length} 个预测峰位 · 保留重复峰</span>
+          </div>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => downloadJson({ ...list, smiles: firstRec.smiles, unit: "ppm" }, "mindspec-nmrgym-1H.json")}
+          >
+            <DownloadSimpleIcon size={14} /> JSON
+          </button>
+        </div>
+        <NmrSvgPlot positions={shifts} label="¹H NMR · NMRGym 预测峰位" unit="ppm" reverse />
+        <div className="ms-table-scroll">
+          <table className="ms-data-table">
+            <thead><tr><th>序号</th><th>预测 δ (ppm)</th></tr></thead>
+            <tbody>
+              {shifts.map((v, idx) => (
+                <tr key={idx}><td>{idx + 1}</td><td><strong>{v.toFixed(3)}</strong></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+
   if (firstRec && Array.isArray(firstRec.peaks)) {
     const peaks = firstRec.peaks as PeakRow[];
-    const nuc = String(firstRec.nucleus || "13C");
+    if (peaks.some(p => !Number.isFinite(p?.shift_ppm) || (p.atom_indices != null && !Array.isArray(p.atom_indices)))) {
+      return <Unplottable result={result} />;
+    }
+    const nuc = String(firstRec.nucleus || task?.split(".").at(-1) || "");
+    if (nuc !== "1H" && nuc !== "13C") return <Unplottable result={result} />;
     const is1H = nuc === "1H";
     const shifts = peaks.map((p) => Number(p.shift_ppm));
     const integrals = peaks.map((p) =>
@@ -536,6 +608,9 @@ export function MindSpecResultCard({
   // 3. Heteronuclear solution shifts (19F, 31P, 11B, 29Si)
   if (firstRec && Array.isArray(firstRec.environments)) {
     const envs = firstRec.environments as EnvRow[];
+    if (envs.some(e => !Number.isFinite(e?.prediction_ppm) || !Array.isArray(e.atom_indices))) {
+      return <Unplottable result={result} />;
+    }
     const nuc = String(firstRec.nucleus || "NMR");
     const solvent = String(firstRec.solvent || "未指定溶剂");
     return (
@@ -595,6 +670,10 @@ export function MindSpecResultCard({
     const assignments = Array.isArray(value.hsqc_assignments)
       ? (value.hsqc_assignments as HsqcAssignment[])
       : [];
+    if (measured.some(p => !pair(p)) || predicted.some(p => !pair(p?.ppm)) ||
+        assignments.some(p => !pair(p?.measured_ppm) || !pair(p?.predicted_ppm))) {
+      return <Unplottable result={result} />;
+    }
     return (
       <section className="ms-result-card">
         <div className="ms-result-head">
@@ -680,40 +759,62 @@ export function MindSpecResultCard({
       : value;
   if (Array.isArray(assignObj.assignments)) {
     const rows = assignObj.assignments as AssignmentRow[];
+    if (rows.some(r => !Number.isFinite(r?.observed_ppm) || !Number.isFinite(r.predicted_ppm) ||
+        !Number.isFinite(r.absolute_error_ppm) || !Array.isArray(r.atom_indices))) {
+      return <Unplottable result={result} />;
+    }
+    const symbol = assignObj.nucleus ?? assignObj.symbol ?? value.nucleus;
+    const nucleus = symbol === "1H" || symbol === "H" ? "¹H" :
+      symbol === "13C" || symbol === "C" ? "¹³C" : "";
+    const missing = Array.isArray(assignObj.unmatched_peak_indices)
+      ? assignObj.unmatched_peak_indices.filter(i => Number.isInteger(i) && i >= 0)
+      : [];
+    const unmatchedPpm = Array.isArray(assignObj.unmatched_ppm) &&
+      assignObj.unmatched_ppm.length === missing.length &&
+      assignObj.unmatched_ppm.every(Number.isFinite) ? assignObj.unmatched_ppm : [];
     return (
       <section className="ms-result-card">
         <div className="ms-result-head">
           <div className="ms-result-title">
             <FlaskIcon size={16} />
-            <strong>实测峰位原子指认</strong>
-            <span className="ms-badge">{rows.length} 个匹配峰</span>
+            <strong>{nucleus && nucleus + " "}峰位原子指认</strong>
+            <span className={missing.length ? "ms-badge warn" : "ms-badge"}>
+              已匹配 {rows.length}/{rows.length + missing.length}
+            </span>
           </div>
           <button
             type="button"
             className="text-button"
-            onClick={() => downloadJson(value, "mindspec-assignment.json")}
+            onClick={() => downloadJson(value, `mindspec-assignment${nucleus ? "-" + nucleus : ""}.json`)}
           >
             <DownloadSimpleIcon size={14} /> JSON
           </button>
         </div>
+        {missing.length > 0 && (
+          <p className="ms-assignment-note">
+            未匹配 {missing.length} 个峰，{unmatchedPpm.length
+              ? `位移为 ${unmatchedPpm.join("、")} ppm`
+              : `对应输入峰表的第 ${missing.map(i => i + 1).join("、")} 项`}。
+          </p>
+        )}
         <div className="ms-table-scroll">
           <table className="ms-data-table">
             <thead>
               <tr>
-                <th>实测 δ (ppm)</th>
+                <th>输入 δ (ppm)</th>
                 <th>预测 δ (ppm)</th>
                 <th>误差 |Δδ|</th>
                 <th>归属原子编号</th>
               </tr>
             </thead>
             <tbody>
-              {rows.slice(0, 30).map((r, idx) => (
+              {rows.map((r, idx) => (
                 <tr key={idx}>
                   <td>
-                    <strong>{Number(r.observed_ppm).toFixed(2)}</strong>
+                    <strong>{Number(r.observed_ppm).toFixed(3)}</strong>
                   </td>
-                  <td>{Number(r.predicted_ppm).toFixed(2)}</td>
-                  <td>{Number(r.absolute_error_ppm).toFixed(2)} ppm</td>
+                  <td>{Number(r.predicted_ppm).toFixed(3)}</td>
+                  <td>{Number(r.absolute_error_ppm).toFixed(3)} ppm</td>
                   <td>
                     <code>{(r.atom_indices || []).join(", ")}</code>
                   </td>
@@ -735,6 +836,8 @@ export function MindSpecResultCard({
           <div className="ms-result-title">
             <FlaskIcon size={16} />
             <strong>理论振动光谱预测（IR / Raman）</strong>
+            {value.coordinate_method === "XYZ · uploaded conformer" &&
+              <span className="ms-badge">上传的 XYZ 构象</span>}
           </div>
           <button
             type="button"
@@ -756,6 +859,7 @@ export function MindSpecResultCard({
   // 7. MS/MS Forward Prediction (GLACIER / ICEBERG)
   if (Array.isArray(value.predicted_peaks)) {
     const peaks = value.predicted_peaks as [number, number][];
+    if (peaks.some(p => !pair(p))) return <Unplottable result={result} />;
     return (
       <section className="ms-result-card">
         <div className="ms-result-head">
@@ -847,17 +951,18 @@ export function MindSpecResultCard({
   }
 
   // 10. Candidate structures (retrieval / generation / reranking)
-  const candidates =
-    (Array.isArray(value.candidates) ? value.candidates : null) ||
-    (Array.isArray(firstRec?.candidates) ? firstRec?.candidates : null);
+  const ranked = [value.top_k, value.rankings, firstRec?.rankings, firstRec?.top_k]
+    .find(rows => Array.isArray(rows) && rows.some(item => item?.smiles || item?.canonical_smiles ||
+      item?.reference_smiles || Number.isInteger(item?.candidate_index)));
+  const candidates = ranked || [value.candidates, firstRec?.candidates].find(rows => Array.isArray(rows) && rows.length);
   if (Array.isArray(candidates) && candidates.length > 0) {
     return (
       <section className="ms-result-card">
         <div className="ms-result-head">
           <div className="ms-result-title">
             <FlaskIcon size={16} />
-            <strong>候选分子结构</strong>
-            <span className="ms-badge">{candidates.length} 项</span>
+            <strong>{task?.endsWith(".m2s") ? "候选参考谱图" : "候选分子结构"}</strong>
+            <span className="ms-badge">{candidates.length > 10 ? "前 10 / " : ""}{candidates.length} 项</span>
           </div>
           <button
             type="button"
@@ -868,10 +973,11 @@ export function MindSpecResultCard({
           </button>
         </div>
         <div className="candidate-list">
-          {(candidates as Record<string, unknown>[]).slice(0, 10).map((item, i) => {
-            const smi = String(
-              item.smiles ?? item.canonical_smiles ?? "",
-            );
+          {candidates.slice(0, 10).map((raw, i) => {
+            const item = raw && typeof raw === "object" ? raw : {};
+            const structure = typeof raw === "string" ? raw : item.smiles ?? item.canonical_smiles ?? item.reference_smiles;
+            const smi = typeof structure === "string" ? structure.trim() : "";
+            const label = smi || (Number.isInteger(item.candidate_index) ? "候选 " + (item.candidate_index + 1) : "缺少结构");
             const score =
               typeof item.similarity === "number"
                 ? `相似度 ${item.similarity.toFixed(4)}`
@@ -884,10 +990,11 @@ export function MindSpecResultCard({
                   {String(item.rank ?? i + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <code>{smi || "(empty)"}</code>
+                  <code>{label}</code>
+                  {item.valid === false && <span>未通过结构校验</span>}
                   {score && <span>{score}</span>}
                 </div>
-                {smi && (
+                {smi && item.valid !== false && (
                   <button
                     type="button"
                     className="icon-button"
@@ -906,5 +1013,24 @@ export function MindSpecResultCard({
     );
   }
 
-  return null;
+  const label = task || String(result.task || value.task || "");
+  const preview = JSON.stringify(value, null, 2);
+  return (
+    <section className="ms-result-card">
+      <div className="ms-result-head">
+        <div className="ms-result-title">
+          <FlaskIcon size={16} />
+          <strong>{label ? formatToolName(label) : "工具结果"}</strong>
+        </div>
+        <button type="button" className="text-button"
+          onClick={() => downloadJson(result, "mindspec-result.json")}>
+          <DownloadSimpleIcon size={14} /> JSON
+        </button>
+      </div>
+      <details className="tool-data">
+        <summary>{preview.length > 4000 ? "查看部分数据，完整结果请下载 JSON" : "查看结果数据"}</summary>
+        <pre style={{ maxHeight: 320, overflow: "auto" }}>{preview.slice(0, 4000)}</pre>
+      </details>
+    </section>
+  );
 }

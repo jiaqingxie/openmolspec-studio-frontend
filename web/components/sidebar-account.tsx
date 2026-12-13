@@ -25,12 +25,12 @@ export function SidebarAccount({
     ? hasByok
       ? `BYOK · ${byok.model || "已配置"}`
       : status.server_llm_configured
-        ? `${status.agent.model || "DeepSeek"} 在线`
+        ? `${status.agent.model || "MindSpec"} 在线`
         : "直连谱学工具在线"
     : "连接 MindSpec 服务…";
 
   const statusDetail = status?.connected
-    ? `${toolCount || 28} 项 MCP 能力 · API 设置`
+    ? `${toolCount} 项 MCP 能力 · API 设置`
     : "点击查看状态或配置 API";
 
   return (
