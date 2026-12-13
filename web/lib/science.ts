@@ -50,6 +50,10 @@ export const toolLabels: Record<string, string> = {
   "vibrational.generation.hc": "四模态联合结构生成",
   "spectroscopy.reranking": "IR + Raman 候选重排",
   "spectroscopy.reranking.hc": "四模态候选结构重排",
+  "ms.forward.mechfragms": "预测 MS/MS 质谱（MechFragMS）",
+  "ms.retrieval.iceberg": "用 ICEBERG 对候选结构排序",
+  "ms.retrieval.glacier": "用 GLACIER 对候选结构排序",
+  "ms.generation.casmi": "从 MS/MS 生成候选结构（CASMI）",
   "ms.forward.glacier": "预测 MS/MS 质谱（GLACIER）",
   "ms.forward.iceberg": "预测 MS/MS 质谱（ICEBERG）",
   "nmr.forward.15N": "预测氮谱",
@@ -110,7 +114,7 @@ export function formatToolName(name: string): string {
 
 export function isPublicTool(id: unknown): id is string {
   return typeof id === "string" && id.length > 0 &&
-    !id.toLowerCase().includes("mechfrag") &&
+    (id === "ms.forward.mechfragms" || !id.toLowerCase().includes("mechfrag")) &&
     id !== "nmr.verify.closed_loop" && id !== "spectra_verify_closed_loop";
 }
 

@@ -1391,3 +1391,27 @@ summary:focus-visible {
   .ms-model-menu { right: -42px; }
   .ms-model-menu-list { max-height: min(310px, 40dvh); }
 }
+
+/* Desktop spectroscopy workspace */
+@media (min-width: 901px) {
+  .molspec-shell {
+    --ink: #112f38;
+    --line: #dbe6e4;
+    --blue: #006a63;
+    --sidebar: #eef4f2;
+    --paper: #fbfdfc;
+  }
+  .molspec-shell .chat-area.is-empty {
+    background: radial-gradient(ellipse at center 28%, #e4f4ef88, transparent 62%);
+  }
+  .molspec-shell .welcome h1 { font-size:clamp(28px, 2.5vw, 40px); letter-spacing:-.025em; color:var(--ink) }
+  .molspec-shell .welcome p { color:#50696c; font-size:14px }
+  .molspec-shell .welcome-identity > .molspec-mark { width:58px; height:58px }
+  .molspec-shell .welcome-identity > span { font-size:32px; color:#075a56 }
+  .molspec-shell .composer { border:1px solid #bdcfcb; border-radius:20px; box-shadow:0 14px 48px #103f4110 }
+  .molspec-shell .composer:focus-within { border-color:#108378; box-shadow:0 12px 48px #135b5514 }
+  .molspec-shell .composer-presets { justify-content:center; gap:7px; margin-top:15px }
+  .molspec-shell .composer-presets button { background:white; padding:7px 10px; border-radius:8px; color:#365557; font-size:12px; border:1px solid #d7e4e1 }
+  .molspec-shell .composer-presets button:hover {background:#eff8f5; border-color:#13796e}
+  .molspec-shell .composer-presets button:nth-child(4) {background:#deefea; color:#065e54}
+}

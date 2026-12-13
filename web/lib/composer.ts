@@ -99,7 +99,11 @@ export const promptPresets = [
     text: '请指认槲皮素在 CD3OD 中的 14 个实测 ¹³C 峰位：{"smiles":"O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12","nucleus":"13C","solvent":"CD3OD","peaks_ppm":[94.5,98.2,103,115,115.6,121.9,124.5,135.7,145,147.8,156.1,160.7,163.9,176.8]}',
   },
   {
-    label: "预测 IR / Raman 或 MS/MS",
+    label: "青蒿素 · MS/MS",
+    text: "请用 MechFragMS 预测青蒿素的 MS/MS，Orbitrap，[M+H]+，30 eV。{\"smiles\":\"C[C@@H]1CC[C@H]2[C@H](C(=O)O[C@H]3[C@@]24[C@H]1CC[C@](O3)(OO4)C)C\"}",
+  },
+  {
+    label: "预测 IR / Raman",
     text: "请预测乙醇 (CCO) 的理论红外 (IR) 与拉曼 (Raman) 光谱。",
   },
 ] as const;

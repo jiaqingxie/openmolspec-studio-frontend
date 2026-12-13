@@ -643,8 +643,8 @@ export function Workspace({
                 <span>MindSpec</span>
                 <small className="welcome-cn">书生·析微</small>
               </div>
-              <h1>从一个分子，开始探索</h1>
-              <p>画下结构、上传光谱，或直接聊聊你的 NMR / IR / Raman / MS 问题。</p>
+              <h1>今天想分析什么分子？</h1>
+              <p>画结构、粘贴 SMILES 或上传谱图，也可以试试下面的青蒿素示例。</p>
             </section>
           )}
           {hasMessages && (

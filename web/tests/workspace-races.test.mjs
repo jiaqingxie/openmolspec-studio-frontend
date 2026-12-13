@@ -220,7 +220,7 @@ for (const destination of ["new", "other"])
     );
   });
 
-test("the four scientific presets edit the draft without submitting a message", () => {
+test("the scientific presets edit the draft without submitting a message", () => {
   const h = harness();
   let t = h.render();
   const presets = h.find(t, (n) => n.props.className === "composer-presets");
@@ -231,7 +231,8 @@ test("the four scientific presets edit the draft without submitting a message", 
       "预测 ¹H 氢谱与积分",
       "预测 2D HSQC 交叉峰",
       "实测峰位原子指认",
-      "预测 IR / Raman 或 MS/MS",
+      "青蒿素 · MS/MS",
+      "预测 IR / Raman",
     ],
   );
   buttons[1].props.onClick();

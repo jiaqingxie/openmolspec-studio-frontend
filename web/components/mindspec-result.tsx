@@ -809,7 +809,7 @@ function ResultContent({task, result, onOpenMolecule}: ResultProps) {
           <div className="ms-result-title">
             <FlaskIcon size={16} />
             <strong>
-              {String(value.model || "MS/MS").toUpperCase()} 串联质谱预测
+              {value.model === "MechFragMS" ? "MechFragMS" : String(value.model || "MS/MS").toUpperCase()} 串联质谱预测
             </strong>
             <span className="ms-badge">
               {[
@@ -893,6 +893,11 @@ function ResultContent({task, result, onOpenMolecule}: ResultProps) {
     );
   }
 
+  const msSearch = value.score_type === "cosine";
+  const msGeneration = value.model === "CASMI";
+  if ((msSearch || msGeneration) && value.scored_count === 0) {
+    return <p>当前条件下没有候选结构。请核对前体离子、加合物和质量容差。</p>;
+  }
   // 10. Candidate structures (retrieval / generation / reranking)
   const ranked = [value.top_k, value.rankings, firstRec?.rankings, firstRec?.top_k]
     .find(rows => Array.isArray(rows) && rows.some(item => item?.smiles || item?.canonical_smiles ||
@@ -916,6 +921,10 @@ function ResultContent({task, result, onOpenMolecule}: ResultProps) {
           </button>
         </div>
         <div className="candidate-list">
+          {(msSearch || msGeneration) && (
+            <p>{String(value.model)} · {String(value.scored_count)} 个候选已评分 ·
+              {msSearch ? " 按碎片谱余弦相似度排序" : " 生成结果仅供验证，评分不代表概率"}</p>
+          )}
           {candidates.slice(0, 10).map((raw, i) => {
             const item = raw && typeof raw === "object" ? raw : {};
             const structure = typeof raw === "string" ? raw : item.smiles ?? item.canonical_smiles ?? item.reference_smiles;
