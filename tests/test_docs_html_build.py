@@ -22,7 +22,7 @@ class DocumentationBuildTests(unittest.TestCase):
             (manual / 'zh').mkdir(parents=True)
             (manual / 'guide.html').touch()
             (root / 'app.js').touch()
-            ids = ['studio', 'capabilities', 'explore-lab', 'measured-records',
+            ids = ['studio', 'spectrum-hub', 'mass-pane', 'capabilities', 'explore-lab', 'measured-records',
                    'dataset-filter', 'dataset-search', 'dataset-records', 'dataset-detail', 'preview-count']
             html = ''.join(f'<div id="{name}"></div>' for name in ids)
             html += '<a href="docs/guide.html"></a><script src="app.js?v=2"></script>'
@@ -30,8 +30,11 @@ class DocumentationBuildTests(unittest.TestCase):
                 validate_portal(html, root, manual)
             (manual / 'zh/guide.html').touch()
             validate_portal(html, root, manual)
-            with self.assertRaisesRegex(ValueError, 'dataset-filter'):
-                validate_portal(html.replace('dataset-filter', 'missing'), root, manual)
+            for control in ('dataset-filter', 'spectrum-hub', 'mass-pane'):
+                with self.subTest(control=control), self.assertRaisesRegex(ValueError, control):
+                    validate_portal(html.replace(control, 'missing'), root, manual)
+            with self.assertRaisesRegex(ValueError, 'nmr-lines.js'):
+                validate_portal(html+'<script src="nmr-lines.js?v=1"></script>', root, manual)
             with self.assertRaisesRegex(ValueError, 'Duplicate'):
                 validate_portal(html+'<div id="studio"></div>', root, manual)
 
