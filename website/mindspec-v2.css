@@ -70,7 +70,7 @@ body.oms-portal .header-row {
   min-height: 62px !important;
 }
 
-/* Match the workspace sidebar wordmark and use the same spectral mascot. */
+/* Workspace mascot with a bilingual, single-line wordmark. */
 body.oms-portal .brand {
   gap:9px;
   color:#365b44;
@@ -82,17 +82,14 @@ body.oms-portal .brand img {
   user-select:none;
 }
 body.oms-portal .brand span {
-  display:flex;
-  flex-direction:column;
-  gap:3px;
   font:700 25px/1.06 "Arial Rounded MT Bold","Trebuchet MS",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   letter-spacing:-.9px;
 }
-body.oms-portal .brand small {
-  margin:0;
-  font:500 10px/1.25 var(--sans);
-  letter-spacing:1.35px;
-  color:#536f64;
+body.oms-portal .brand b {
+  margin-left:3px;
+  font:700 20px/1.2 var(--sans);
+  letter-spacing:-.025em;
+  color:var(--ink);
 }
 
 body.oms-portal .portal-header nav {

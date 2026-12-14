@@ -122,7 +122,7 @@ body.oms-portal .ms-guide-band {background:#f6faf8!important}
 }
 body.oms-portal {--sans:"Instrument Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 body.oms-portal .hero-copy .hero-description {text-wrap:pretty}
-body.oms-portal #portal-title {font-family:var(--sans)!important}
+body.oms-portal #portal-title {font-family:var(--sans)!important;letter-spacing:-.015em!important}
 #methods svg {flex-shrink:0}
 .art-head small[hidden] {display:none}
 #spec-plot .baseline {stroke-width:1.2}
@@ -139,15 +139,25 @@ body.oms-portal #portal-title {font-family:var(--sans)!important}
 #spec-plot .shift-hit {cursor:zoom-in}
 #spec-plot .shift-hit:focus-visible {outline:1px dashed #138575}
 #spec-detail {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-/* Keep the workspace lockup and navigation on one line on smaller desktops. */
-@media (min-width:901px) and (max-width:1180px) {
+/* Allow room for the bilingual wordmark and the longer English headings. */
+@media (min-width:901px) {
+  body.oms-portal #portal-title:lang(en) {font-size:min(3.85vw,53px)!important;letter-spacing:-.04em!important}
+  body.oms-portal .portal-header nav a {white-space:nowrap}
+}
+@media (min-width:1251px) {
+  body.oms-portal .portal-header nav:lang(en) {gap:clamp(10px,calc(5vw - 53px),16px)!important}
+}
+@media (min-width:901px) and (max-width:1250px) {
   body.oms-portal .header-row {gap:12px!important}
   body.oms-portal .portal-header nav {gap:clamp(3px,calc(5vw - 42px),15px)!important}
-  body.oms-portal .portal-header nav a {padding-inline:clamp(3px,calc(3vw - 24px),10px)!important;white-space:nowrap}
+  body.oms-portal .portal-header nav a {padding-inline:clamp(3px,calc(3vw - 24px),10px)!important}
+  body.oms-portal .portal-header nav:lang(en) {gap:clamp(4px,calc(4vw - 32px),12px)!important}
+  body.oms-portal .portal-header nav:lang(en) a {padding-inline:clamp(3px,calc(2vw - 15px),6px)!important}
+  body.oms-portal .header-row:lang(en) {width:max(89vw,min(940px,calc(100% - 36px)))!important}
 }
-@media (min-width:901px) and (max-width:980px) {
+@media (min-width:901px) and (max-width:1140px) {
   body.oms-portal .portal-header .brand img {width:38px;height:38px}
   body.oms-portal .portal-header .brand span {font-size:22px}
-  body.oms-portal .portal-header .brand small {letter-spacing:.65px}
+  body.oms-portal .portal-header .brand b {font-size:18px;margin-left:0}
   body.oms-portal .portal-header nav a {font-size:12px!important}
 }

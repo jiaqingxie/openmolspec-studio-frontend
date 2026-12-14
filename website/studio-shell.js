@@ -14,7 +14,7 @@
       if (el) el.innerHTML = zh ? zhHtml : enHtml;
     };
 
-    setHtml("#portal-title", "一个分子，<br><em>多种波谱。</em>", "One molecule.<br><em>Many spectra.</em>");
+    setHtml("#portal-title", "分子波谱，<br><em>洞微析理。</em>", "Molecular spectra,<br><em>decoded.</em>");
     set(".hero-description", "输入结构，预测核磁、红外、拉曼和质谱等数据。也可以上传实验谱图，指认峰位、筛选候选结构。", "Predict spectra, assign peaks and compare candidate structures using a molecule or an experimental spectrum.");
     set("#ms-cta-workbench", "打开工作台 →", "Open workspace →");
     set("#ms-cta-chat", "选择谱种 ↓", "Choose a method ↓");
