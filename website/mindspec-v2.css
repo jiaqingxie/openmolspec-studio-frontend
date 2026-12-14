@@ -70,38 +70,29 @@ body.oms-portal .header-row {
   min-height: 62px !important;
 }
 
-body.oms-portal .portal-header .brand {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 11px !important;
-  text-decoration: none !important;
-  color: var(--ink) !important;
+/* Match the workspace sidebar wordmark and use the same spectral mascot. */
+body.oms-portal .brand {
+  gap:9px;
+  color:#365b44;
 }
-
-body.oms-portal .portal-header .brand img {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 8px;
+body.oms-portal .brand img {
+  display:block;
+  width:45px;
+  height:45px;
+  user-select:none;
 }
-
-body.oms-portal .portal-header .brand span {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+body.oms-portal .brand span {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  font:700 25px/1.06 "Arial Rounded MT Bold","Trebuchet MS",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.9px;
 }
-
-body.oms-portal .portal-header .brand b {
-  font-size: 16.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.025em !important;
-  color: var(--ink) !important;
-}
-
-body.oms-portal .portal-header .brand small {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: var(--muted) !important;
-  letter-spacing: 0.02em;
+body.oms-portal .brand small {
+  margin:0;
+  font:500 10px/1.25 var(--sans);
+  letter-spacing:1.35px;
+  color:#536f64;
 }
 
 body.oms-portal .portal-header nav {
@@ -896,9 +887,6 @@ body.oms-portal #documentation {background:#f6faf8}
 #documentation .documentation-links p {font-size:14px;line-height:1.6;margin:0;color:var(--secondary)}
 body.oms-portal .portal-footer {background:white;color:#446165;padding:26px 0}
 body.oms-portal .footer-layout,body.oms-portal .footer-links {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
-body.oms-portal .footer-brand {display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-body.oms-portal .footer-brand b {font-size:15px}
-body.oms-portal .footer-brand small {margin-left:6px;font-size:12px}
 body.oms-portal .footer-links a,#ms-footer-note {margin:0;color:#446165;text-decoration:none;font-size:13.5px}
 body.oms-portal .footer-links a:hover {color:var(--teal)}
 @media(max-width:1000px) {
@@ -1262,9 +1250,6 @@ body.oms-portal .portal-header nav a.nav-app:hover {
 body.oms-portal {--ink:#102e37;--teal:#006c62;--teal-bright:#158c7d;--ink-2:#496066;--line:#dce7e4;--bg:#fbfcfa;background:#fbfcfa!important}
 body.oms-portal .portal-wrap {width:min(1180px,89vw)!important;max-width:none!important}
 body.oms-portal .portal-header {box-shadow:none!important;background:#fbfcfaf5!important;border-bottom:1px solid #dce6e2!important}
-body.oms-portal .portal-header .brand img {border-radius:10px}
-body.oms-portal .portal-header .brand span {display:flex;gap:10px;align-items:baseline}
-body.oms-portal .portal-header .brand small {font-size:15px;letter-spacing:-.03em;text-transform:none}
 body.oms-portal .portal-header nav {gap:clamp(14px,2vw,30px)!important}
 body.oms-portal .portal-header nav a {font-size:14px!important}
 body.oms-portal .portal-hero {background:#fbfcfa!important;padding:54px 0 56px!important}
