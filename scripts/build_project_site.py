@@ -111,7 +111,7 @@ def main():
     for name in ('dataset-preview.json', 'explore-comparisons.json', 'service-config.json'):
         shutil.copyfile(public_assets/name, output/'assets'/name)
     text = (ROOT/'website/portal.html').read_text()
-    for name in ('site.js', 'portal.css', 'portal.js', 'hsqc-figure.js', 'atlas.css', 'language.js',
+    for name in ('site.js', 'portal.css', 'portal.js', 'nmr-lines.js', 'hsqc-figure.js', 'atlas.css', 'language.js',
                  'explore-lab.js', 'explore-lab.css', 'mindspec-v2.css', 'studio-shell.js', 'mass-lab.js', 'spectrum-hub.js', 'spectrum-hub.css', 'ms-api.py'):
         asset = ROOT/'website'/name
         shutil.copyfile(asset,output/name)

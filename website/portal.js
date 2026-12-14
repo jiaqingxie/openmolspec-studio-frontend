@@ -233,14 +233,15 @@
  function plot(positions,values,label,unit,reverse=false,options={}){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   const hasIntegrals=Array.isArray(options.integrals)&&options.integrals.length===positions.length&&options.integrals.some(v=>Number(v)>0);
-  svg.setAttribute('viewBox',hasIntegrals?'0 0 640 262':'0 0 640 232');
+  const compact=unit==='ppm'&&!hasIntegrals&&options.preview;
+  svg.setAttribute('viewBox',hasIntegrals?'0 0 640 262':compact?'0 0 640 168':'0 0 640 232');
   svg.setAttribute('class','spectrum-plot');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
   const draw=(type,attrs,text)=>{const n=document.createElementNS(ns,type);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   const finite=positions.map(Number).filter(Number.isFinite);if(!finite.length)return svg;
   let lo=Math.min(...finite),hi=Math.max(...finite);const margin=Math.max((hi-lo)*.08,unit==='ppm'?.8:1);lo-=margin;hi+=margin;
   if(unit==='ppm'){lo=Math.min(lo,0);hi=Math.max(hi,label.includes('13C')||label.includes('¹³C')?210:11);}
-  const baseY=hasIntegrals?214:183;
-  const peakH=hasIntegrals?132:140;
+  const baseY=hasIntegrals?214:compact?120:183;
+  const peakH=hasIntegrals?132:compact?78:140;
   const x=v=>48+(reverse?(hi-v):(v-lo))/(hi-lo)*575;
   const weights=hasIntegrals?options.integrals.map(Number):values?values.map(Number):positions.map(()=>1);
   const max=Math.max(...weights.filter(Number.isFinite),.000001);
@@ -287,10 +288,12 @@
    draw('path',{d:dInt,fill:'none',stroke:'#d97706','stroke-width':1.85,'stroke-dasharray':'5 2.5',opacity:0.92});
    const totalH=options.integrals.reduce((a,b)=>a+Number(b||0),0);
    draw('text',{x:620,y:20,'text-anchor':'end',fill:'#b45309','font-size':11.5,'font-weight':'650','font-family':'Arial'},`∫ Integral curve · Total ${totalH}H`);
+  }else if(unit==='ppm'){
+   drawNmrLines(svg,pairs.map(([p,v])=>[x(p),v*peakH]),{left:48,right:623,base:baseY,width:2.15});
   }else{
    pairs.forEach(([p,v])=>draw('line',{x1:x(p),x2:x(p),y1:baseY-2,y2:baseY-2-v*peakH,stroke:'#138575','stroke-width':values?2:1.6}));
   }
-  draw('text',{x:50,y:20,fill:'#14293d','font-size':12,'font-weight':'600','font-family':'Arial'},label+(hasIntegrals?' · Lorentzian + ∫ integral':values?' · normalized intensity':' · peak positions'));
+  draw('text',{x:50,y:20,fill:'#14293d','font-size':12,'font-weight':'600','font-family':'Arial'},label+(hasIntegrals?' · Lorentzian + ∫ integral':unit==='ppm'?' · broadened peak positions':values?' · normalized intensity':' · peak positions'));
   draw('text',{x:623,y:baseY+38,'text-anchor':'end',fill:'#516861','font-size':11,'font-family':'Arial'},unit);
   return svg;
  }
@@ -319,16 +322,18 @@
   detail.append(el('p','eyebrow',sample.modality+' · experimental'),el('h3','',sample.formula));
   const image=el('img','sample-molecule');image.src=sample.structure_svg;image.alt='Molecular structure for '+sample.formula;detail.append(image);
   const smiles=el('code','sample-smiles',sample.smiles);detail.append(smiles);
-  sample.spectra.forEach(s=>{
+  const preferred=search.value.trim().normalize('NFKC').toUpperCase();
+  const spectra=sample.spectra.slice().sort((a,b)=>Number(b.modality===preferred)-Number(a.modality===preferred));
+  spectra.forEach(s=>{
    const paired=Array.isArray(s.peaks[0]),positions=paired?s.peaks.map(p=>p[0]):s.peaks;
    const intensities=paired?s.peaks.map(p=>p[1]):s.intensities;
-   detail.append(plot(positions,intensities,s.modality,s.units,s.units==='ppm'));
+   detail.append(plot(positions,intensities,s.modality,s.units,s.units==='ppm',{preview:true}));
    const text=[s.solvent?'Solvent: '+s.solvent:null,s.frequency?'Frequency: '+s.frequency:null,s.source_id?'Source: '+s.source_id:null].filter(Boolean).join(' · ');
    if(text)detail.append(el('p','sample-meta',text));
    if(s.conditions?.length>1)detail.append(el('p','sample-meta','Combined peak list from '+s.conditions.length+' acquisitions.'));
   });
-  const actions=el('div','sample-actions');const save=el('button','button-secondary','Download record');save.type='button';save.onclick=()=>download(sample,sample.id+'.json');
-  const use=el('button','button-primary','Use this structure');use.type='button';
+  const actions=el('div','sample-actions');const save=el('button','save-record','Download record');save.type='button';save.onclick=()=>download(sample,sample.id+'.json');
+  const use=el('button','use-structure','Use this structure');use.type='button';
   use.onclick=()=>{
    const query=search.value.trim().normalize('NFKC').toUpperCase();
    const modality=sample.modality==='1H + 13C'?(['1H','13C'].includes(query)?query:channel||'13C'):sample.modality;
@@ -351,7 +356,10 @@
   samples.forEach(sample=>{const button=el('button','dataset-record');button.type='button';button.dataset.id=sample.id;button.setAttribute('aria-pressed',String(selected?.id===sample.id));const molecule=el('img');molecule.src=sample.structure_svg;molecule.alt='';molecule.loading='lazy';const text=el('span');text.append(el('strong','',sample.formula),el('small','',sample.modality+' · '+sample.spectra.reduce((n,s)=>n+s.peaks.length,0)+' peaks'));button.append(molecule,text);button.onclick=()=>showSample(sample);recordList.append(button);});
   const view=preview.datasets.find(d=>d.id===dataset);
   $('#preview-count').textContent=samples.length+' real preview records'+(view?' · '+view.spectra.toLocaleString()+' spectra / '+view.molecules.toLocaleString()+' molecules':' across '+preview.datasets.length+' experimental views');
-  if(samples.length&&!samples.some(s=>s.id===selected?.id))showSample(samples[0]);
+  if(samples.length){
+   const current=samples.find(s=>s.id===selected?.id);
+   if(!current||isChannel)showSample(current||samples[0]);
+  }
   if(!samples.length){
    recordList.append(el('p','empty-state','No records match this filter.'));
    detail.replaceChildren(); selected=null;
@@ -371,12 +379,15 @@
    dataFilter.replaceChildren(new Option('All spectroscopy datasets','all'));
    preview.datasets.forEach(d=>dataFilter.add(new Option(d.name,d.id)));
    filterSamples();
-   dataFilter.addEventListener('change',()=>{channel='';filterSamples();});
-   search.addEventListener('input',filterSamples);
+   dataFilter.addEventListener('change',()=>{
+    if(search.value===channel)search.value='';
+    channel='';filterSamples();
+   });
+   search.addEventListener('input',()=>{channel='';filterSamples();});
    controls.forEach(control=>control.addEventListener('click',()=>{
     dataFilter.value=control.dataset.collection;
     channel=control.dataset.nucleus.normalize('NFKC');
-    search.value='';
+    search.value=channel;
     filterSamples();
     $('#measured-records')?.scrollIntoView();
     dataFilter.focus({preventScroll:true});

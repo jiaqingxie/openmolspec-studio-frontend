@@ -68,7 +68,7 @@
     if(!s)return;
     s.inputs.smiles=smiles.value.trim();
     for(const input of $("spec-conditions").querySelectorAll("[name]"))s.inputs[input.name]=input.value.trim();
-    s.result=null;s.error="";s.preview=false;
+    s.range=null;s.result=null;s.error="";s.preview=false;
     prepare();render();
   }
   function show(){
@@ -95,6 +95,81 @@
     }
     prepare();render();
   }
+  const zoom=$("zoom-shifts");
+  function shiftChart(peaks){
+    const carbonMode=mode==="nmr",s=state();
+    const sorted=peaks.slice().sort((a,b)=>b.shift_ppm-a.shift_ppm);
+    const min=sorted.at(-1).shift_ppm,max=sorted[0].shift_ppm;
+    const full=[Math.min(0,Math.floor(min)),Math.max(carbonMode?210:12,Math.ceil(max))];
+    const span=carbonMode?20:2;
+    // The default close-up centers on the densest window of the current result.
+    let best=0,mid=0;
+    for(let i=0,j=0;i<sorted.length;i++){
+      while(sorted[j].shift_ppm-sorted[i].shift_ppm>span*.8)j++;
+      if(i-j+1>best){best=i-j+1;mid=(sorted[j].shift_ppm+sorted[i].shift_ppm)/2;}
+    }
+    const start=Math.max(full[0],Math.min(full[1]-span,Math.round((mid-span/2)*10)/10));
+    const [lo,hi]=s.range||full;
+    zoom.hidden=false;
+    zoom.textContent=s.range?text("查看全谱","Full spectrum"):text("放大密集区","Zoom cluster");
+    zoom.setAttribute("aria-pressed",String(!!s.range));
+    const change=range=>{s.range=range;render();zoom.focus({preventScroll:true});};
+    zoom.onclick=()=>change(s.range?null:[start,start+span]);
+    const X=v=>34+555*(hi-v)/(hi-lo);
+    const weight=p=>carbonMode?1:p.integral||1;
+    const norm=Math.max(...sorted.map(weight));
+    const visible=sorted.filter(p=>p.shift_ppm>=lo&&p.shift_ppm<=hi);
+    const pts=visible.map(p=>[X(p.shift_ppm),136*weight(p)/norm]);
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 620 243");
+    svg.setAttribute("role","group");svg.setAttribute("aria-label",names[mode]);
+    const add=(tag,attrs,txt)=>{
+      const el=document.createElementNS(svg.namespaceURI,tag);
+      for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+      if(txt!==undefined)el.textContent=txt;
+      svg.append(el);return el;
+    };
+    const ticks=s.range?5:carbonMode?7:6;
+    for(let i=0;i<=ticks;i++){
+      const v=lo+(hi-lo)*i/ticks;
+      add("path",{d:"M"+X(v)+" 40V190",class:"grid"});
+      add("text",{x:X(v),y:210},+v.toFixed(2));
+    }
+    add("text",{x:312,y:237},(carbonMode?"δ ¹³C":"δ ¹H")+" / ppm");
+    drawNmrLines(svg,pts,{left:25,right:598,base:190,width:2.65,stroke:1.65});
+    let last=-Infinity;
+    pts.forEach(([x,h],i)=>{
+      const gap=pts[i+1]?.[0]-x;
+      if(x-last<51 || gap<20)return;
+      add("text",{class:"shift-label",x,y:174-h},visible[i].shift_ppm.toFixed(2));
+      last=x;
+    });
+    const dot=add("circle",{r:4.4,fill:"#e6842a",stroke:"white","stroke-width":1.6,opacity:0});
+    const detail=$("spec-detail");
+    const caption=(s.range?visible.length+" / ":"")+peaks.length+text(" 组预测信号"," predicted signals")+
+      (carbonMode?text(" · 等高展宽示意"," · Equal-height illustration"):text(" · 展宽示意，峰高按积分绘制"," · Broadened, heights show integrals"));
+    const clear=()=>{detail.textContent=caption;dot.setAttribute("opacity",0);};
+    visible.forEach((p,i)=>{
+      const [x,h]=pts[i],v=p.shift_ppm;
+      const left=Math.max(x-20,i?(pts[i-1][0]+x)/2:20);
+      const right=Math.min(x+20,i+1<pts.length?(x+pts[i+1][0])/2:603);
+      const label=[v.toFixed(3)+" ppm",p.multiplicity,p.atom_indices?.length?text("原子 #","Atom #")+p.atom_indices.join(", "):""].filter(Boolean).join("  ·  ");
+      const hit=add("rect",{class:"shift-hit",x:left,y:20,width:right-left,height:174,fill:"transparent",
+        tabindex:0,role:"button","aria-label":label+text("，点击放大"," · Zoom")});
+      hit.onpointerenter=hit.onfocus=()=>{
+        dot.setAttribute("cx",x);dot.setAttribute("cy",190-h);dot.setAttribute("opacity",1);
+        detail.textContent=label;
+      };
+      hit.onblur=hit.onpointerleave=clear;
+      hit.onclick=()=>{
+        const half=s.range?Math.max(.1,(hi-lo)/6):span/2;
+        change([v-half,v+half]);
+      };
+      hit.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();hit.onclick();}};
+    });
+    plot.append(svg);
+    return caption;
+  }
   function chart(r){
     const is2d=mode==="hsqc",vib=["ir","raman"].includes(mode);
     if(mode==="hplc"||mode==="uv"){
@@ -108,12 +183,13 @@
       return uv?text("理论吸收带","Theoretical bands")+" · "+r.tddft_main_bands.map(x=>x.wavelength_nm).join(" / ")+" nm":
         text("保留时间受实验条件影响，需用标样核对。","Check against a standard under the same conditions.");
     }
-    let pairs;
-    if(is2d)pairs=r.hsqc_predicted.map(p=>[p.ppm[1],p.ppm[0]]);
-    else if(vib)pairs=r.wavenumber.map((x,i)=>[x,r[mode][i]]);
-    else pairs=r.records[0].peaks.map(p=>[p.shift_ppm,mode==="proton"?p.integral||1:1]);
+    if(!is2d&&!vib){
+      const peaks=r.records[0].peaks;
+      return peaks.length?shiftChart(peaks):text("无预测峰","No predicted peaks");
+    }
+    const pairs=is2d?r.hsqc_predicted.map(p=>[p.ppm[1],p.ppm[0]]):r.wavenumber.map((x,i)=>[x,r[mode][i]]);
     if(!pairs.length)return text("无预测峰","No predicted peaks");
-    const axis=vib?[400,4000,6]:(mode==="proton"||is2d)?[0,12,6]:[0,210,7];
+    const axis=vib?[400,4000,6]:[0,12,6];
     const low=Math.min(axis[0],Math.floor(Math.min(...pairs.map(a=>a[0]))));
     const high=Math.max(axis[1],Math.ceil(Math.max(...pairs.map(a=>a[0]))));
     const ymax=is2d?Math.max(200,...pairs.map(a=>a[1])):Math.max(.00001,...pairs.map(a=>a[1]));
@@ -137,20 +213,18 @@
       add("path",{d:`M45 ${y}H589`,class:i===4?"baseline":"grid"});
       if(is2d)add("text",{x:23,y:y+4},Math.round(ymax*i/4));
     }
-    add("text",{x:317,y:238},vib?text("波数","Wavenumber")+" / cm⁻¹":(mode==="nmr"?"δ ¹³C":"δ ¹H")+" / ppm");
+    add("text",{x:317,y:238},vib?text("波数","Wavenumber")+" / cm⁻¹":"δ ¹H / ppm");
     if(is2d)add("text",{x:20,y:10},"¹³C");
     if(vib){
       const d=pairs.map(([x,y])=>X(x).toFixed(2)+","+Y(y).toFixed(2)).join(" ");
       add("polyline",{points:d,fill:"none",stroke:"currentColor","stroke-width":1.7});
     }else for(const [x,y] of pairs){
-      const g=is2d?add("ellipse",{cx:X(x),cy:Y(y),rx:4,ry:3.5,fill:"currentColor"}):
-        add("path",{d:`M${X(x)} 192V${Y(y)}`,stroke:"currentColor","stroke-width":2.2});
-      add("title",{},is2d?`δH ${x.toFixed(2)} · δC ${y.toFixed(2)}`:`${x.toFixed(2)} ppm`,g);
+      const g=add("ellipse",{cx:X(x),cy:Y(y),rx:4,ry:3.5,fill:"currentColor"});
+      add("title",{},`δH ${x.toFixed(2)} · δC ${y.toFixed(2)}`,g);
     }
     plot.append(svg);
-    if(is2d)return pairs.length+text(" 个预测交叉峰"," predicted cross-peaks");
-    if(vib)return text("理论光谱 · 相对强度","Calculated spectrum · Relative intensity");
-    return pairs.length+text(" 组预测信号"," predicted signals")+(mode==="proton"?text(" · 峰高按积分绘制"," · Heights show integrals"):text(" · 等高示意"," · Equal heights"));
+    return is2d?pairs.length+text(" 个预测交叉峰"," predicted cross-peaks"):
+      text("理论光谱 · 相对强度","Calculated spectrum · Relative intensity");
   }
   function render(){
     const s=state();
@@ -159,6 +233,8 @@
     run.textContent=s.busy?text("正在计算…","Running…"):text("运行预测 →","Predict →");
     $("plot-badge").textContent=s.result?(s.preview?text("预计算示例","Precomputed example"):text("模型预测","Model prediction")):"";
     $("save-sample").hidden=!s.result;
+    zoom.hidden=true;
+    if(!s.result)s.range=null;
     plot.replaceChildren();
     $("spec-detail").textContent=s.result?chart(s.result):"";
     $("spec-message").textContent=s.result?"":s.error||(s.busy?text("正在计算，请稍候…","Running prediction…"):text("输入已更新，请运行预测。","Inputs changed. Run to update the result."));

@@ -783,86 +783,136 @@ body.oms-portal .tool-results tbody tr:last-child td { border-bottom: none; }
 .ms-cases-disclosure[open] > summary::after { content: "−"; }
 .ms-cases-disclosure #harness-showcase { margin-top: 16px; }
 
-/* ==================== 4. EDITORIAL RHYTHM BANDS ==================== */
-.ms-guide-band {
-  background: var(--bg-soft);
-  padding: clamp(52px, 6vw, 76px) 0;
-  border-bottom: 1px solid var(--line);
+/* Capabilities, collection and manual share the spectroscopy lab's typography. */
+body.oms-portal :is(#capabilities,#dataset,#documentation) {
+  --rule:#d6e5df; --paper:#f5faf8; --secondary:#4d686b;
+  padding:40px 0; border-bottom:1px solid var(--rule); scroll-margin-top:64px;
 }
-.ms-section-eyebrow {
-  display: inline-block;
-  font: 700 11px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin-bottom: 8px;
+body.oms-portal :is(#capabilities,#dataset,#documentation) .section-heading {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px;
 }
-.section-heading {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px;
+body.oms-portal :is(#capabilities,#dataset,#documentation) .section-heading h2 {
+  font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin:0;color:var(--ink);
 }
-.section-heading h2, .records-heading h2 {
-  margin: 0;
-  font-size: clamp(24px, 2.5vw, 34px) !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.035em !important;
-  color: var(--ink) !important;
+body.oms-portal #dataset {background:white}
+body.oms-portal #dataset .section-heading p {margin:0;max-width:none;color:var(--secondary);font-size:14px}
+body.oms-portal :is(#capabilities,#dataset,#documentation) .section-heading a,
+#dataset .records-heading a,#dataset .section-footnote a {text-decoration:none;font-size:14px;font-weight:600;color:var(--teal)}
+.ms-guide-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#capabilities .ms-guide-card {
+  display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:6px 16px;
+  text-decoration:none;color:var(--teal);padding:6px 36px;border-left:1px solid var(--rule);
 }
-.section-heading > p { margin: 0; max-width: 460px; color: var(--muted); font-size: 14.5px; }
-
-.ms-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-@media (max-width: 860px) { .ms-guide-grid { grid-template-columns: 1fr; } }
-.ms-guide-card {
-  padding: 26px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-xs);
+#capabilities .ms-guide-card:first-child {padding-left:0;border:0}
+#capabilities .ms-guide-card:last-child {padding-right:0}
+.ms-guide-card svg {grid-row:1/3;width:40px;align-self:start;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#capabilities .ms-guide-card h3,#dataset :is(.coverage h3,.records-heading h3,.explore-card h3,.external-dataset h3) {
+  margin:0;font:700 18px/1.45 var(--sans);letter-spacing:-.015em;color:var(--ink);
 }
-.ms-guide-num {
-  display: inline-block;
-  font: 700 12px/1 var(--mono);
-  color: var(--teal);
-  background: var(--teal-soft);
-  border: 1px solid var(--teal-border);
-  padding: 5px 10px;
-  border-radius: 999px;
-  margin-bottom: 14px;
+#capabilities .ms-guide-card p {grid-column:2/-1;font-size:14px;line-height:1.75;color:var(--secondary);margin:0;text-wrap:balance}
+#capabilities .ms-guide-card:hover h3,#documentation .documentation-links a:hover h3 {color:var(--teal)}
+#dataset #explore-lab {
+  --xl-rule:#cadbd6;--xl-model:#d67535;--xl-ink:var(--ink);--xl-muted:var(--secondary);--xl-border:var(--rule);
+  grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);align-items:stretch;
+  margin:0 0 32px;gap:0;border:1px solid var(--rule);border-radius:15px;scroll-margin-top:88px;
 }
-.ms-guide-card h3 { margin: 0 0 8px; font-size: 17.5px; font-weight: 700; color: var(--ink); }
-.ms-guide-card p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
-
-/* Data Explorer & Documentation Bands */
-body.oms-portal .portal-section { padding: clamp(52px, 6vw, 80px) 0 !important; border-bottom: 1px solid var(--line); }
-body.oms-portal #dataset { background: #ffffff !important; }
-body.oms-portal #documentation { background: var(--bg-soft) !important; }
-
-body.oms-portal .documentation-links {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; gap: 16px !important; margin-bottom: 24px;
+#explore-lab .explore-card {padding:23px 28px;border:0;border-radius:15px;min-width:0}
+#explore-lab .explore-lookup {border-radius:0 15px 15px 0;border-left:1px solid var(--rule);background:var(--paper);padding-top:29px}
+#explore-lab :is(select,input,.explore-button,.explore-submit) {border-radius:8px;font-size:14px;line-height:1.4;min-height:39px}
+#explore-lab .explore-submit,#dataset .sample-actions .use-structure,#dataset .external-dataset-actions .hsqc-example {
+  background:#006c62;border:1px solid #006c62;color:#fff;
 }
-body.oms-portal .documentation-links a {
-  display: block; padding: 22px; border-radius: 15px !important; text-decoration: none;
-  background: #ffffff !important; border: 1px solid var(--line) !important; box-shadow: var(--shadow-xs) !important; transition: all 0.16s ease;
+#explore-lab .lookup-examples {display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:20px;margin:26px 0 10px}
+#explore-lab .lookup-examples span {font-size:13px;color:var(--secondary);margin-right:4px}
+#explore-lab .lookup-examples button {font:500 13px var(--mono);padding:7px 10px;cursor:pointer;background:white;color:var(--teal);border:1px solid var(--rule);border-radius:7px}
+#explore-lab .lookup-examples button:hover {border-color:#83b3a9}
+#explore-lab .explore-query {gap:17px 12px;margin:20px 0}
+#explore-lab .explore-query label {gap:7px;font-size:13px}
+#explore-lab .explore-query input {font-family:var(--mono)}
+#explore-lab .explore-smiles {font:12px/1.6 var(--mono);margin:10px 0 12px}
+#explore-lab .explore-figure {position:relative;margin:8px 0}
+#explore-lab .explore-figure figcaption {font-size:12px;color:var(--secondary)}
+#explore-lab .explore-legend + .explore-figure figcaption {position:absolute;right:0;bottom:calc(100% + 7px);font-size:12px;color:var(--secondary)}
+#explore-lab .explore-legend {font-size:13px}
+#explore-lab .explore-meta {font-size:12px}
+#explore-lab .explore-metrics {padding:12px 0;margin:12px 0;gap:10px}
+#explore-lab .explore-metric strong {color:#045d56;font:600 18px/1.35 var(--mono)}
+#explore-lab .explore-method {margin:14px 0 0}
+#dataset :is(.explore-method,.sample-fields) summary {padding:6px 0;display:flex;gap:2px;color:var(--teal);cursor:pointer;font:600 14px/1.5 var(--sans)}
+#dataset :is(.explore-method,.sample-fields) summary::before {content:"+";display:inline-block;width:18px}
+#dataset :is(.explore-method,.sample-fields)[open] summary::before {content:"−"}
+#explore-lab .explore-actions {margin-top:12px}
+#dataset .coverage {padding:0;display:block;background:white;border:0;margin:0 0 28px}
+#dataset .coverage-intro {display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:15px}
+#dataset .coverage-intro p {font-size:13px;max-width:none;margin:0;color:var(--secondary)}
+#dataset .coverage-groups {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:13px;overflow:hidden}
+#dataset .coverage-groups :is(section,ul) {display:contents}
+#dataset .coverage-groups h4 {display:none}
+#dataset .coverage-groups li {list-style:none}
+#dataset .coverage-groups button {
+  display:grid;justify-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--teal);
+  font-size:14px;font-weight:650;border:0;background:var(--paper);padding:14px 0;
 }
-body.oms-portal .documentation-links a:hover { border-color: var(--teal) !important; transform: translateY(-2px); box-shadow: var(--shadow-sm) !important; }
-body.oms-portal .documentation-links h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--ink) !important; }
-body.oms-portal .documentation-links p { margin: 0; font-size: 13.5px; color: var(--muted) !important; }
-
-/* Clean Minimal Footer */
-body.oms-portal .portal-footer {
-  background: var(--navy) !important;
-  color: #cbd5e1 !important;
-  padding: 36px 0 !important;
+#dataset .coverage-groups button strong {font:500 15px/1.4 var(--mono);color:var(--ink)}
+#dataset .coverage-groups button:hover {text-decoration:none;background:#e1f2ec}
+#dataset .coverage-groups button:focus-visible {outline-offset:-3px}
+#dataset .records-heading {margin:20px 0 14px}
+#dataset :is(.dataset-list-panel,.dataset-browser,.dataset-list-heading,.dataset-summary,.dataset-controls input,.dataset-controls select) {border-color:var(--rule)}
+#dataset .dataset-browser {border-radius:15px}
+#dataset .dataset-list-panel {background:var(--paper);display:flex;flex-direction:column}
+#dataset .dataset-records {flex:1 1 0px;min-height:310px;max-height:none;contain:size}
+#dataset :is(.dataset-controls label>span,.dataset-list-heading,.sample-meta,.preview-count,#dataset-records small,.summary-note) {color:var(--secondary);font-size:12px}
+#dataset .dataset-controls :is(input,select) {color:var(--ink);font-size:14px;border-radius:8px}
+#dataset #dataset-records button {background:transparent;border-color:var(--rule);padding:12px 20px}
+#dataset #dataset-records button:hover {background:#edf6f3}
+#dataset #dataset-records [aria-pressed=true] {background:#dff1ec;box-shadow:inset 3px 0 #008476}
+#dataset #dataset-records strong {color:#17484a;font-size:14px}
+#dataset #dataset-detail .sample-molecule {height:110px!important;width:180px;margin:0 0 8px 18px}
+#dataset #dataset-detail .spectrum-plot {display:block;margin:4px auto 0}
+#dataset .sample-smiles {font:12px/1.6 var(--mono);color:var(--secondary)}
+#dataset .sample-fields>summary::after {content:none}
+#dataset .sample-actions {margin:15px 0 10px}
+#dataset .sample-actions button,#dataset .external-dataset-actions a {
+  cursor:pointer;border:1px solid #cbded8;background:white;border-radius:8px;color:var(--teal);
+  padding:9px 14px;font:600 14px/1.4 var(--sans);text-decoration:none;
 }
-body.oms-portal .footer-layout {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+#dataset .external-dataset {display:flex;align-items:center;flex-wrap:wrap;gap:24px;background:var(--paper);border:1px solid var(--rule);border-radius:15px;margin:22px 0;padding:24px 28px}
+#dataset .external-dataset>div:first-child {flex:1;min-width:230px}
+#dataset .external-dataset p {margin:5px 0 0;font-size:13px;color:var(--secondary)}
+#dataset .external-dataset .external-type {font-size:12px;color:var(--teal);margin:0 0 3px}
+#dataset .external-dataset dl {display:flex;flex-wrap:wrap;gap:24px;margin:0 16px 0 0}
+#dataset .external-dataset dl div {display:flex;flex-direction:column-reverse;gap:4px}
+#dataset .external-dataset dt {font-size:13px;color:var(--secondary)}
+#dataset .external-dataset dd {font:600 19px/1.3 var(--mono);color:#075f55;margin:0}
+#dataset .external-dataset-actions {display:flex;flex-wrap:wrap;gap:8px}
+#dataset .dataset-summary summary {color:var(--ink);font-size:14px}
+#dataset .section-footnote {margin:18px 0 0}
+body.oms-portal #documentation {background:#f6faf8}
+#documentation .documentation-links {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0}
+#documentation .documentation-links a {display:block;background:#fff;border-radius:13px;padding:20px;border:1px solid var(--rule);box-shadow:none;text-decoration:none}
+#documentation .documentation-links a:hover {border-color:#9fc8bb}
+#documentation .documentation-links h3 {font-size:17px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+#documentation .documentation-links h3 span {color:var(--teal)}
+#documentation .documentation-links p {font-size:14px;line-height:1.6;margin:0;color:var(--secondary)}
+body.oms-portal .portal-footer {background:white;color:#446165;padding:26px 0}
+body.oms-portal .footer-layout,body.oms-portal .footer-links {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+body.oms-portal .footer-brand {display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+body.oms-portal .footer-brand b {font-size:15px}
+body.oms-portal .footer-brand small {margin-left:6px;font-size:12px}
+body.oms-portal .footer-links a,#ms-footer-note {margin:0;color:#446165;text-decoration:none;font-size:13.5px}
+body.oms-portal .footer-links a:hover {color:var(--teal)}
+@media(max-width:1000px) {
+  #dataset .coverage-groups {grid-template-columns:repeat(3,1fr)}
+  #documentation .documentation-links {grid-template-columns:repeat(2,1fr)}
+  #capabilities .ms-guide-grid,#dataset #explore-lab {grid-template-columns:1fr}
+  #explore-lab .explore-lookup {border-left:0;border-top:1px solid var(--rule);border-radius:0 0 15px 15px}
+  #capabilities .ms-guide-card {padding:12px 0;border:0}
+  #dataset .dataset-records {max-height:330px}
 }
-body.oms-portal .footer-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #ffffff !important; }
-body.oms-portal .footer-brand b { color: #ffffff !important; font-size: 15px; }
-body.oms-portal .footer-brand small { color: #94a3b8 !important; margin-left: 6px; font-size: 12px; }
-body.oms-portal .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
-body.oms-portal .footer-links a { color: #cbd5e1 !important; text-decoration: none; font-size: 13.5px; }
-body.oms-portal .footer-links a:hover { color: #5eead4 !important; }
-
+@media(max-width:620px){
+  #documentation .documentation-links {grid-template-columns:1fr}
+  #explore-lab .explore-legend + .explore-figure figcaption {position:static}
+}
 
 /* Surgical grid & scroll-margin polish */
 #studio, #tool, #agent-demo, #dataset, #documentation {

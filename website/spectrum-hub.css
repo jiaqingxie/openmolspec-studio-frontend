@@ -132,3 +132,11 @@ body.oms-portal #portal-title {font-family:var(--sans)!important}
   body.oms-portal .portal-header nav a {font-size:13px!important}
   body.oms-portal .portal-header .brand small {display:none!important}
 }
+.plot-tools {display:flex;gap:14px;align-items:center}
+#studio #zoom-shifts {padding:5px 10px;font-size:12px;background:#edf7f4;color:#00675e;border:1px solid #d3e8e2}
+#studio #zoom-shifts:hover {background:#dcefe9}
+#studio #zoom-shifts[hidden] {display:none}
+#spec-plot text.shift-label {font:500 11px var(--mono);fill:#006e65}
+#spec-plot .shift-hit {cursor:zoom-in}
+#spec-plot .shift-hit:focus-visible {outline:1px dashed #138575}
+#spec-detail {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

@@ -22,14 +22,17 @@
     set("#ms-nav-cap", "核心能力", "Capabilities");
     set("#ms-nav-lab", "谱学实验台", "Spectroscopy lab");
 
-    set("#ms-guide-eyebrow", "CORE CAPABILITIES · 核心能力", "CORE CAPABILITIES");
-    set("#ms-guide-title", "从输入结构到核对谱峰", "From molecular structure to peak review");
-    set("#ms-g1-t", "输入分子或实验数据", "Enter a molecule or spectrum");
-    set("#ms-g1-p", "直接支持手绘结构、SMILES、中英文常见分子名、实验峰表与光谱文件，自动规范化输入并校验边界。", "Accepts drawn structures, SMILES, EN/ZH molecule names, journal peak lists, and CSV/XYZ uploads with automatic validation.");
-    set("#ms-g2-t", "预测波谱与指认峰位", "Predict spectra and assign peaks");
-    set("#ms-g2-p", "根据结构预测化学位移和 HSQC 交叉峰，或将实验峰与分子中的原子对应起来。", "Predict chemical shifts and HSQC cross-peaks from a structure, or match measured peaks to atoms in the molecule.");
-    set("#ms-g3-t", "查看与比对结果", "Review the results");
-    set("#ms-g3-p", "放大谱图查看相邻峰，结合分子结构和峰表核对指认结果。", "Zoom in on neighboring peaks and check the assignments against the structure and peak list.");
+    set("#ms-guide-title", "核心能力", "Capabilities");
+    set("#guide-workbench", "打开工作台 ↗", "Open workspace ↗");
+    set("#ms-g1-t", "从结构预测波谱", "Predict spectra");
+    set("#ms-g1-p", "输入分子结构，选择谱种和实验条件，查看预测结果。", "Choose a structure, method and conditions to preview the predicted spectrum.");
+    set("#ms-g2-t", "实验峰归属", "Assign peaks");
+    set("#ms-g2-p", "用丁腈的 HSQC 实验峰，查看每个交叉峰对应的碳原子。", "Match each measured HSQC cross-peak of butanenitrile to a carbon atom.");
+    set("#ms-g3-t", "查谱与比对", "Find and compare spectra");
+    set("#ms-g3-p", "按 SMILES 查找实测谱，逐峰比较实验值与预测值。", "Find spectra by SMILES and compare measured and predicted peaks.");
+    const prompt=zh?"请将丁腈的 HSQC 实验交叉峰归属到碳原子。":"Assign the measured HSQC cross-peaks of butanenitrile to carbon atoms. ";
+    const inputs={smiles:"CCCC#N",solvent:"CDCl3",hsqc_peaks:[[13.3,1.081],[19.04,1.699],[19.26,2.339]]};
+    for(const a of document.querySelectorAll("a.hsqc-example"))a.href="app/?prompt="+encodeURIComponent(prompt+JSON.stringify(inputs));
     set("#ms-footer-note", "分子波谱预测与实验数据检索", "Molecular spectra, predictions and experimental data.");
   }
 

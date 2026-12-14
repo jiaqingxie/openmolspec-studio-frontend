@@ -33,12 +33,14 @@
     <svg class="art-plot" viewBox="0 0 597 89" role="group" aria-label="¹³C NMR">
       ${[180,150,120,90,60,30,0].map(v=>`<path d="M${x(v)} 4v60" stroke="#d7e3df" stroke-dasharray="2 4"/><text x="${x(v)}" y="79" text-anchor="middle">${v}</text>`).join("")}
       <path d="M18 62H580" stroke="#97b1ae"/>
-      ${peaks.map(([v],i)=>`<g tabindex="0" role="button" aria-label="${v} ppm"><path d="M${x(v)} 62V13" stroke="currentColor" stroke-width="2.1"/><circle cx="${x(v)}" cy="13" r="4" fill="currentColor"/></g>`).join("")}
+      ${peaks.map(([v],i)=>`<g tabindex="0" role="button" aria-label="${v} ppm"><rect x="${x(v)-3}" width="6" y="6" height="56" fill="transparent"/><circle cx="${x(v)}" cy="13" r="4" fill="currentColor"/></g>`).join("")}
     </svg>
     <div class="art-bottom"><span></span><a href="app/"></a></div>`;
   const el = sel => root.querySelector(sel);
   const canvas = el("canvas"), ctx = canvas.getContext("2d");
+  drawNmrLines(el(".art-plot"),peaks.map(([ppm])=>[x(ppm),49]),{left:18,right:580,base:62,width:1.55,stroke:1.45});
   const marks = [...root.querySelectorAll(".art-plot g")];
+  marks.forEach(g=>el(".art-plot").append(g));
   const pick=i=>{ selected=(i+peaks.length)%peaks.length;render(); };
   el(".art-step button").onclick=()=>pick(selected-1);
   el(".art-step button:last-child").onclick=()=>pick(selected+1);
@@ -103,7 +105,7 @@
     el(".art-head small").hidden=!zh();
     el(".art-head strong").textContent=T("青蒿素","Artemisinin");
     el(".art-key a").textContent=T("实验峰位 · 雷丁大学 ↗","Experimental shifts · Reading ↗");
-    el(".art-bottom span").textContent=canvas.hidden?T("选择原子或谱峰联动查看 · 等高示意","Select an atom or peak · Equal heights"):T("拖动旋转 · 选峰看原子 · 等高示意","Drag to rotate · Select a peak · Equal heights");
+    el(".art-bottom span").textContent=canvas.hidden?T("选择原子或谱峰联动查看 · 等高展宽示意","Select an atom or peak · Equal-height illustration"):T("拖动旋转 · 选峰看原子 · 等高展宽示意","Drag to rotate · Select a peak · Equal-height illustration");
     el(".art-step button").setAttribute("aria-label",T("上一个峰","Previous peak"));
     el(".art-step button:last-child").setAttribute("aria-label",T("下一个峰","Next peak"));
     el(".art-bottom a").textContent=T("预测碳谱 →","Predict ¹³C →");

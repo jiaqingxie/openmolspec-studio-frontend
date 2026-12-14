@@ -61,6 +61,11 @@
     add('line',{x1:30,x2:660,y1:73,y2:73,stroke:'var(--xl-rule)'});
     function sticks(values, intensities, direction, color) {
       const top = intensities?.reduce((a,b)=>Math.max(a,b),0) || 1;
+      if(unit==='ppm'){
+        drawNmrLines(svg,values.map((v,i)=>[x(v),-direction*43*(intensities?intensities[i]/top:1)]),
+          {left:30,right:660,base:73,width:1.8,color,stroke:1.5});
+        return;
+      }
       values.forEach((v,i)=>add('line',{x1:x(v),x2:x(v),y1:73,y2:73+direction*49*(intensities?intensities[i]/top:0.83),stroke:color,'stroke-width':1.8}));
     }
     sticks(observed,yObserved,-1,'var(--xl-obs)'); sticks(predicted,yPredicted,1,'var(--xl-model)');
@@ -69,7 +74,9 @@
       add('path',{d:grid.map((p,i)=>(i?'L':'M')+x(p).toFixed(2)+' '+(73+51*curves[i]/top).toFixed(2)).join(' '),stroke:'var(--xl-model)','stroke-width':1.9,fill:'none'});
     }
     add('text',{x:684,y:158,'text-anchor':'end',class:'explore-axis'},unit);
-    figure.append(svg); return figure;
+    figure.append(svg);
+    if(unit==='ppm')figure.append(text('figcaption','',t('Illustrative broadening of peak positions','峰位展宽示意')));
+    return figure;
   }
   function metric(title, value) {
     const div=text('div','explore-metric');
@@ -238,12 +245,26 @@
     select.value=mode;select.onchange=()=>{mode=select.value;};modLabel.append(select);
     const submit=text('button','explore-submit',pending?t('Working…','处理中…'):t('Find spectrum','查找谱图'));submit.disabled=pending;submit.type='submit';
     form.append(smLabel,modLabel,submit);form.onsubmit=event=>{event.preventDefault();lookup();};
+    const examples=text('div','lookup-examples');
+    examples.append(text('span','',t('Load example','载入示例')));
+    for(const modality of ['13C','1H','IR']){
+      const item=pairs.filter(p=>p.modality===modality).sort((a,b)=>a.formula.length-b.formula.length)[0];
+      if(!item)continue;
+      const b=text('button','',label(modality));
+      b.title=item.formula+' · '+item.smiles;
+      b.type='button'; b.disabled=pending;
+      b.onclick=()=>{
+        query=item.smiles; mode=item.modality; pairId=item.id; state=null;
+        draw();
+      };
+      examples.append(b);
+    }
     output=text('div','explore-output');output.setAttribute('aria-live','polite');
     const details=text('details','explore-method');details.append(text('summary','',t('API and coverage','API 与查询范围')),
       text('code','explore-api','POST /api/spectra/resolve\n'+JSON.stringify({smiles:'C#CC1CC1',modality:'IR'})),
       text('p','',t('Exact stereochemical structure and modality across cleaned OpenDataLab training, validation and test splits. A miss queues an available forward model. MS/MS requires acquisition settings in Predict.',
         '按立体结构与谱种查询清洗后的 OpenDataLab 训练、验证及测试集。未命中时提交对应的正向模型。串联质谱还需在 Predict 中指定采集条件。')));
-    lookupContainer.replaceChildren(text('h3','',t('Find a spectrum by structure','按结构查谱')),text('p','explore-lede',t('Retrieve experimental records first. If the library has no match, predict the selected spectrum.','优先返回实验记录，库中未命中时预测所选谱种。')),form,output,details);
+    lookupContainer.replaceChildren(text('h3','',t('Find a spectrum by structure','按结构查谱')),text('p','explore-lede',t('Retrieve experimental records first. If the library has no match, predict the selected spectrum.','优先返回实验记录，库中未命中时预测所选谱种。')),form,output,...(examples.childElementCount>1?[examples]:[]),details);
     renderOutput();
   }
   function draw(){

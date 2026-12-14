@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="explore-lab.css">
   <link rel="stylesheet" href="mindspec-v2.css">
   <link rel="stylesheet" href="spectrum-hub.css">
+  <script src="nmr-lines.js" defer></script>
   <script src="language.js" defer></script>
   <script src="explore-lab.js" defer></script>
   <script src="site.js" defer></script>
@@ -83,7 +84,7 @@
                 <a id="spec-agent" href="app/" data-en="Open in workspace ↗">带入工作台 ↗</a></div>
             </form>
             <div id="spectrum-output">
-              <div class="spec-row"><strong id="plot-title"></strong><span id="plot-badge"></span></div>
+              <div class="spec-row"><strong id="plot-title"></strong><span class="plot-tools"><button type="button" id="zoom-shifts" hidden></button><span id="plot-badge"></span></span></div>
               <div id="spec-plot"></div>
               <div id="spec-message" role="status"></div>
               <div id="spec-meta"><span id="spec-detail"></span><button type="button" id="save-sample" data-en="Save JSON ↓">下载 JSON ↓</button></div>
@@ -157,15 +158,25 @@
     <section id="capabilities" class="ms-guide-band" aria-labelledby="ms-guide-title">
       <div class="portal-wrap">
         <div class="section-heading">
-          <div>
-            <span id="ms-guide-eyebrow" class="ms-section-eyebrow">CORE CAPABILITIES · 核心能力</span>
-            <h2 id="ms-guide-title">从输入结构到核对谱峰</h2>
-          </div>
+          <h2 id="ms-guide-title">核心能力</h2>
+          <a id="guide-workbench" href="app/">打开工作台 ↗</a>
         </div>
         <div class="ms-guide-grid">
-          <div class="ms-guide-card"><span class="ms-guide-num">01</span><h3 id="ms-g1-t">输入分子或实验数据</h3><p id="ms-g1-p">直接支持手绘结构、SMILES、中英文常见分子名、实验峰表与光谱文件，自动规范化输入并校验边界。</p></div>
-          <div class="ms-guide-card"><span class="ms-guide-num">02</span><h3 id="ms-g2-t">预测波谱与指认峰位</h3><p id="ms-g2-p">根据结构预测化学位移和 HSQC 交叉峰，或将实验峰与分子中的原子对应起来。</p></div>
-          <div class="ms-guide-card"><span class="ms-guide-num">03</span><h3 id="ms-g3-t">查看与比对结果</h3><p id="ms-g3-p">放大谱图查看相邻峰，结合分子结构和峰表核对指认结果。</p></div>
+          <a href="#studio" class="ms-guide-card">
+            <svg viewBox="0 0 42 36" aria-hidden="true"><path d="m3 13 9-5 9 5v10l-9 5-9-5zm4 1 5-3m5 3v7m-10 1 5 3m9-12 9-5 8 5m-8-5V2"/></svg>
+            <h3 id="ms-g1-t">从结构预测波谱</h3><span aria-hidden="true">↗</span>
+            <p id="ms-g1-p">输入分子结构，选择谱种和实验条件，查看预测结果。</p>
+          </a>
+          <a href="app/" class="ms-guide-card hsqc-example">
+            <svg viewBox="0 0 42 36" aria-hidden="true"><path d="M4 3v28h34M4 12h22v19" stroke-dasharray="3 3"/><path d="M4 3v28h34"/><circle cx="26" cy="12" r="4.5"/><g fill="currentColor"><circle cx="11" cy="21" r="1.6"/><circle cx="17" cy="7" r="1.6"/><circle cx="26" cy="12" r="1"/><circle cx="33" cy="23" r="1.6"/></g></svg>
+            <h3 id="ms-g2-t">实验峰归属</h3><span aria-hidden="true">↗</span>
+            <p id="ms-g2-p">用丁腈的 HSQC 实验峰，查看每个交叉峰对应的碳原子。</p>
+          </a>
+          <a href="#explore-lab" class="ms-guide-card">
+            <svg viewBox="0 0 42 36" aria-hidden="true"><path d="M2 15h38M3 12h4C10 12 9 4 11 4s1 8 4 8h7c5 0 3-10 6-10s1 10 6 10h4M3 18h6c4 0 2 9 5 9s1-9 5-9h6c5 0 3 13 6 13s1-13 6-13h1"/></svg>
+            <h3 id="ms-g3-t">查谱与比对</h3><span aria-hidden="true">↗</span>
+            <p id="ms-g3-p">按 SMILES 查找实测谱，逐峰比较实验值与预测值。</p>
+          </a>
         </div>
       </div>
     </section>
@@ -178,12 +189,12 @@
           </div>
           <p>Browse measured spectra, find a molecule by SMILES and compare experimental peaks with calculated values.</p>
         </div>
+        <div id="explore-lab"></div>
         <section class="coverage" aria-labelledby="coverage-title">
           <div class="coverage-intro"><h3 id="coverage-title">Experimental coverage</h3><p>Recorded spectra in the cleaned MindSpec collection. Select a channel to inspect sample records.</p></div>
           <div class="coverage-groups">__COVERAGE__</div>
         </section>
 
-        <div id="explore-lab"></div>
         <div id="measured-records" class="records-heading"><h3>Experimental records</h3><a href="#data-sources">Dataset sizes and sources ↓</a></div>
         <div class="dataset-controls">
           <label class="dataset-filter-label" for="dataset-filter"><span>Dataset</span>
@@ -206,7 +217,7 @@
         <article id="dataset-hsqc" class="external-dataset">
           <div><p class="external-type">Experimental · External dataset</p><h3>TransPeakNet HSQC</h3><p>Expert-annotated C–H cross-peaks with original molecular structures and atom indices.</p></div>
           <dl><div><dt>Test spectra</dt><dd>479</dd></div><div><dt>Distinct molecules</dt><dd>478</dd></div><div><dt>Assigned carbon rows</dt><dd>7,310</dd></div></dl>
-          <div class="external-dataset-actions"><a href="https://drive.google.com/drive/folders/1wQxk7mnIwi5aAGaF34_hk7xo6IeEh-IE" target="_blank" rel="noopener">Author test data ↗</a><button type="button" data-open-workflow="hsqc">Assign HSQC peaks ↗</button></div>
+          <div class="external-dataset-actions"><a href="https://drive.google.com/drive/folders/1wQxk7mnIwi5aAGaF34_hk7xo6IeEh-IE" target="_blank" rel="noopener">Author test data ↗</a><a class="hsqc-example" href="app/">Assign HSQC peaks ↗</a></div>
         </article>
         <details class="dataset-summary" id="data-sources">
           <summary><span>Dataset sizes and sources</span><span class="summary-note">Spectra and molecules, counted separately</span><span class="disclosure-arrow" aria-hidden="true">+</span></summary>
@@ -223,7 +234,7 @@
           <div>
             <h2 id="documentation-title">Documentation</h2>
           </div>
-          <p>Follow an executed tutorial, explore a dataset schema, or bring MindSpec into your Python and agent workflows.</p>
+          <a href="docs/index.html" target="_blank" rel="noopener">Read the full documentation <span aria-hidden="true">↗</span></a>
         </div>
         <div class="documentation-links">
           <a href="docs/quickstart.html" target="_blank" rel="noopener"><h3>Quick start <span aria-hidden="true">↗</span></h3><p>Installation, your first spectrum and model calls.</p></a>
@@ -231,8 +242,6 @@
           <a href="docs/api-reference/index.html" target="_blank" rel="noopener"><h3>Python API <span aria-hidden="true">↗</span></h3><p>Dataset readers, model interfaces and training.</p></a>
           <a href="docs/harness.html" target="_blank" rel="noopener"><h3>Agent Harness <span aria-hidden="true">↗</span></h3><p>Python, CLI and MCP tools for scientific agents.</p></a>
         </div>
-        <a class="portal-button portal-button-dark" href="docs/index.html" target="_blank" rel="noopener">Read the full documentation <span aria-hidden="true">↗</span></a>
-        <p class="section-footnote"><a href="docs/index.html" hreflang="en" lang="en">English manual</a> · <a href="docs/zh/index.html" hreflang="zh" lang="zh">中文手册</a></p>
       </div>
     </section>
   </main>
@@ -240,7 +249,7 @@
   <footer class="portal-footer">
     <div class="portal-wrap footer-layout">
       <a class="brand footer-brand" href="#introduction"><img class="brand-motion" src="assets/brand/intern-mindspec-mark.svg" alt="" width="30" height="30"><span><b>书生·析微</b><small>MindSpec</small></span></a>
-      <p id="ms-footer-note" style="margin:0;font-size:13.5px;color:#94a3b8;">分子波谱预测与实验数据检索</p>
+      <p id="ms-footer-note">分子波谱预测与实验数据检索</p>
       <div class="footer-links"><a href="https://github.com/jiaqingxie/openmolspec-studio-frontend/tree/release/openmolspec-v1" target="_blank" rel="noopener">GitHub ↗</a><a href="docs/index.html" target="_blank" rel="noopener">English Docs ↗</a><a href="docs/zh/index.html" target="_blank" rel="noopener">中文手册 ↗</a></div>
     </div>
   </footer>
